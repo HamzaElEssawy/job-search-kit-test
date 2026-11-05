@@ -393,7 +393,8 @@ class SessionGateTests(RunJobCase):
     def test_gate_an_unreadable_file_fails_shut_and_says_so(self):
         d = self.session()
         here = str(run_job.ROOT)
-        for name, text in (("bad", "not json"), ("short", json.dumps({"pid": 1, "cwd": here})), ("list", "[1]"),
+        # "short" names this test's own pid, alive on every system: Windows has no process 1 (GitHub's Windows run, 5 Nov)
+        for name, text in (("bad", "not json"), ("short", json.dumps({"pid": os.getpid(), "cwd": here})), ("list", "[1]"),
                            ("typed", json.dumps({"pid": "1", "cwd": here, "status": "idle", "updatedAt": 1}))):
             with self.subTest(name=name):
                 for f in d.glob("*.json"):
@@ -411,6 +412,8 @@ class SessionGateTests(RunJobCase):
         (d / "other.json").write_text(json.dumps({"pid": os.getpid(), "cwd": "/somewhere/else"}), encoding="utf-8")
         self.assertEqual(self.gate(d), (False, ""))
 
+    @unittest.skipIf(portable.WINDOWS, "On Windows portable.started is None: a session file's start time has no known "
+                                       "form there, so a reused pid still counts as open and a timer gives way")
     def test_gate_a_reused_pid_is_not_the_session_its_file_names(self):
         self.assertEqual(self.gate(self.session(procStart="Thu Jan  1 00:00:00 2026")), (False, ""))
         real = run_job.subprocess.run(["ps", "-o", "lstart=", "-p", str(os.getpid())], capture_output=True, text=True).stdout

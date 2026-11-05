@@ -24,11 +24,13 @@ jobs:
           . scripts/kit_path.sh
           python3 -m unittest discover -s tests -t . -v
       - name: Lint and compile the example CV
+        if: always()
         run: |
           . scripts/kit_path.sh
           python3 scripts/build_cv.py --lint cv/main_example.tex
           cd cv && lualatex -interaction=nonstopmode main_example.tex && ls -la main_example.pdf
       - name: Build the page
+        if: always()
         run: |
           . scripts/kit_path.sh
           python3 scripts/control_page.py build dist/page/index.html
