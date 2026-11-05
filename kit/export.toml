@@ -1,0 +1,100 @@
+# How scripts/export_kit.py turns this repo into a starter kit. The owner's own words and swaps live
+# in config/me.toml [kit], which never leaves the repo. This file holds only what any owner's kit needs.
+
+# Exact swaps in every exported text file, after the owner's swaps: [old, new]. Text only this repo's
+# engine holds, such as a dated ruling of the owner's, is swapped in config/me.toml [kit] replace,
+# which never leaves the repo, so this file ships with none of it.
+replace = []
+
+# Tables dropped from a TOML file by their id: a part that is the owner's own page.
+drop_tables = [
+    {file = "config/parts.toml", table = "part", id = "route"},
+]
+
+# Tests removed from the kit's copy by name. They pin the owner's own switches and timers, and the kit
+# starts with every job off and no timer.
+drop_tests = [
+    {file = "tests/test_run_job.py", test = "test_pickup_and_diagnose_are_on_in_the_real_file"},
+    {file = "tests/test_run_job.py", test = "test_the_job_is_listed_with_no_timer_until_its_task_is_made"},
+]
+
+# Lines removed when the whole line fits the pattern: the day the owner made a timer's task. A new
+# owner has made none, so the page says no timer yet until /setup makes one.
+drop_lines = [
+    {file = "scripts/run_job.py", pattern = '\s*"made": "\d{4}-\d{2}-\d{2}",'},
+]
+
+# Paths renamed in every exported text file, before anything else.
+[rename]
+"profile/his_words.md" = "profile/own_words.md"
+
+# Switches reset in config/controls.toml. Every [schedule.<job>] enabled is set to false as well,
+# and kit/templates/controls_values.toml is added as the [values] section.
+[controls.reset]
+"find.title_patterns" = []
+"find.locations" = []
+"find.high_fit_patterns" = []
+# The owner's own leave-outs: the kinds of role they never want, and the countries whose remote roles they cannot
+# take. /setup asks the new person both. find.remote_outside_text stays: it is read only for a role whose places are
+# all on find.remote_outside, so an empty list there turns it off.
+"find.title_exclude" = []
+"find.remote_outside" = []
+"replies.mailbox" = "TBD - ask"
+"schedule.note" = "No timer yet. /setup offers each job's timer and makes it only after your yes."
+
+# Sections whose body is the owner's own: a new body from kit/templates/sections.
+[[section]]
+file = ".claude/skills/job-application-assistant/08-submit.md"
+heading = "## Answer bank by question type"
+body = "templates/sections/08-answer-bank.md"
+
+[[section]]
+file = ".claude/skills/job-application-assistant/05-cv-templates.md"
+heading = "### Profile Statement / Elevator Pitch (Best Practice)"
+body = "templates/sections/05-profile-statement.md"
+
+[[section]]
+file = ".claude/skills/job-application-assistant/05-cv-templates.md"
+heading_re = "### CV conventions for .*"
+new_heading = "### CV conventions for the candidate"
+body = "templates/sections/05-conventions.md"
+
+[[section]]
+file = ".claude/skills/job-application-assistant/09-voice.md"
+heading = "## His fingerprint, a first read"
+new_heading = "## The candidate's fingerprint"
+body = "templates/sections/09-fingerprint.md"
+
+[[section]]
+file = ".claude/skills/job-application-assistant/09-voice.md"
+heading = "## Where his real words are"
+new_heading = "## Where the candidate's real words are"
+body = "templates/sections/09-real-words.md"
+
+[[section]]
+file = ".claude/skills/job-application-assistant/05-cv-templates.md"
+heading = "### A `\\cventry` bullet block does not split across pages (added 2026-09-27)"
+new_heading = "### A `\\cventry` bullet block does not split across pages"
+body = "templates/sections/05-bullet-block.md"
+
+[[section]]
+file = ".claude/skills/job-application-assistant/05-cv-templates.md"
+heading = "### Check the mandatory four before you compile (added 2026-09-13)"
+new_heading = "### Check the mandatory entries before you compile"
+body = "templates/sections/05-mandatory.md"
+
+[[section]]
+file = ".claude/skills/job-application-assistant/03-writing-style.md"
+heading_re = "## .*Style Law.*"
+new_heading = "## The Style Law (overrides anything below)"
+keep = true
+
+[[section]]
+file = ".claude/skills/job-application-assistant/03-writing-style.md"
+heading = "### Technical and AI roles"
+text = "- Lead with the systems shipped and how they were evaluated, as canon holds them"
+
+[[section]]
+file = ".claude/skills/job-application-assistant/03-writing-style.md"
+heading = "### Leadership/Senior roles"
+text = "- Lead with the largest team led, the hardest turnaround and the scale canon holds"

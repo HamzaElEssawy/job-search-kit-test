@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "env": {
+    "PYTHONUTF8": "1",
+    "CLAUDE_CODE_USE_POWERSHELL_TOOL": "0"
+  },
+  "permissions": {
+    "allow": [
+      "Skill(job-application-assistant)",
+      "Skill(setup)",
+      "Bash(sh scripts/install_tools.sh:*)",
+      "Bash(. scripts/kit_path.sh)",
+      "Bash(xcode-select -p)",
+      "Bash(xcode-select --install)",
+      "Bash(python3 --version)",
+      "Bash(python3 -m unittest:*)",
+      "Bash(python3 scripts/tracker.py:*)",
+      "Bash(python3 scripts/controls.py:*)",
+      "Bash(python3 scripts/control_page.py:*)",
+      "Bash(python3 scripts/build_cv.py:*)",
+      "Bash(python3 scripts/cv_analysis.py:*)",
+      "Bash(python3 scripts/run_job.py:*)",
+      "Bash(python3 scripts/run_action.py:*)",
+      "Bash(python3 scripts/ats.py:*)",
+      "Bash(python3 scripts/find.py:*)",
+      "Bash(python3 scripts/panel.py:*)",
+      "Bash(python3 scripts/replies.py:*)",
+      "Bash(python3 scripts/diagnose.py:*)",
+      "Bash(python3 scripts/advice.py:*)",
+      "Bash(python3 scripts/map_work.py:*)",
+      "Bash(python3 scripts/personal_page.py:*)",
+      "Bash(lualatex:*)",
+      "Bash(xelatex:*)",
+      "Bash(kpsewhich:*)",
+      "Bash(pdftotext:*)",
+      "Bash(python3 scripts/portable.py open:*)",
+      "Bash(git init:*)",
+      "Bash(git config user.name:*)",
+      "Bash(git config user.email:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git status:*)",
+      "Bash(git log:*)",
+      "Bash(git diff:*)",
+      "Edit(/config/**)",
+      "Edit(/profile/**)",
+      "Edit(/cv/**)",
+      "Edit(/cover_letters/**)",
+      "Edit(/network/**)",
+      "Edit(/documents/**)",
+      "Edit(/scripts/run_job.py)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/start.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+# workday boards for scripts/find.py: one slug per line, "slug | Company" when the name differs.
+# A slug is tenant.wdN/site, the careers URL tenant.wdN.myworkdayjobs.com/site without its domain.
+# Every run reads them. Their rows land in Radar only while find.workday_live is true.
+# The list stays near its size. All its boards together must finish inside the find job's 600 s limit, today about 60 s for 32.
+acronis.wd502/acronis_careers | Acronis
+adobe.wd5/external_experienced | Adobe
+aia.wd3/external | AIA
+athora.wd3/athora-careers | Athora
+ctbcholding.wd3/sgb_external | CTBC Singapore Branch
+dbs.wd3/DBS_Careers | DBS
+fiserv.wd5/EXT | Fiserv
+fwd.wd3/fwdcareersite | FWD
+genesys.wd1/Genesys | Genesys
+hlb.wd3/hlbcareers | Hong Leong Bank
+infobip.wd3/InfobipCareers | Infobip
+ing.wd3/icsgblcor | ING
+jbtm.wd108/JBT_Marel_Career_Site | JBT Marel
+lego.wd103/LEGO_External | the LEGO Group
+ministrybrands.wd1/Ministry_Brands | Ministry Brands
+nasdaq.wd1/Global_External_Site | Nasdaq
+nibcatwork.wd3/external | NIBC
+nngroup.wd3/wdexternal | NN Group
+nvidia.wd5/NVIDIAExternalCareerSite | NVIDIA
+ocbc.wd102/external | OCBC
+prudential.wd3/prudential | Prudential
+rabobank.wd3/jobs | Rabobank
+relx.wd3/RiskSolutions | LexisNexis Risk Solutions
+rhb.wd102/RHBExternalCareerSite | RHB Banking Group
+rytbank.wd3/external_career | Ryt Bank
+simcorp.wd3/SimCorp_Jobs | SimCorp
+springernature.wd3/SpringerNatureCareers | Springer Nature
+synnex.wd5/tdsynnexcareers | TD Synnex
+tvh.wd3/JobsatTVH | TVH
+uobgroup.wd3/UOBExternal | UOB
+valeo.wd3/valeo_jobs | Valeo
+wk.wd3/External | Wolters Kluwer

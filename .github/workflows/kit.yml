@@ -1,0 +1,35 @@
+# The starter kit on GitHub's machines: the installer, the kit's tests, the example CV and the page build,
+# on Linux, Windows and macOS. Only the exported kit is here, after its private-words check passed (T21, card e50).
+name: kit on three systems
+on: [push, workflow_dispatch]
+jobs:
+  kit:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the tools
+        run: sh scripts/install_tools.sh
+      - name: Check the install
+        run: sh scripts/install_tools.sh check
+      - name: The kit's tests
+        run: |
+          . scripts/kit_path.sh
+          python3 -m unittest discover -s tests -t . -v
+      - name: Lint and compile the example CV
+        run: |
+          . scripts/kit_path.sh
+          python3 scripts/build_cv.py --lint cv/main_example.tex
+          cd cv && lualatex -interaction=nonstopmode main_example.tex && ls -la main_example.pdf
+      - name: Build the page
+        run: |
+          . scripts/kit_path.sh
+          python3 scripts/control_page.py build dist/page/index.html
+          ls -la dist/page/index.html

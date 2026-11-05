@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+*.pdf
+!documents/**/*.pdf
+*.aux
+*.log
+*.out
+*.synctex.gz
+.DS_Store
+job_search_tracker.xlsx.lock
+.job_search_tracker.xlsx.*.tmp
+config/map_handled.lock
+logs/
+dist/

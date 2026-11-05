@@ -1,0 +1,7 @@
+# lever boards for scripts/find.py: one slug per line, "slug | Company" when the name differs.
+deliverect | Deliverect
+pigment | Pigment
+Qover
+SimbeRobotics | Simbe Robotics
+toptal | Toptal
+xtb | XTB

@@ -1,0 +1,33 @@
+# greenhouse boards for scripts/find.py: one slug per line, "slug | Company" when the name differs.
+adyen | Adyen
+alpaca | Alpaca
+altanaai | Altana
+anthropic | Anthropic
+boku | Boku
+bybit | Bybit EU
+canonical | Canonical
+capco | Capco
+cresta | Cresta
+deliveroo | Deliveroo
+doctolib | Doctolib
+ebury | Ebury
+focalsystems | Focal
+fourthline | Fourthline
+getyourguide | GetYourGuide
+idnow | IDnow
+inthepocket | In The Pocket
+mozilla | Mozilla
+ncinoinc | nCino
+oura | Oura
+projectaservicesgmbhcokg | A11 (unnamed mobility/payments client)
+proton | Proton
+rushstreetinteractive | Rush Street Interactive
+scaleai | Scale AI
+scopely | Scopely
+showpad | Showpad
+smartlyio | Smartly
+smartsheet | Smartsheet
+solarisbank | Solaris
+typeform | Typeform
+workwize | Workwize
+xendit | Xendit

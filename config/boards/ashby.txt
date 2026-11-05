@@ -1,0 +1,59 @@
+# ashby boards for scripts/find.py: one slug per line, "slug | Company" when the name differs.
+9fin
+airapps | Air Apps
+Aspora
+atira | Atira
+babbel | Babbel
+comind | CoMind
+conveo | Conveo
+datasnipper | DataSnipper
+decagon | Decagon
+deepjudge | DeepJudge
+docplanner | DocPlanner
+duna | Duna
+dust | Dust
+duvo | Duvo
+egym | EGYM
+elevenlabs | ElevenLabs
+ema | Ema
+encord | Encord
+harmonic-security-inc | Harmonic Security
+harvey | Harvey
+hawk | Hawk
+LeanTech | Lean Technologies
+ledger | Ledger
+legora | Legora
+magentic | Magentic
+metaview | Metaview
+miro | Miro
+mistral.ai | Mistral AI
+mollie | Mollie
+n8n
+nabla | Nabla
+neno | Neno
+nevis | Nevis
+openai | OpenAI
+oyster | Oyster
+peec | Peec AI
+perplexity | Perplexity AI
+predikt | Predikt
+prosper-ai | Prosper AI
+prosus | Prosus
+qlub | Qlub
+satispay | Satispay
+scarlet | Scarlet
+Sierra
+sierra | Sierra
+snowflake | Snowflake
+tandem-health | Tandem Health
+taptapsend | Taptap Send
+tesslcareers | Tessl
+teya | Teya
+thought-machine | Thought Machine
+uipath | UiPath
+upvest | Upvest
+vega | Vega
+viktor | Viktor
+wonderful | Wonderful
+writer | Writer
+xapien | Xapien

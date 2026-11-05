@@ -1,0 +1,18 @@
+[values]
+# What the candidate builds and what waits for a yes. /setup asks each one once, and you change them on the Settings tab.
+# Each takes one of: ask (wait for your yes or no), flag (build with the flag stated), build, skip (log it and build nothing).
+
+# Gambling, betting and casino roles. Read by: .claude/skills/job-application-assistant/04-job-evaluation.md (Gates), .claude/commands/apply.md (Step 1), scripts/find.py (run, add)
+gambling = "ask"
+
+# Crypto, digital assets and investment financing roles. Read by: .claude/skills/job-application-assistant/04-job-evaluation.md (Gates), .claude/commands/apply.md (Step 1), scripts/find.py (run, add)
+crypto = "flag"
+
+# Conventional banks, lending and insurance. Read by: .claude/skills/job-application-assistant/04-job-evaluation.md (Gates)
+banks_lending_insurance = "build"
+
+# Defence and weapons. Read by: .claude/skills/job-application-assistant/04-job-evaluation.md (Gates)
+defence = "ask"
+
+# Tobacco, alcohol and adult content. Read by: .claude/skills/job-application-assistant/04-job-evaluation.md (Gates)
+vice = "ask"

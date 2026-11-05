@@ -1,0 +1,3 @@
+# Saved changes from the control page that a session checked and could not apply, each told to you once:
+# a setup tick whose step is not done yet, or a ruling whose card left config/eyes.toml.
+# python3 scripts/control_page.py told writes each entry. Never edited by hand.

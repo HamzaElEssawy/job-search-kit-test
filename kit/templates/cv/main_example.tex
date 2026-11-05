@@ -1,0 +1,113 @@
+%% Master CV - Your Name
+%% /setup writes it from your CV and canon (01-candidate-profile.md). It is the first base for
+%% scripts/build_cv.py: a role's CV is this file plus a lens (cv/lenses/<slug>.lens).
+%% Keep it at full strength. A tailored CV must have the page count in build.cv_pages of config/controls.toml.
+%% No dashes as punctuation (never type -- or --- in prose), no semicolons in prose.
+%% Compile with: lualatex main_example.tex
+
+\documentclass[11pt,a4paper,sans]{moderncv}
+\moderncvstyle{banking}
+\moderncvcolor{blue}
+
+\renewcommand*{\firstnamestyle}[1]{{\fontsize{34}{36}\bfseries\upshape\color{color1}#1}}
+\renewcommand*{\lastnamestyle}[1]{{\fontsize{34}{36}\bfseries\upshape\color{color1}#1}}
+\renewcommand*{\sectionstyle}[1]{{\sectionfont\color{color1}#1}}
+
+\usepackage[utf8]{inputenc}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,
+    urlcolor=blue,
+    pdftitle={Your Name CV},
+    pdfpagemode=FullScreen,
+}
+\usepackage[scale=0.80]{geometry}
+\usepackage{import}
+\usepackage{needspace}
+
+% personal data (HOME preset)
+\name{Your}{Name}
+\address{City, Country}{}{}
+\phone[mobile]{+00 000 000 000}
+\email{you@example.com}
+\homepage{example.com}
+\extrainfo{\href{https://linkedin.com/in/your-name}{linkedin.com/in/your-name}}
+
+\begin{document}
+
+\makecvtitle
+
+% ============================================================
+%     PROFILE STATEMENT
+% ============================================================
+
+\vspace{6pt}
+\small{Two to four sentences on who you are for this kind of role, with the strongest proof first. /setup writes it from canon, and every build tailors it.}
+
+% ============================================================
+%     CORE COMPETENCIES
+% ============================================================
+
+\section{Core Competencies}
+\vspace{1pt}
+\begin{itemize}
+\item \textbf{First area}: the skills and tools canon holds for it.
+\item \textbf{Second area}: the skills and tools canon holds for it.
+\item \textbf{Third area}: the skills and tools canon holds for it.
+\end{itemize}
+
+% ============================================================
+%     PROFESSIONAL EXPERIENCE
+% ============================================================
+
+\section{Professional Experience}
+\vspace{3pt}
+\begin{itemize}
+
+\item{\cventry{Mon YYYY to Present}{Job Title}{Company}{City}{}{\vspace{1pt}
+\begin{itemize}
+    \item The decision or diagnosis first, then the number that proves it.
+    \item A second result, with its scope.
+\end{itemize}}}
+
+\vspace{3pt}
+\item{\cventry{Mon YYYY to Mon YYYY}{Job Title}{Company}{City}{}{\vspace{1pt}
+\begin{itemize}
+    \item The decision or diagnosis first, then the number that proves it.
+\end{itemize}}}
+
+\end{itemize}
+
+% ============================================================
+%     EDUCATION
+% ============================================================
+
+\section{Education}
+\vspace{1pt}
+\begin{itemize}
+\item{\cventry{YYYY to YYYY}{Degree}{Institution}{Country}{}{}}
+\end{itemize}
+
+% ============================================================
+%     LANGUAGES
+% ============================================================
+
+\section{Languages}
+\vspace{1pt}
+\begin{itemize}
+\item{Language (native), Language (fluent).}
+\end{itemize}
+
+% ============================================================
+%     REFERENCES
+% ============================================================
+
+\section{References}
+\vspace{1pt}
+\begin{itemize}
+\item{Available upon request.}
+\end{itemize}
+
+\end{document}

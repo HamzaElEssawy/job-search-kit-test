@@ -1,0 +1,344 @@
+# The catalogue of the candidate's system: one [[part]] per thing the candidate can open in Settings, The system, on the control page.
+# scripts/map_work.py reads and checks it. tests/test_map_work.py fails when a real command, agent, workflow,
+# skill, script or job has no part, when a switch has no part or two, and when a named file does not exist.
+# A file can sit on many parts. A switch sits on exactly one. Claude's own parts are not here.
+#
+# Fields
+#   id        letters, digits and dashes. changes/part.<id> and config/part_changes.toml key on it.
+#   name      what the candidate calls it.
+#   stage     find, judge, build, panel, review, submit, replies, interview, profile or system.
+#   does      what it does, one or two short sentences.
+#   in, out   what goes in and what comes out, in plain words: no file path, script or engine term, since
+#             Settings, The system, shows them to the candidate.
+#   switches  its keys in config/controls.toml. A job is shown on the part holding schedule.<job>.enabled.
+#   files     its files, from the repo folder.
+#   skills    the skills and connectors it leans on.
+#   actions   its ids in config/actions.toml.
+#   view      what the part shows beyond these fields.
+#   edit      box for the Change this part box, profile for the pointer to the Profile tab.
+#   state     optional. The word to show when the part's job does not say it.
+#   link      optional. A page the part opens.
+
+
+[[part]]
+id = "find"
+name = "Find on the boards"
+stage = "find"
+does = "Sweeps public company boards into Radar each day, with no duplicates."
+in = "Board lists, the find switches, the roles seen before, the tracker"
+out = "New Radar rows, the roles seen, a daily log"
+switches = ["find.channels", "find.workday_live", "find.board_location_filter", "find.title_patterns", "find.title_exclude", "find.locations", "find.remote_outside", "find.remote_outside_text", "find.posted_within_days", "find.cap_per_run", "find.gambling_patterns", "find.crypto_patterns", "find.high_fit_patterns", "find.radar_stale_days", "schedule.find.enabled"]
+files = ["scripts/find.py", "scripts/ats.py"]
+skills = []
+actions = ["find-now", "find-preview"]
+view = "job state, last log line, Radar count"
+edit = "box"
+
+[[part]]
+id = "boards"
+name = "Board lists"
+stage = "find"
+does = "The companies the sweep reads, one list per ATS."
+in = "Slugs you add, and those found in tracker links"
+out = "What the sweep reads"
+switches = []
+files = ["config/boards/ashby.txt", "config/boards/greenhouse.txt", "config/boards/lever.txt", "config/boards/personio.txt", "config/boards/recruitee.txt", "config/boards/smartrecruiters.txt", "config/boards/teamtailor.txt", "config/boards/workable.txt", "config/boards/workday.txt"]
+skills = []
+actions = []
+view = "lists with counts, slugs on click"
+edit = "box"
+
+[[part]]
+id = "scrape"
+name = "Sign-in channels and web search"
+stage = "find"
+does = "In Chrome, reads your LinkedIn saved list and any job board you sign in to, and runs the web queries."
+in = "Your Chrome sign-in, the search queries, the find switches"
+out = "Radar rows, a run file"
+switches = []
+files = [".claude/skills/job-scraper/SKILL.md", ".claude/skills/job-scraper/search-queries.md"]
+skills = ["scrape", "Claude in Chrome", "WebSearch"]
+actions = ["scrape-saved"]
+view = "queries in a fold"
+edit = "box"
+
+[[part]]
+id = "judge"
+name = "Judge a role"
+stage = "judge"
+does = "Checks for duplicates, reads the posting and gives a fit table with a verdict."
+in = "A Radar row or a link, canon, the gates"
+out = "Saved posting, fit table, verdict"
+switches = []
+files = [".claude/commands/apply.md", "scripts/ats.py"]
+skills = ["job-application-assistant", "Firecrawl", "WebSearch", "WebFetch"]
+actions = ["judge", "judge-row", "radar-pass", "pass-row", "add-role", "add-judge"]
+view = "Radar table"
+edit = "box"
+
+[[part]]
+id = "gates"
+name = "Gates, lanes and scores"
+stage = "judge"
+does = "The two things that stop a build, the three lanes, the score weights and the verdict words."
+in = "Your rulings"
+out = "The label on each role"
+switches = ["values.gambling", "values.crypto", "values.banks_lending_insurance", "values.defence", "values.vice"]
+files = [".claude/skills/job-application-assistant/04-job-evaluation.md"]
+skills = []
+actions = []
+view = "file text"
+edit = "box"
+
+[[part]]
+id = "build"
+name = "Build CV, letter and messages"
+stage = "build"
+does = "Writes the lens, builds the two page CV, then the letter and outreach, and logs the row."
+in = "Posting, canon, a shipped base CV, warm contacts in network"
+out = "The CV and letter PDFs, the outreach messages, a tracker row at Built"
+switches = ["build.cv_pages"]
+files = [".claude/commands/apply.md", "scripts/build_cv.py", ".claude/skills/job-application-assistant/SKILL.md"]
+skills = ["job-application-assistant"]
+actions = ["build", "build-part", "change", "add-build"]
+view = "ticked Radar rows, rows built lately"
+edit = "box"
+
+[[part]]
+id = "writing"
+name = "The writing law"
+stage = "build"
+does = "The style law, message rules, your voice as read so far."
+in = "Your corrections"
+out = "Every message, letter and form answer"
+switches = []
+files = [".claude/skills/job-application-assistant/03-writing-style.md", ".claude/skills/job-application-assistant/02-behavioral-profile.md", ".claude/skills/job-application-assistant/09-voice.md"]
+skills = []
+actions = []
+view = "file text"
+edit = "box"
+
+[[part]]
+id = "templates"
+name = "CV and letter templates"
+stage = "build"
+does = "The page layout, the profile per lane, the letter's budget and fixes."
+in = "Your corrections"
+out = "Every CV and letter"
+switches = []
+files = [".claude/skills/job-application-assistant/05-cv-templates.md", ".claude/skills/job-application-assistant/06-cover-letter-templates.md"]
+skills = []
+actions = []
+view = "file text"
+edit = "box"
+
+[[part]]
+id = "panel"
+name = "Judge panel"
+stage = "panel"
+does = "Three lenses rewrite and four score blind, once per batch, and the best version wins."
+in = "Drafts, canon, the posting"
+out = "Picks and grafts, a panel record per role, the row's scores"
+switches = []
+files = [".claude/workflows/judge-panel.js", "scripts/panel.py", "tests/judge_panel_harness.mjs"]
+skills = ["Workflow"]
+actions = []
+view = "rows with scores"
+edit = "box"
+
+[[part]]
+id = "reviewer"
+name = "Reviewer"
+stage = "review"
+does = "Checks each draft against canon, the style law and the posting. It blocks what is untrue."
+in = "Files as grafted, the posting, canon"
+out = "Up to five edits per draft, or Clean"
+switches = []
+files = [".claude/agents/reviewer.md"]
+skills = ["WebSearch", "WebFetch"]
+actions = []
+view = "built rows, last result"
+edit = "box"
+
+[[part]]
+id = "submit"
+name = "Submit in Chrome"
+stage = "submit"
+does = "Works the rows you name in Chrome, stops on the stop rules and logs each send."
+in = "Rows you name in a line you type or a Send in Chrome press, the answer bank, your sign-ins"
+out = "Rows at SENT, rows parked for you"
+switches = ["submit.easy_apply_daily_cap", "submit.rows_per_session", "submit.max_failed_submits", "submit.linkedin_fetch_pause_ms"]
+files = [".claude/skills/job-application-assistant/08-submit.md", "scripts/ats.py"]
+skills = ["Claude in Chrome"]
+actions = ["send-chrome", "mark-sent", "send-mode"]
+view = "ready table, parked by tenant, held count"
+edit = "box"
+
+[[part]]
+id = "replies"
+name = "Read replies"
+stage = "replies"
+does = "Reads hiring mail, read only, matches each to a row and logs the clear ones."
+in = "Gmail, the reply patterns, the tracker"
+out = "Row status, a list of unclear mails"
+switches = ["replies.mode", "replies.send", "replies.draft", "replies.mailbox", "replies.window_days", "replies.sender_patterns", "replies.subject_patterns", "replies.invite_patterns", "replies.rejection_patterns", "replies.receipt_patterns", "schedule.replies.enabled"]
+files = [".claude/commands/replies.md", "scripts/replies.py"]
+skills = ["Gmail"]
+actions = ["replies-read", "outcome", "mail-row"]
+view = "sent rows table, last read"
+edit = "box"
+
+[[part]]
+id = "sweep"
+name = "Sweep"
+stage = "replies"
+does = "Moves a sent row with no news past the set days to no response and Archive."
+in = "Tracker, the day switches"
+out = "Rows in Archive, a daily log"
+switches = ["replies.follow_up_days", "replies.no_response_days", "schedule.sweep.enabled"]
+files = ["scripts/tracker.py"]
+skills = []
+actions = []
+view = "job state, last log line"
+edit = "box"
+
+[[part]]
+id = "interview"
+name = "Interview prep"
+stage = "interview"
+does = "Makes a pack for a booked room, thinks through a case, drills and debriefs."
+in = "The row, sent files, canon, stories, your meeting notes if you connect Granola"
+out = "Prep pack, debrief file, row stage"
+switches = []
+files = [".claude/commands/interview.md", ".claude/skills/job-application-assistant/07-interview-prep.md"]
+skills = ["live-case", "Granola"]
+actions = ["prep", "debrief", "round-add"]
+view = "rooms at INTERVIEW"
+edit = "box"
+
+[[part]]
+id = "canon"
+name = "Canon"
+stage = "profile"
+does = "The facts about you and the guardrails every line is held to."
+in = "Your word"
+out = "Every CV, letter, message and answer"
+switches = []
+files = [".claude/skills/job-application-assistant/01-candidate-profile.md"]
+skills = []
+actions = []
+view = "link to the Profile tab"
+edit = "profile"
+
+[[part]]
+id = "profile"
+name = "Your profile"
+stage = "profile"
+does = "Your situation, stories, rules, claims, social presence and history."
+in = "Canon, stories, tracker"
+out = "The Profile tab, the history page"
+switches = []
+files = ["scripts/personal_page.py", "scripts/history.py", "profile/README.md", "profile/stories.md", "profile/rules.md", "profile/sessions_pass.md", "profile/claims.toml", "profile/presence.toml", "profile/page_changes.toml", "profile/history.md"]
+skills = []
+actions = []
+view = "link to the Profile tab"
+edit = "profile"
+
+[[part]]
+id = "tracker"
+name = "The tracker"
+stage = "system"
+does = "The truth of every role. Every part reads and writes it the same one way, so no two change it at once."
+in = "Every write from the parts"
+out = "Pipeline, Radar, Archive, Protocol"
+switches = []
+files = ["scripts/tracker.py", "job_search_tracker.xlsx"]
+skills = []
+actions = []
+view = "counts"
+edit = "box"
+
+[[part]]
+id = "page"
+name = "This page"
+stage = "system"
+does = "Builds this page from the repo and applies what you save."
+in = "The repo, what you saved in the database"
+out = "This page, and a saved record of each change it applied"
+switches = ["schedule.apply.enabled"]
+files = ["scripts/control_page.py", "scripts/control_page.html", "scripts/map_now.py", "scripts/map_work.py", "scripts/page_model.py", "scripts/map_controls.py", "scripts/system_view.py", "config/parts.toml", "config/eyes.toml", "config/setup.toml", "config/told.toml", "config/map_handled.json", "config/part_changes.toml"]
+skills = ["claude-artifacts"]
+actions = []
+view = "apply job state, save state"
+edit = "box"
+state = "on"  # its one job, the apply timer, is an extra. The page stays on without it.
+
+[[part]]
+id = "actions"
+name = "Actions"
+stage = "system"
+does = "Checks and runs what you queued here, once each, in the session you open, from your first word. After your yes, a timer runs the presses that need no Chrome every 3 hours."
+in = "Your presses, the fixed list of what can run"
+out = "Results on this page, a record of each run"
+switches = ["actions.enabled", "actions.daily_cap", "actions.stale_hours", "schedule.pickup.enabled"]
+files = ["scripts/run_action.py", "config/actions.toml", "scripts/session_start.py"]
+skills = []
+actions = []
+view = "queue, results"
+edit = "box"
+
+[[part]]
+id = "timers"
+name = "Switches and timers"
+stage = "system"
+does = "Every switch in one place, and the timers in the Claude app that start the jobs."
+in = "The switches, Desktop tasks"
+out = "Logs per job"
+switches = ["schedule.enabled", "schedule.note"]
+files = ["config/controls.toml", "scripts/controls.py", "scripts/run_job.py", "scripts/portable.py"]
+skills = []
+actions = ["make-timer"]
+view = "jobs table, note"
+edit = "box"
+
+[[part]]
+id = "checks"
+name = "Checks"
+stage = "system"
+does = "Checks the rules, the counts, the page build and every test, and saves the run."
+in = "The repo"
+out = "The checks table"
+switches = []
+files = ["scripts/system_view.py", "config/improvements.toml"]
+skills = []
+actions = ["checks", "improve", "start-task"]
+view = "checks table, improvements"
+edit = "box"
+
+[[part]]
+id = "diagnose"
+name = "Weekly diagnosis"
+stage = "system"
+does = "Each Monday reads the week's numbers and builds, and writes 3 to 7 findings on the work, the writing and the personalisation. Do this on a finding makes it an improvement and builds it. A finding whose step is Build these or Read my mail shows that step instead. The same session then writes 3 to 8 advice cards about you, on your roles, your rooms, your career and your presence, for Home and your Profile. Read it again writes them in the middle of a week."
+in = "The tracker, the mail Read replies found, the record of your presses, the timers' records, the builds, your rooms and your words"
+out = "This week's findings, the advice about you, a dated copy of each, and an improvement from each finding you press Do this on"
+switches = ["schedule.diagnose.enabled"]
+files = ["scripts/diagnose.py", "scripts/advice.py", "config/improvements.toml"]
+skills = []
+actions = ["diagnose", "advise", "promote-finding", "do-finding"]
+view = "the week's facts and findings"
+edit = "box"
+
+[[part]]
+id = "kit"
+name = "The starter kit"
+stage = "system"
+does = "A copy of this system a new person can install, with none of your data. It checks itself for your name before it is done."
+in = "This system's own files, the kit's templates, and your name and contacts to leave out"
+out = "A kit folder and its zip"
+switches = []
+files = ["scripts/export_kit.py", "config/me.toml", "kit/export.toml"]
+skills = []
+actions = ["make-kit"]
+view = "what the kit holds"
+edit = "box"

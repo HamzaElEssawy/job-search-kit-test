@@ -1,0 +1,57 @@
+# The owner of this job search: who you are, where your control page lives, and the identity
+# strings the CV build checks. /setup writes it. Scripts read it, so a name or a number lives here once.
+#
+# Read by: scripts/build_cv.py ([owner], [cv]), scripts/control_page.py ([page] url),
+# scripts/export_kit.py ([owner], [page], [kit]).
+# Canon (.claude/skills/job-application-assistant/01-candidate-profile.md) stays the source of truth.
+# When canon changes a contact, a preset or a guardrail, this file changes in the same sitting.
+
+[owner]
+name = ""
+first_name = ""
+email = ""
+website = ""
+linkedin = ""
+phones = []
+
+[page]
+# Your control page. /setup publishes it and writes its link here.
+url = ""
+title = "Job Search Control"
+
+[cv]
+# The companies of your experience entries in canon.
+companies = []
+
+# Strings every CV's PDF text layer must hold: your email and the entries canon calls mandatory.
+required = []
+
+# Phrasings canon bans for your record. The generic ones (helped with, aspiring) are built in.
+banned = []
+
+# Other canon guardrails the lint checks, such as a stale phone number or a figure never to state.
+guardrails = []
+
+# Entries matched case-sensitively and as whole words.
+case_sensitive = []
+
+# Names a CV may never cut: [label, pattern].
+never_amputate = []
+
+[cv.presets]
+# Header place and phone by the role's geography: NAME = [place, phone].
+HOME = ["TBD - ask", "TBD - ask"]
+REMOTE = ["TBD - ask (remote)", "TBD - ask"]
+
+[cv.variants]
+# Patterns for entries above with other spellings: "entry" = 'pattern'.
+
+[kit]
+# What scripts/export_kit.py must never let into a kit you export from your repo.
+# Words that fail the export when any exported text file still holds one. Your name, email,
+# website, phones and page url above are checked too.
+private = []
+# Whole words matched case-sensitively.
+private_case = []
+# Exact text swapped before anything else: [old, new].
+replace = []

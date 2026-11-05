@@ -1,0 +1,6 @@
+# recruitee boards for scripts/find.py: one slug per line, "slug | Company" when the name differs.
+addepto | Addepto
+aikidosecurity | Aikido Security
+greyparrotai | Greyparrot
+octiva | Octiva
+verticalcompute | Vertical Compute

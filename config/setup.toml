@@ -1,0 +1,120 @@
+# Setup steps that wait on you. Each [[step]] is one card in the Setup section of the Settings tab on the
+# control page. Setup made each step you said yes to and removed its card, so what is left here is what you
+# said no to or what a session could not do, kept for later.
+# A tick you save on the page waits as changes/setup.<id>. The next session checks the step is done, then
+# removes the card. python3 scripts/control_page.py build puts the cards on the page.
+#
+# The steps before the page (the app, the folder, the CV, setup itself) are in README.md, since the page
+# exists only after setup. A card's words are for the candidate: plain words, no file path, no switch.
+#
+# Fields
+#   id     letters, digits and dashes. It keys your done mark on the page, so it never changes.
+#          A timer's card is <job>-task, the id the press Make the timer removes.
+#   title  what the step is, in a few words.
+#   gives  what it gives you.
+#   need   "needed", "optional" or "later".
+#   where  where you do it: the Claude app, or Chrome.
+#   text   the exact text to copy, nothing else, or a link to open. Or job, a job in scripts/run_job.py: its card gets the
+#          press Make the timer, which a session in the Claude app makes.
+#   note   one more line, when it helps.
+#   added  the date the card was added.
+
+[[step]]
+id = "sweep-task"
+title = "A daily tidy of your applications"
+gives = "Applications with no news for a month move to No response by themselves, so your lists stay true."
+need = "optional"
+where = "the Claude app"
+job = "sweep"
+note = "It runs while the Claude app is open and your computer is awake."
+added = "2026-11-05"
+
+[[step]]
+id = "sweep-model"
+title = "Run the daily tidy on Haiku"
+gives = "It uses far less of your Claude usage. The Claude app may make a timer on its largest model at its highest effort, which this job does not need."
+need = "later"
+where = "the Claude app"
+text = "job-search-sweep"
+note = "Once this timer is made: in the Code tab, open Scheduled in the sidebar, or under More. Open the task named below, press the pencil, and pick Haiku in the model menu of its instructions box. Then tick this card."
+added = "2026-11-05"
+
+[[step]]
+id = "find-task"
+title = "New roles each morning"
+gives = "New roles from the public job boards wait for you each morning, picked by your titles and places."
+need = "optional"
+where = "the Claude app"
+job = "find"
+note = "It runs while the Claude app is open and your computer is awake."
+added = "2026-11-05"
+
+[[step]]
+id = "find-model"
+title = "Run the morning search for new roles on Haiku"
+gives = "It uses far less of your Claude usage. The Claude app may make a timer on its largest model at its highest effort, which this job does not need."
+need = "later"
+where = "the Claude app"
+text = "job-search-find"
+note = "Once this timer is made: in the Code tab, open Scheduled in the sidebar, or under More. Open the task named below, press the pencil, and pick Haiku in the model menu of its instructions box. Then tick this card."
+added = "2026-11-05"
+
+[[step]]
+id = "pickup-task"
+title = "Run your presses without opening a session"
+gives = "What you press on this page runs every few hours by itself, without you opening the folder."
+need = "optional"
+where = "the Claude app"
+job = "pickup"
+note = "It runs while the Claude app is open and your computer is awake. Anything that needs Chrome still waits for a session you open."
+added = "2026-11-05"
+
+[[step]]
+id = "pickup-model"
+title = "Run the timer that runs your presses on Sonnet"
+gives = "It uses far less of your Claude usage. The Claude app may make a timer on its largest model at its highest effort, which this job does not need."
+need = "later"
+where = "the Claude app"
+text = "job-search-pickup"
+note = "Once this timer is made: in the Code tab, open Scheduled in the sidebar, or under More. Open the task named below, press the pencil, and pick Sonnet in the model menu of its instructions box. Then tick this card."
+added = "2026-11-05"
+
+[[step]]
+id = "diagnose-task"
+title = "A weekly look at what works"
+gives = "Each Monday, what is working and what is not in your applications, your writing and your personalisation, on the Insights tab. Then advice about you, on Home and your Profile tab."
+need = "optional"
+where = "the Claude app"
+job = "diagnose"
+note = "It runs while the Claude app is open and your computer is awake."
+added = "2026-11-05"
+
+[[step]]
+id = "diagnose-model"
+title = "Run the weekly look on Sonnet"
+gives = "It uses far less of your Claude usage. The Claude app may make a timer on its largest model at its highest effort, which this job does not need."
+need = "later"
+where = "the Claude app"
+text = "job-search-diagnose"
+note = "Once this timer is made: in the Code tab, open Scheduled in the sidebar, or under More. Open the task named below, press the pencil, and pick Sonnet in the model menu of its instructions box. Then tick this card."
+added = "2026-11-05"
+
+[[step]]
+id = "gmail-replies"
+title = "Read the replies in your Gmail"
+gives = "Rejections, interview invitations and receipts land in your lists by themselves. Claude only reads your mail. It never sends, drafts or deletes."
+need = "optional"
+where = "the Claude app"
+text = "Read my replies"
+note = "Press the + next to the message box, then Add connectors, Gmail and Connect, and sign in to Google. Then open this folder in the Claude app and type the line below. Claude asks which address the replies come to."
+added = "2026-11-05"
+
+[[step]]
+id = "chrome-forms"
+title = "Let Claude fill application forms"
+gives = "Claude fills a form you approve in your own Chrome, signed in as you, and you look before anything is sent. You still sign in, upload files where a site asks, and say yes to each send."
+need = "optional"
+where = "Chrome"
+text = "https://claude.com/claude-in-chrome"
+note = "Open the page below in Chrome and press Add to Chrome. Then open the extension and sign in with the same Claude account as the app. No Chrome yet? Get it first from google.com/chrome."
+added = "2026-11-05"

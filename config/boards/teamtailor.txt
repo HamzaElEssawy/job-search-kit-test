@@ -1,0 +1,4 @@
+# teamtailor boards for scripts/find.py: one slug per line, "slug | Company" when the name differs.
+appliedcomputing | Applied Computing
+ecoonline | EcoOnline
+praktika | Praktika.ai

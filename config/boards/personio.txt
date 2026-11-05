@@ -1,0 +1,9 @@
+# personio boards for scripts/find.py: one slug per line, "slug | Company" when the name differs.
+contabo | Contabo
+eit-health | EIT Health
+exmox-gmbh | exmox
+integrity-next-gmbh | IntegrityNext
+ocumeda-ag | ocumeda
+quibim | Quibim
+salv | Salv
+www | Personio

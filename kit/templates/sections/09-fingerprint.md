@@ -1,0 +1,1 @@
+Not read yet. Once `profile/own_words.md` holds ten or more excerpts in the candidate's own typed or spoken words, count how often they contract (don't, I'm, it's) against how often the built messages do, and write the two numbers here with the date. Contractions are the one measure typing to a tool does not distort. No rule comes from a thin count.

@@ -1,0 +1,18 @@
+# Your eyes list: the calls only you make, shown as cards on the Home tab of the control page.
+# scripts/map_now.py reads this file. You rule on a card in your words or take its default.
+# The next session applies the ruling in the file named by home, then writes ruling,
+# ruled_on and at (the time your saved change carries) on the card here.
+#
+# Fields: id, group, title, what, default, home and added are required. ask is the
+# question when the card has one. from names where it came from. ruling, ruled_on and
+# at are written only by the session that applies your word.
+# Canon changes only on your word. Nothing is re-sent to a company unless you ask.
+#
+# [[ruling]]
+# id = "e01"
+# group = "Work rights"
+# title = "A short title"
+# what = "What the call is about, in plain words."
+# default = "What happens if you take the default."
+# home = "the file the ruling changes"
+# added = "YYYY-MM-DD"

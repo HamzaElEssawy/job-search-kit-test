@@ -1,0 +1,6 @@
+# smartrecruiters boards for scripts/find.py: one slug per line, "slug | Company" when the name differs.
+Cint
+ecovadis | EcoVadis
+IFS1 | IFS
+ScalableGmbH | Scalable Capital
+Wise

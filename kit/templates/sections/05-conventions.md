@@ -1,0 +1,4 @@
+- **Header:** pick the preset from `config/me.toml` [cv.presets] (place and ONE phone). Always show the email, website and LinkedIn of `config/me.toml` as printed text, for the ATS.
+- **Dates:** "Feb 2023 to Jul 2024" style in `\cventry`. Never `--`.
+- **Experience order and mandatory entries:** as `01` says. The strings every PDF must hold are in `config/me.toml` [cv] required, and `scripts/build_cv.py` checks them.
+- **Languages line:** as `01` lists them.

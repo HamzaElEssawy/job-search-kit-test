@@ -1,0 +1,5 @@
+# What could improve in this system, open items only. Each [[improvement]] shows on its part and on the Insights tab
+# of the control page, with "Do this improvement". scripts/map_work.py reads and checks it.
+# A done or refused item leaves this file, so it leaves the page. Git keeps what it was.
+#
+# Fields: id (i and two or three digits), part (an id in config/parts.toml), title, gains, test, source, added.

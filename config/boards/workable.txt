@@ -1,0 +1,5 @@
+# workable boards for scripts/find.py: one slug per line, "slug | Company" when the name differs.
+frontiersmedia | Frontiers
+fundcraft | Fundcraft
+lucidya | Lucidya
+rydoo | Rydoo
