@@ -41,6 +41,7 @@ A change waits until profile/page_changes.toml holds its at, so a newer save on 
 waits again. Nothing is written back to the page's database.
 """
 import datetime as dt
+import functools
 import json
 import re
 import shutil
@@ -234,11 +235,23 @@ def counts(roles):
             "built": built, "no_response": by.get("NO RESPONSE", 0)}
 
 
-PROVENANCE = re.compile(r"confirmed|\bcard e\d|\bhis (?:answer|words|yes|own|word)\b|\bHamza\b|\d{4}-\d{2}-\d{2}", re.I)
+PROVENANCE = r"confirmed|\bcard e\d|\bhis (?:answer|words|yes|own|word)\b|\d{4}-\d{2}-\d{2}"
+
+
+@functools.lru_cache(maxsize=1)
+def provenance():
+    """The pattern of a bracket that only says where a fact came from, with the owner's first name from
+    config/me.toml, so the code holds no name of its own and a kit owner's name works the same."""
+    try:
+        with open(ROOT / "config" / "me.toml", "rb") as f:
+            name = str((tomllib.load(f).get("owner") or {}).get("first_name") or "").strip()
+    except (OSError, tomllib.TOMLDecodeError):
+        name = ""
+    return re.compile(PROVENANCE + (rf"|\b{re.escape(name)}\b" if name else ""), re.I)
 
 
 def plain(text):
-    """A canon line as he reads it on the tab: brackets that only say where a fact came from (confirmed by the candidate
+    """A canon line as he reads it on the tab: brackets that only say where a fact came from (confirmed by him
     2026-09-19, his answer on card e47) leave, since they are notes for Claude, not his facts (his note of 5 Nov on
     the design). Brackets that hold a fact, such as (native) or (remote), stay. The file keeps every word."""
     out, depth, start, keep = [], 0, 0, []
@@ -253,7 +266,7 @@ def plain(text):
             depth -= 1
             if depth == 0:
                 inner = s[start:i + 1]
-                keep.append("" if PROVENANCE.search(inner) else inner)
+                keep.append("" if provenance().search(inner) else inner)
                 start = i + 1
     keep.append(s[start:])
     line = re.sub(r"\s+([.,;:])", r"\1", re.sub(r"\s{2,}", " ", "".join(keep))).strip()

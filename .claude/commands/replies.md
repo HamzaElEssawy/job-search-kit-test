@@ -21,4 +21,4 @@ Runs when the candidate types it or the candidate presses it on the control page
 
 ## Schedule
 
-The replies job of `scripts/run_job.py` reads the mail each morning at 07:30, on the candidate's answer Each morning on card e48 (5 Nov), after the clean manual read of 3 Nov. Its switch is `schedule.replies.enabled`, and its Desktop task `job-search-replies` is made from the Setup card replies-task. A timed read follows this file as a press does, asks nothing in chat and leaves a mail it cannot place on Home as Which role is this?.
+The replies job of `scripts/run_job.py` reads the mail each morning at 07:30 once it is on. Its switch is `schedule.replies.enabled`, and its Desktop task `job-search-replies` is made from the Setup card replies-task. A timed read follows this file as a press does, asks nothing in chat and leaves a mail it cannot place on Home as Which role is this?.

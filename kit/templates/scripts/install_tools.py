@@ -22,7 +22,8 @@ Where things go, the same on macOS, Linux and Windows, all in the home folder (t
                                    user folder whose path has a space or a letter outside plain ASCII puts it in
                                    ProgramData/job-search-kit/TinyTeX instead, as TinyTeX's own installer does.
 About 180 MB to download and half a gigabyte on disk, TinyTeX the largest. On Windows the one TinyTeX bundle that
-is a zip is the larger one, so it is about 350 MB and a gigabyte. No download cache is kept.
+is a zip is the larger one, so it is about 350 MB to download and 700 MB on disk (687 MB measured on Windows 11, 9 Nov).
+No download cache is kept.
 
 TeX is unpacked in a new folder beside its home and moved into place only once it is whole, so a folder that is
 there already is never removed or written over. After the unpack it runs what TinyTeX's own installers run, except

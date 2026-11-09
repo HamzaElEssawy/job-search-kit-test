@@ -1,0 +1,10 @@
+# Every text file keeps LF line ends in this folder, on every computer. Without this, Git for Windows writes CRLF
+# into each file an undo (git revert) or a checkout touches, and prints a warning for every file at each git add.
+* text=auto eol=lf
+*.xlsx binary
+*.pdf binary
+*.docx binary
+*.odt binary
+*.png binary
+*.jpg binary
+*.zip binary

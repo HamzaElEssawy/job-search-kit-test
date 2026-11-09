@@ -337,6 +337,12 @@ class KitTests(unittest.TestCase):
         self.assertFalse([r for r in rules if "textutil" in r or r.startswith("Bash(open ")])
         self.assertTrue(allowed("python3 scripts/portable.py open cv/main_example.pdf", rules))
 
+    def test_text_files_keep_lf_line_ends_on_every_system(self):
+        # Git for Windows writes CRLF into each file an undo or a checkout touches, unless this file says LF (9 Nov).
+        rules = (ROOT / ".gitattributes").read_text(encoding="utf-8").splitlines()
+        self.assertIn("* text=auto eol=lf", rules)
+        self.assertIn("*.xlsx binary", rules)
+
     def test_the_settings_keep_one_shell_and_utf8_on_every_system(self):
         env = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))["env"]
         self.assertEqual(env.get("PYTHONUTF8"), "1")

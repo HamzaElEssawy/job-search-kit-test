@@ -20,7 +20,9 @@ kit/CLAUDE.md, kit/starter-prompt.md and kit/commands/*.md go to the top and to 
 Templates with no engine copy are the kit's own: the start step (.claude/hooks/start.sh, run by the
 SessionStart hook in .claude/settings.json), scripts/install_tools.sh and scripts/install_tools.py, which install
 Python and TeX on macOS, Linux and Windows without an admin password, scripts/kit_path.sh, which puts them first
-on PATH, and the CV analysis setup shows first (10-cv-analysis.md, checked by scripts/cv_analysis.py).
+on PATH, the CV analysis setup shows first (10-cv-analysis.md, checked by scripts/cv_analysis.py), and
+.gitattributes, which keeps every text file's line ends LF on Windows too (Git for Windows writes CRLF into each
+file an undo touches without it, 9 Nov).
 Every engine file then passes through transform():
   1. Sections named in kit/export.toml [[section]] get a new body (an answer bank becomes a blank one).
      The tests drop_tests names leave their file, since they pin the owner's own switches and timers,
@@ -132,7 +134,7 @@ MUST_TEMPLATE = [
     "config/me.toml", "config/eyes.toml", "config/improvements.toml", "config/told.toml",
     "config/part_changes.toml", "config/setup.toml", "cv/main_example.tex", ".claude/settings.json",
     ".claude/hooks/start.sh", "scripts/install_tools.sh", "scripts/install_tools.py", "scripts/kit_path.sh",
-    "scripts/cv_analysis.py",
+    "scripts/cv_analysis.py", ".gitattributes",
     ".claude/skills/job-application-assistant/10-cv-analysis.md",
 ]
 TOP = {"README.md": "README.md", "CLAUDE.md": "CLAUDE.md", "starter-prompt.md": "starter-prompt.md"}

@@ -183,7 +183,7 @@ enabled = false
 
 [schedule.replies]
 # The mail read: each morning at 07:30 a Claude session reads your hiring mail, read only, by .claude/commands/replies.md.
-# On since your answer Each morning on the card Read your mail on a timer, 5 Nov. Its timer is made from its Setup card.
+# Off until you turn it on. Its timer is made from its Setup card.
 
 # On or off for the morning mail read. Off stops every timed run. Read my mail still reads it when you press. Read by: scripts/run_job.py
 enabled = false
