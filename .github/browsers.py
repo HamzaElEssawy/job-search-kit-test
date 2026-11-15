@@ -43,7 +43,7 @@ def record(browser, item, width, result, detail="", picture=""):
     say(f"[{result.upper()}] {SYSTEM} {browser} {item} {width}px: {detail}" + (f" (picture {picture})" if picture else ""))
 
 
-# ---------- the kit in the home folder ----------
+# the kit in the home folder.
 
 def place(zip_path):
     if KIT.exists():
@@ -56,7 +56,7 @@ def place(zip_path):
     return 0 if (KIT / "Start here.html").is_file() else 1
 
 
-# ---------- what Start here promises ----------
+# what Start here promises.
 
 def encode(text):
     """What encodeURIComponent writes."""
@@ -95,7 +95,7 @@ return {
 """
 
 
-def check_start(driver, browser, width, shots, logs):
+def check_start(driver, browser, width, shots, logs, plain=None):
     file = KIT / "Start here.html"
     url = file.as_uri()
     try:
@@ -110,6 +110,16 @@ def check_start(driver, browser, width, shots, logs):
         record(browser, "Start here opens from the real file", width, "not run", f"the browser refused {url} again: {short(e)}")
         return
     time.sleep(1)
+    if not driver.current_url.startswith("file:"):
+        pic = picture(driver, shots, f"{browser}-start-here-refused-{width}.png")
+        said = " ".join(driver.execute_script("return document.body ? document.body.innerText : ''").split())[:240]
+        for item in ("Start here opens from the real file", "Open in Claude links to this kit folder with set me up",
+                     "the words your home folder are followed by the real home folder"):
+            record(browser, item, width, "not run",
+                   f"the browser refused the file link {url}. It went to {driver.current_url} and says: {said!r}", pic)
+        if plain:
+            check_start_plain(driver, browser, width, shots, plain)
+        return
     got = driver.execute_script(START_FACTS, SYSTEM)
     pic = picture(driver, shots, f"{browser}-start-here-{width}.png")
     said = f"url {driver.current_url}, platform {got['platform']}, body class '{got['bodyClass']}', at '{got['step']}'"
@@ -155,6 +165,41 @@ def check_start(driver, browser, width, shots, logs):
                f"{len(bad)} errors in the browser log {[m.get('message') for m in bad][:3]}")
 
 
+def check_start_plain(driver, browser, width, shots, plain):
+    """Start here served over http from the kit folder, when the browser refuses the file. Layout only: no
+    Open in Claude and no home folder, since a page that is not a file cannot tell where it is."""
+    tag = "Start here over http, not the real file"
+    driver.get(plain + "Start%20here.html")
+    time.sleep(1)
+    try:
+        driver.execute_script("try { localStorage.clear() } catch (e) {}")
+        driver.get(plain + "Start%20here.html")
+        time.sleep(1)
+    except Exception:
+        pass
+    got = driver.execute_script(START_FACTS, SYSTEM)
+    pic = picture(driver, shots, f"{browser}-start-here-over-http-{width}.png")
+    shown = [r for r in got["other"] if r["display"] != "none"]
+    hidden = [r for r in got["own"] if r["display"] == "none"]
+    ok = not shown and not hidden and got["other"] and got["own"] and f"os-{SYSTEM}" in got["bodyClass"].split()
+    record(browser, f"{tag}: the lines for the other systems are hidden", width, "pass" if ok else "fail",
+           f"{len(got['other'])} lines of the other systems, {len(shown)} of them shown {shown[:3]}, "
+           f"{len(got['own'])} of {SYSTEM}, {len(hidden)} of them hidden {hidden[:3]}", pic)
+    wide_check(browser, f"{tag}, one step: nothing wider than the window", width, got, pic)
+    try:
+        box = driver.find_element("css selector", '#steptop [data-go="all"]')
+        try:
+            box.click()
+        except Exception:
+            driver.execute_script("arguments[0].click()", box)
+        time.sleep(0.5)
+        got = driver.execute_script(START_FACTS, SYSTEM)
+        pic = picture(driver, shots, f"{browser}-start-here-over-http-all-steps-{width}.png")
+        wide_check(browser, f"{tag}, all steps: nothing wider than the window", width, got, pic)
+    except Exception as e:
+        record(browser, f"{tag}, all steps: nothing wider than the window", width, "fail", f"Show all steps did not open: {short(e)}")
+
+
 def wide_check(browser, item, width, got, pic):
     ok = got["scrollWidth"] <= got["clientWidth"]
     record(browser, item, width, "pass" if ok else "fail",
@@ -162,7 +207,7 @@ def wide_check(browser, item, width, got, pic):
            + ("" if ok else f", wider: {got['wide']}"), pic)
 
 
-# ---------- the kit's page, with a stand in for the runtime ----------
+# the kit's page, with a stand in for the runtime.
 
 STAND_IN = r"""<script>
 (() => {
@@ -233,6 +278,11 @@ STAND_IN = r"""<script>
 })();
 </script>
 """
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
 
 
 class Site(http.server.SimpleHTTPRequestHandler):
@@ -336,7 +386,7 @@ def check_page(driver, browser, width, url, shots):
             record(browser, item, width, "fail", f"{short(e)}")
 
 
-# ---------- the browsers ----------
+# the browsers.
 
 def short(e):
     return " ".join(str(e).split())[:300]
@@ -380,8 +430,18 @@ def start(browser):
         o.set_capability("ms:loggingPrefs", {"browser": "ALL"})
         return webdriver.Edge(options=o), True
     if browser == "firefox":
+        # Firefox keeps a window at 500 px or more. A user stylesheet in a scratch profile lifts that floor,
+        # so 400 px is a real window of 400 px.
+        import tempfile
+        prof = Path(tempfile.mkdtemp(prefix="firefox-profile-"))
+        (prof / "chrome").mkdir()
+        (prof / "chrome" / "userChrome.css").write_text(
+            ":root, #main-window { min-width: 0 !important; min-height: 0 !important; }\n", encoding="utf-8")
         o = webdriver.FirefoxOptions()
         o.add_argument("-headless")
+        o.profile = webdriver.FirefoxProfile(str(prof))
+        o.set_preference("toolkit.legacyUserProfileCustomizations.stylesheets", True)
+        say("Firefox runs with its 500 px floor on the window lifted by a user stylesheet in a scratch profile.")
         return webdriver.Firefox(options=o), False
     if browser == "safari":
         return webdriver.Safari(), False
@@ -430,6 +490,9 @@ def walk(page_folder, out, browsers):
     say(f"system {SYSTEM}, home {Path.home()}, kit {KIT}, python {sys.version.split()[0]}")
     page_index = Path(page_folder) / "index.html"
     server, url = serve(page_folder) if page_index.is_file() else (None, None)
+    kit_server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(KIT)))
+    threading.Thread(target=kit_server.serve_forever, daemon=True).start()
+    plain = f"http://127.0.0.1:{kit_server.server_address[1]}/"
     if not url:
         say(f"no page at {page_index}: the page step did not build it")
     for browser in browsers:
@@ -448,7 +511,7 @@ def walk(page_folder, out, browsers):
                 if refused:
                     record(browser, "Start here and the kit's page at this width", w, "not run", f"the browser refused the size: {refused}")
                     continue
-                check_start(driver, browser, w, shots, logs)
+                check_start(driver, browser, w, shots, logs, plain)
                 if url:
                     check_page(driver, browser, w, url, shots)
                 else:
@@ -462,6 +525,7 @@ def walk(page_folder, out, browsers):
                 pass
     if server:
         server.shutdown()
+    kit_server.shutdown()
     counts = {k: sum(1 for r in RESULTS if r["result"] == k) for k in ("pass", "fail", "not run")}
     say(f"==== {SYSTEM}: {counts['pass']} passed, {counts['fail']} failed, {counts['not run']} not run ====")
     (out / "results.json").write_text(json.dumps(RESULTS, indent=1), encoding="utf-8")
