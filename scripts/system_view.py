@@ -12,7 +12,9 @@ A library. scripts/control_page.py imports it and puts these in the model's syst
               module, and fail when the two differ. Timers ran on schedule fails when a job that is on has not
               run within its cadence and two hours. Replies from Gmail reports the last read replies.py recorded.
               Whole test suite runs SUITE, the command the merge rule of tasks/README.md names, waits SUITE_WAIT for
-              it and says how many tests ran and in how long, as unittest printed it (suite_ran).
+              it and says how many tests ran and in how long, as unittest printed it (suite_ran). A suite that fails
+              or runs out its wait keeps the id of each test unittest listed as failed under failed on its entry, and
+              its line says how many failed of how many ran with the first names that fit (failed_tests, suite_failed).
               Each open task says where it stands reads the block that opens each open task's brief, and fails a
               task with none, one a later commit to its brief or folder left behind, or one whose head still names a
               day from before its lines changed (tasks_stand).
@@ -231,11 +233,16 @@ WAIT = 900  # every other check, which takes seconds: about 10 s for all of them
 NEAR = 0.8  # a pass that took more than this share of SUITE_WAIT says its wait needs raising
 
 
+def _ran(lines):
+    """The last "Ran 2412 tests in 1074.3s" line unittest printed, as its match, or None."""
+    return next((m for x in reversed(lines) if (m := re.fullmatch(r"Ran (\d+) tests? in (\d+(?:\.\d+)?)s", x.strip()))), None)
+
+
 def suite_ran(lines):
     """The suite's line from what unittest printed last, on stderr after any test's own output: "Ran 2412 tests in
     1074.3s" then "OK" read "2,412 tests ran in 1,074 s, OK". A pass that took most of SUITE_WAIT says so. A suite
     that printed no count, or found no test, did not run as a merge runs it, so the check fails."""
-    ran = next((m for x in reversed(lines) if (m := re.fullmatch(r"Ran (\d+) tests? in (\d+(?:\.\d+)?)s", x.strip()))), None)
+    ran = _ran(lines)
     if not ran:
         raise Mismatch("The suite printed no count of the tests it ran")
     n, took = int(ran.group(1)), round(float(ran.group(2)))
@@ -246,6 +253,61 @@ def suite_ran(lines):
     if took > NEAR * SUITE_WAIT:
         line += f". That is close to the {SUITE_WAIT:,} s this check waits, so its wait needs raising"
     return line
+
+
+# The head unittest prints for each test it lists as failed, on the line under a rule of = signs: FAIL: or ERROR:, the
+# test's name, then its id in brackets. A subtest adds its own brackets after.
+FAILED_HEAD = re.compile(r"(FAIL|ERROR): (\S+) \(([^()\s]+)\)")
+
+
+def failed_tests(lines):
+    """The id of each test unittest listed as failed, once each in the order it listed them, from its stderr: the
+    FAIL: or ERROR: line under each rule of = signs. A subtest's failure names its test. A module that did not import
+    is named by its module, and a class that did not set up by its class and setUpClass. A line a test printed that
+    only looks like a head is not under a rule, so it is no name."""
+    out, rule = [], False
+    for x in lines:
+        x = x.rstrip()
+        m = FAILED_HEAD.match(x) if rule else None
+        rule = len(x) >= 70 and set(x) == {"="}
+        if not m:
+            continue
+        name, where = m.group(2), m.group(3).removeprefix("unittest.loader._FailedTest.")
+        tid = where if where == name or where.endswith("." + name) else f"{where}.{name}"
+        if tid not in out:
+            out.append(tid)
+    return out
+
+
+def _with_names(head, names, n=220, most=3):
+    """head, then the first names that fit in n characters, three at most, and how many more. One name too long for
+    the line is cut, so the line never runs past n."""
+    for i in range(min(most, len(names)), 0, -1):
+        more = f" and {len(names) - i} more" if len(names) > i else ""
+        line = f"{head}: {', '.join(names[:i])}{more}"
+        if len(line) <= n:
+            return line
+    more = f" and {len(names) - 1} more" if len(names) > 1 else ""
+    return f"{head}: {short(names[0], n - len(head) - 2 - len(more))}{more}"
+
+
+def suite_failed(lines, names):
+    """The suite's line when it ran and failed: how many failed of how many ran and in how long, then the first names
+    that fit in the line's 220 characters. With no name listed, the count comes from unittest's FAILED line. None
+    when it printed no count or ran no test, so the check keeps the last line it printed."""
+    ran = _ran(lines)
+    if not ran or not int(ran.group(1)):
+        return None
+    n, took = int(ran.group(1)), round(float(ran.group(2)))
+    counts = next((m.group(1) for x in reversed(lines) if (m := re.fullmatch(r"FAILED \((.*)\)", x.strip()))), "")
+    k = len(names) or sum(int(v) for key, v in re.findall(r"(failures|errors|unexpected successes)=(\d+)", counts))
+    head = f"{k:,} of {n:,} test{'' if n == 1 else 's'} failed in {took:,} s"
+    return _with_names(head, names) if names else head
+
+
+def _text(b):
+    """What a process printed, as text: a run that timed out hands it over as bytes, or None for nothing."""
+    return b.decode("utf-8", "replace") if isinstance(b, bytes) else (b or "")
 
 
 # (name, argv, detail) where detail turns the output lines into the line shown, else the last line is.
@@ -272,6 +334,8 @@ def check(name, argv, detail=None, timeout=None):
     timeout = timeout or (SUITE_WAIT if argv == SUITE else WAIT)
     t = time.time()
     waits = False
+    suite = detail is suite_ran
+    failed = []  # the suite's failing tests by id, kept on its entry so the record names them
     try:
         env = {k: v for k, v in os.environ.items() if k != run_job.TIMED}  # a timed pickup's marker never reaches a check
         r = subprocess.run([sys.executable, *argv], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -287,11 +351,16 @@ def check(name, argv, detail=None, timeout=None):
                 waits, tail = True, str(e)
             except (Exception, SystemExit) as e:  # controls.ControlsError and tracker's stops are SystemExit
                 ok, tail = False, str(e) or type(e).__name__
-    except subprocess.TimeoutExpired:
+        if suite and r.returncode != 0:
+            failed = failed_tests(r.stderr.splitlines())
+            tail = suite_failed(out, failed) or tail
+    except subprocess.TimeoutExpired as e:
         ok, tail = False, f"timed out after {timeout} s"
+        if suite and (failed := failed_tests(_text(e.stderr).splitlines())):
+            tail = _with_names(f"{tail}, with {len(failed)} failed so far", failed)
     return {"check": name, "command": "python3 " + " ".join(a if " " not in a else "'…'" for a in argv),
             "result": "waits" if ok and waits else "pass" if ok else "fail", "seconds": round(time.time() - t, 1),
-            "detail": short(tail, 220)}
+            "detail": short(tail, 220), **({"failed": failed} if suite else {})}
 
 
 RIDES = "The mail read rides on the press timer each morning."

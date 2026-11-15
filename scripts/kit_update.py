@@ -17,7 +17,8 @@ What moves, file by file
     logs, the day each timer was made, the counts of their switches (config/map_handled.json), setup's draft and the
     app's settings for this folder. A record still as its manifest says it shipped takes the new kit's copy. A record
     the new kit ships a new copy of, where the person changed theirs, stays theirs, and the new copy goes to
-    dist/kit_update/<day>/. By a first commit, which holds what setup wrote before it too, every record stays theirs.
+    dist/kit_update/<day>/, unless both changes merge by lines (below). By a first commit, which holds what setup wrote
+    before it too, every record stays theirs.
   - Each engine file takes the new kit's copy, unless the person changed it since it shipped and the kit did not, when
     it stays theirs. Engine is each file the kit ships that is no record and no file merged below: the scripts, tests,
     commands, skills and page sources among them (is_engine). One both changed, or one they changed that the new kit
@@ -28,6 +29,14 @@ What moves, file by file
     one (F26 of T27 session 5). So does each .gitignore and .gitattributes, which the record of changes reads its rules
     from in any folder, so no line of theirs acts on the kept copies there (H2 of T27 session 5).
     A file of their own the kit never shipped comes over.
+  - A file of the kit's own and a record both changed, each in other lines, keep both changes (improvement i26). The
+    two copies are merged by lines from the file as the older kit shipped it, the way the record of changes merges
+    two versions (git merge-file, by_lines). That file is its text in the manifest, else the file in the older kit's
+    first commit when its sha256 is the one the manifest names (as_shipped). A kit made before the manifest has its
+    first commit, which serves for the files of the kit's own only. The merged file must still read as its kind: a
+    .py file compiles, a .json file and a .toml file load. The merge is the file that runs, with no copy kept beside
+    it, and the report names it once. With no file as it shipped, a line both changed or a merge that does not read,
+    the file goes as above. The merge runs in a folder of its own in the computer's temp folder, never in either kit.
   - An older kit's scripts/run_job.py held the day each timer was made in its JOBS, as its setup wrote it then. Those
     lines are setup's, not a change of the person's (without_made). Each day, with the press timer's time then, moves
     into config/timers.toml, which the newer engine reads, and a day the file holds already stays (timer_days). A
@@ -73,6 +82,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import tomllib
 from pathlib import Path
 
@@ -348,9 +358,9 @@ class Base:
     shipped, and text(rel) its text then, when known. exact is false for a first commit, which holds what setup wrote
     before it too, such as the CV and its analysis."""
 
-    def __init__(self, how, shas, hasher, texts=None, reader=None, exact=True):
+    def __init__(self, how, shas, hasher, texts=None, reader=None, exact=True, blobs=None):
         self.how, self.shas, self.hasher, self.texts, self.reader = how, shas, hasher, texts or {}, reader
-        self.exact = exact
+        self.exact, self.blobs = exact, blobs
 
     def has(self, rel):
         return rel in self.shas
@@ -364,6 +374,10 @@ class Base:
         if self.reader and rel in self.shas:
             return self.reader(rel)
         return None
+
+    def blob(self, rel):
+        """The bytes of rel as the first commit holds it, or None when this is no first commit or it holds no rel."""
+        return self.blobs(rel) if self.blobs and rel in self.shas else None
 
 
 def manifest_base(old):
@@ -398,12 +412,60 @@ def first_commit_base(old):
     algo = hashlib.sha256 if form == "sha256" else hashlib.sha1
     day = git(old, "show", "-s", "--format=%cs", root).stdout.decode().strip()
 
-    def reader(rel):
+    def blobs(rel):
         out = git(old, "cat-file", "blob", shas[rel])
-        return out.stdout.decode("utf-8") if out.returncode == 0 else None
+        return out.stdout if out.returncode == 0 else None
+
+    def reader(rel):
+        data = blobs(rel)
+        return None if data is None else data.decode("utf-8")
 
     return Base(f"its first commit of {day}", shas, lambda b: algo(b"blob %d\0" % len(b) + b).hexdigest(), reader=reader,
-                exact=False)
+                exact=False, blobs=blobs)
+
+
+def as_shipped(rel, base, first):
+    """The bytes of rel as the older kit shipped it, or None when not known: its text in the manifest, else the file in
+    the first commit (first), each taken only when its sha is the one base names for it. By a manifest that is its
+    sha256, and by a first commit the commit itself, so a file setup wrote before that commit is never read as shipped."""
+    text = base.texts.get(rel)
+    data = text.encode("utf-8") if isinstance(text, str) else (first.blob(rel) if first is not None else None)
+    return data if base.same(rel, data) else None
+
+
+def reads_as_its_kind(rel, data):
+    """True when data is text and reads as its kind: a .py file compiles, a .json file and a .toml file load."""
+    try:
+        text = data.decode("utf-8")
+        if rel.endswith(".py"):
+            compile(text, rel, "exec")
+        elif rel.endswith(".json"):
+            json.loads(text)
+        elif rel.endswith(".toml"):
+            tomllib.loads(text)
+    except (UnicodeDecodeError, SyntaxError, ValueError, RecursionError, MemoryError):
+        return False
+    return True
+
+
+def by_lines(rel, mine, shipped, kit):
+    """The merge by lines of the person's copy and the new kit's from the file as it shipped, the way the record of
+    changes merges two versions (git merge-file), or None when any is not known or no text, a line both changed
+    makes a conflict, or the merge no longer reads as its kind (reads_as_its_kind). It runs in a folder of its own in
+    the computer's temp folder, so neither kit folder is written (improvement i26)."""
+    if None in (mine, shipped, kit) or not shutil.which("git"):
+        return None
+    try:
+        for data in (mine, shipped, kit):
+            data.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+    with tempfile.TemporaryDirectory(prefix="kit_update_") as tmp:
+        for name, data in (("yours", mine), ("shipped", shipped), ("newer", kit)):
+            (Path(tmp) / name).write_bytes(data)
+        r = subprocess.run(["git", "merge-file", "-p", "-q", "yours", "shipped", "newer"], cwd=tmp, capture_output=True,
+                           env=clean_env())
+    return r.stdout if r.returncode == 0 and reads_as_its_kind(rel, r.stdout) else None
 
 
 def entries(text):
@@ -542,6 +604,7 @@ class Plan:
         self.aside = []       # engine files both changed: the new kit's copy runs, theirs goes to the kept folder
         self.aside_merged = []  # files of sections both changed: the new lines with their words, theirs in the folder
         self.gone = []        # engine files they changed that the new kit no longer has: theirs goes to the folder
+        self.both = {}        # files both changed in other lines, with their merge by lines (by_lines)
         self.folder = KEPT    # the kept folder of this move (kept_folder)
         self.carry, self.left, self.refused = [], [], []
         self.lines = []
@@ -608,6 +671,7 @@ def plan(old, base, new=ROOT):
     sections = export_kit.kit_headings(export_kit.load_toml(new / "kit" / "export.toml"))
     boards = [0, 0]
     olds = files_of(old)
+    first = first_commit_base(old) if base.exact else base   # the file as it shipped, when the manifest holds no text of it
     for rel in olds:
         if rel in NEW_ALWAYS:
             continue
@@ -621,14 +685,21 @@ def plan(old, base, new=ROOT):
                     p.write[rel] = text
                 continue
         # the made lines an older setup wrote in run_job.py are no change of theirs: their days move to the timers file
-        theirs, why = whole(rel, without_made(mine) if rel == RUN_JOB else mine, kit, base,
-                            engine=is_engine(rel) and rel not in sections)
+        mine = without_made(mine) if rel == RUN_JOB else mine
+        theirs, why = whole(rel, mine, kit, base, engine=is_engine(rel) and rel not in sections)
+        # both changed it: a merge by lines keeps both changes. A record only by a manifest, since a first commit holds
+        # what setup wrote before it too (improvement i26)
+        if kit is not None and (why == "aside" or why == "records" and base.exact):
+            text = by_lines(rel, mine, as_shipped(rel, base, first), kit)
+            if text is not None:
+                p.both[rel] = text
+                continue
         _take(p, rel, theirs, why, kit)
     p.folder = kept_folder(olds)
     if boards != [0, 0]:
         p.lines.append(f"Companies to watch: the {boards[0]} you took off stay off, and the {boards[1]} you added stay.")
     days, every = timer_days(_text(old / RUN_JOB), set(jobs_of(_text(new / RUN_JOB))))
-    current = _text((old if TIMERS in p.copy else new) / TIMERS) or ""
+    current = p.both[TIMERS].decode("utf-8") if TIMERS in p.both else _text((old if TIMERS in p.copy else new) / TIMERS) or ""
     if days:
         try:   # a file of theirs that does not read, or reads in a form a [made] line cannot join, keeps its text
             text = with_timers(current, days, every)
@@ -814,7 +885,9 @@ def run(old_arg, new=ROOT):
         for rel in p.copy:
             (new / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(old / rel, new / rel)
-        for rel, text in p.write.items():
+        for rel, data in p.both.items():
+            (new / rel).write_bytes(data)
+        for rel, text in p.write.items():   # after the merges by lines, so a day the timers file takes wins
             (new / rel).write_text(text, encoding="utf-8")
         for rel in p.aside + p.aside_merged + p.gone:
             (new / p.folder / kept_as(rel)).parent.mkdir(parents=True, exist_ok=True)
@@ -840,6 +913,9 @@ def run(old_arg, new=ROOT):
         f" Left with the new kit: {', '.join(p.left)}." if p.left else ""))
     lines += [f"Not carried: your value of {key}, since {why}." for key, why in p.refused]
     lines += p.lines
+    if p.both:
+        lines.append(f"Your changes and the new kit's are both in these files, since you each changed other lines: "
+                     f"{', '.join(p.both)}.")
     if p.kept:
         lines.append(f"Kept as yours, since you changed them and so did the new kit: {', '.join(p.kept)}."
                      + (f" The new kit's copies are in {SAVED}/{day}." if set(p.kept) & set(p.save) else ""))

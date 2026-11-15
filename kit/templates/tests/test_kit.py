@@ -227,7 +227,9 @@ class KitTests(unittest.TestCase):
                 said = start(named)
                 self.assertIn("not up yet", said)
                 self.assertIn("Step 7 of .claude/commands/setup.md", said)
-                self.assertIn("a new chat in the Code tab of the Claude app", said)
+                # a newcomer knows the button they began with, not the name of a tab (pretend friend, 15 Nov)
+                self.assertIn("the next chat they open from Start here, with its Open in Claude button", said)
+                self.assertNotIn("Code tab", said)
                 self.assertNotIn("session start steps", said)
                 self.assertNotIn("Setup has not run", said)
             with self.subTest(state="a name and a page link"):
@@ -235,6 +237,75 @@ class KitTests(unittest.TestCase):
                 self.assertIn("session start steps", said)
                 self.assertNotIn("not up yet", said)
             self.assertFalse(marker.exists(), marker.read_text(encoding="utf-8") if marker.exists() else "")
+
+    @unittest.skipUnless(SH, "no sh on this computer")
+    def test_the_start_step_has_the_next_chat_make_the_timer_they_said_yes_to(self):
+        """A press timer said yes to in a chat with no tool for scheduled tasks is made by the next chat that has one,
+        asking nothing. Setup keeps that yes in the press timer's own switch, and the start step reads that switch and the
+        day the timer was made in sh alone. On 15 Nov the pretend friend of T27 session 6 had its yes written into a card,
+        which then failed the card test, and the close gave a line to type. Only the press timer's own section counts, a
+        Windows line end changes nothing, and a switch that is off, a timer with its day, a draft setup goes on from and a
+        folder setup has not run in say nothing of it."""
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = Path(tmp) / "kit" / "config"
+            cfg.mkdir(parents=True)
+            env = dict(os.environ, CLAUDE_PROJECT_DIR=str(cfg.parent))
+            env.pop("CLAUDE_ENV_FILE", None)
+            hook = ["sh", str(ROOT / ".claude" / "hooks" / "start.sh")]
+            blank = '[owner]\nname = ""\n\n[page]\nurl = ""\n'
+            named = '[owner]\nname = "Ada Example"\n\n[page]\nurl = ""\n'
+            paged = '[owner]\nname = "Ada Example"\n\n[page]\nurl = "https://claude.ai/artifact/x"\n'
+            on = ('[schedule]\n\nenabled = true\n\n[schedule.sweep]\n\nenabled = true\n\n[schedule.pickup]\n\nenabled = true\n\n'
+                  'every = "every 12 hours from 08:00 to 20:00"\n\n[schedule.diagnose]\n\nenabled = true\n')
+            off = on.replace("[schedule.pickup]\n\nenabled = true", "[schedule.pickup]\n\nenabled = false")
+            unmade = "[made]\n\n[every]\n"
+            made = '[made]\npickup = "2026-11-15"\n\n[every]\npickup = "every 12 hours from 08:00 to 20:00"\n'
+
+            def start(owner, controls, timers, draft=None):
+                for name, text in (("me.toml", owner), ("controls.toml", controls), ("timers.toml", timers),
+                                   ("setup_draft.toml", draft)):
+                    if text is None:
+                        (cfg / name).unlink(missing_ok=True)
+                    else:
+                        (cfg / name).write_text(text, encoding="utf-8")
+                r = subprocess.run(hook, capture_output=True, text=True, env=env, timeout=10)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                return r.stdout
+            for owner, kind in ((named, "no page yet"), (paged, "a page")):
+                for windows in (False, True):
+                    with self.subTest(owner=kind, windows=windows):
+                        ends = (lambda s: s.replace("\n", "\r\n")) if windows else (lambda s: s)
+                        said = start(owner, ends(on), ends(unmade))
+                        self.assertIn("no timer is made yet", said)
+                        self.assertIn("by Step 8 of .claude/commands/setup.md, steps 2 to 7, asking nothing", said)
+                        self.assertIn("When it has none, say nothing of it.", said)
+                        self.assertLess(said.index("scheduled task, follow only those"), said.index("no timer is made yet"))
+                        self.assertIn("not up yet" if owner == named else "session start steps", said)
+            for why, owner, controls, timers, draft in (("the switch is off", paged, off, unmade, None),
+                                                         ("the timer has its day", paged, on, made, None),
+                                                         ("no switches yet", paged, None, unmade, None),
+                                                         ("setup goes on from its draft", named, on, unmade, 'step = "8"\n'),
+                                                         ("setup has not run", blank, on, unmade, None)):
+                with self.subTest(said_nothing=why):
+                    self.assertNotIn("no timer is made yet", start(owner, controls, timers, draft))
+
+    @unittest.skipUnless(shutil.which("git"), "no git on this computer")
+    def test_a_file_both_changed_keeps_both_changes_by_this_computers_git(self):
+        """Improvement i26 on this computer's own git, so the run on GitHub's machines tries it on Windows, Linux and a
+        Mac. Their change and the newer kit's, in other lines of a file as the older kit shipped it, both come through.
+        A line both changed, and a merged .py file that no longer compiles, come back as None, so the move keeps the
+        two copies apart as before."""
+        import kit_update
+        shipped = b"one\ntwo\nthree\nfour\nfive\nsix\n"
+        theirs = b"one\ntwo, as they wrote it\nthree\nfour\nfive\nsix\n"
+        newer = b"one\ntwo\nthree\nfour\nfive\nsix\nseven, from the newer kit\n"
+        self.assertEqual(kit_update.by_lines("notes.md", theirs, shipped, newer),
+                         b"one\ntwo, as they wrote it\nthree\nfour\nfive\nsix\nseven, from the newer kit\n")
+        self.assertIsNone(kit_update.by_lines("notes.md", theirs, shipped, shipped.replace(b"two", b"2")))
+        code = b"a = 1\nb = 2\nc = 3\nd = 4\ne = 5\n"
+        self.assertEqual(kit_update.by_lines("x.py", code.replace(b"a = 1", b"a = 10"), code, code.replace(b"e = 5", b"e = 50")),
+                         b"a = 10\nb = 2\nc = 3\nd = 4\ne = 50\n")
+        self.assertIsNone(kit_update.by_lines("x.py", code.replace(b"a = 1", b"a = (1"), code, code.replace(b"e = 5", b"e = 50")))
 
     @unittest.skipUnless(SH, "no sh on this computer")
     def test_kit_path_puts_the_kits_python_and_tex_first(self):
