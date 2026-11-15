@@ -16,6 +16,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 import types
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -263,11 +264,56 @@ class ProcessTests(Case):
         self.assertEqual(p.wait(timeout=5), -9)
 
 
+# A command that starts a sleeping grandchild, writes its pid, then sleeps itself: as control_page.py checks starts the
+# unittest run of the whole suite, which outlived a press stopped at its limit until 13 Nov.
+GRANDCHILD = ("import subprocess, sys, time\n"
+              "g = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
+              "open(sys.argv[1], 'w', encoding='utf-8').write(str(g.pid))\n"
+              "time.sleep(60)\n")
+
+
+class LimitedRunTests(Case):
+    """run_limited: a command with a time limit, ended with every process it started."""
+
+    def test_a_command_inside_its_limit_gives_its_output_and_code(self):
+        r = portable.run_limited([sys.executable, "-c", "import sys; print('ok'); print('err', file=sys.stderr); sys.exit(3)"],
+                                 timeout=30, cwd=self.dir)
+        self.assertEqual((r.returncode, r.stdout, r.stderr), (3, "ok\n", "err\n"))
+
+    def test_it_runs_in_the_folder_it_is_given(self):
+        r = portable.run_limited([sys.executable, "-c", "import os; print(os.getcwd())"], timeout=30, cwd=self.dir)
+        self.assertTrue(portable.same_path(r.stdout.strip(), self.dir))
+
+    @unittest.skipUnless(POSIX, "process groups are macOS and Linux")
+    def test_at_its_limit_the_grandchild_ends_too(self):
+        pid_file = self.dir / "grandchild.pid"
+        t = time.monotonic()
+        with self.assertRaises(subprocess.TimeoutExpired):
+            portable.run_limited([sys.executable, "-c", GRANDCHILD, str(pid_file)], timeout=3, cwd=self.dir)
+        self.assertLess(time.monotonic() - t, 20)  # it reports the limit at once, it never waits on the grandchild
+        g = int(pid_file.read_text(encoding="utf-8"))
+        end = time.monotonic() + 5  # the grandchild's new parent reaps it
+        while portable.pid_alive(g) and time.monotonic() < end:
+            time.sleep(0.1)
+        self.assertFalse(portable.pid_alive(g), "the grandchild still runs after the limit")
+
+    def test_windows_ends_the_tree_with_taskkill(self):
+        self.windows()
+        p = mock.Mock(pid=321)
+        p.communicate.side_effect = [subprocess.TimeoutExpired("x", 1), ("", "")]
+        with mock.patch.object(portable.subprocess, "Popen", return_value=p) as popen, \
+                mock.patch.object(portable.subprocess, "run") as run:
+            with self.assertRaises(subprocess.TimeoutExpired):
+                portable.run_limited(["x"], timeout=1)
+        self.assertEqual(popen.call_args.kwargs["creationflags"], portable.NEW_GROUP)
+        self.assertNotIn("start_new_session", popen.call_args.kwargs)
+        self.assertEqual(run.call_args.args[0], ["taskkill", "/F", "/T", "/PID", "321"])
+
+
 class DayAndPathTests(Case):
     def test_day_has_no_zero_before_it(self):
         self.assertEqual(portable.day(dt.date(2026, 11, 5)), "5 Nov")
         self.assertEqual(portable.day(dt.date(2026, 10, 28)), "28 Oct")
-        self.assertEqual(portable.day_time(dt.datetime(2026, 11, 5, 8, 3)), "5 Nov 08:03")
 
     def test_same_path_follows_links(self):
         real = self.dir / "repo"

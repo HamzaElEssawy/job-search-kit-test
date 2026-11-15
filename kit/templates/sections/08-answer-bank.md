@@ -1,22 +1,22 @@
 /setup fills each line from the candidate's answers. A line still marked "TBD - ask" is asked once, at the first form that needs it, and the answer is written here the same day.
 
-- **Contact.** Name, email and phone as in `config/me.toml` and the CV header of the row's preset. Replace a prefilled address that is not the candidate's.
-- **Address**, only when a form requires it: TBD - ask.
+- **Contact.** Name, email and phone as in `config/me.toml`, with the phone of the CV header the row uses. Replace a prefilled address that is not the candidate's.
+- **Address.** TBD - ask. Given only when a form requires it.
 - **Current location.** TBD - ask. The CV header is positioning, the field is a fact.
-- **Nationality and citizenship**, only when a form asks directly: TBD - ask.
+- **Nationality and citizenship.** TBD - ask. Given only when a form asks directly.
 - **Current company and title.** TBD - ask.
 - **Education.** Highest completed degree, school and years from `01`. A degree in progress is named as in progress. A GPA keeps its own scale and is never converted.
 - **Work authorization.** TBD - ask, per country. Answer truthfully and briefly only where a form asks. It is never a gate on applying.
 - **Multi-country posting.** A form that lists several countries gets the answer for the strictest one.
 - **Relocate, commute, hybrid, onsite:** TBD - ask.
 - **Start date and notice period.** TBD - ask. A start date chosen for one role does not carry to the next.
-- **Languages.** As `01` lists them, with a CEFR level where the form uses one.
+- **Languages.** The languages and levels in `01`, with a level from A1 to C2 where the form uses the European scale.
 - **Years of experience.** From `01`. Each yes rests on a story in `07`.
-- **Experience yes or no.** Before answering No, search canon for the term.
-- **Salary.** Answered only when a form or email asks directly, with the figures written here by /setup: TBD - ask. Never volunteered.
+- **Experience yes or no.** Before answering No, search the profile for the term.
+- **Salary.** TBD - ask. Answered only when a form or email asks directly, with the figures given at setup. Never volunteered.
 - **Demographics.** TBD - ask. Declining is always an option.
 - **Consents.** Marketing, talent pool, future contact, AI training and data retention: unticked or declined unless the candidate says otherwise. Privacy acknowledgements: ticked only where they block submission.
-- **Open questions.** Lead with a thesis about the company and the problem, say what the candidate would do in the seat, back it with two or three canon receipts. No gap confession. Canon guardrails apply as in a letter.
-- **Feedback, weakness and failure questions** take a story from `07-interview-prep.md` that canon holds. Never a failure canon does not hold.
-- **Record what was typed.** Paste the exact text of every long answer under a "Form answers" heading in the row's `outreach_file`.
+- **Open questions.** Lead with a thesis about the company and the problem, say what the candidate would do in the seat, back it with two or three results the profile holds. No gap confession. What the profile blocks stays out, as in a letter.
+- **Feedback, weakness and failure questions** take a story from `07-interview-prep.md` that the profile holds. Never a failure the profile does not hold.
+- **Record what was typed.** Paste the exact text of every long answer under a "Form answers" heading in the row's outreach file.
 - **Cover letter** wherever a field exists. A textarea gets the text, an upload gets the PDF.

@@ -14,49 +14,51 @@
 # Logins, passwords, account creation, codes, CAPTCHAs and attestations are always the candidate's (08-submit.md).
 
 [find]
-# Finding roles. scripts/find.py runs the channels that need no sign-in and writes new roles to Radar.
-# Channels that need your Chrome (your LinkedIn saved list, any board you sign in to) run in a /scrape session and use the same filters.
+# Finding roles. scripts/find.py reads the public company job boards, with no sign-in, and writes new roles to Radar.
+# Your LinkedIn saved list runs from its own press on the page, with Chrome open.
+# The boards you sign in to and the web search run from Look on every channel.
+# That press needs Chrome open too, and reads your saved list as well. Each uses the same filters.
 
-# Channels searched with no one at the screen. Only "boards" needs no sign-in today. Read by: scripts/find.py (run)
+# Where Find roles looks on its own: Company job boards, the public job pages of companies, read with no sign-in. The other channels need Chrome open, so each runs from a press of its own. Look in my LinkedIn saved list reads your saved list. Look on every channel reads the boards you sign in to, runs the web search and reads the saved list too. Read by: scripts/find.py (run)
 channels = ["boards"]
 
-# Workday boards in Radar. Off, their rows are held out of Radar and counted for you. Read by: scripts/find.py (run)
-workday_live = false
+# Whether roles from Workday boards reach Radar. Workday boards are the job pages of companies that hire through Workday, often large ones. Off, Find roles holds them out of Radar and counts them for you. Read by: scripts/find.py (run)
+workday_live = true
 
-# Keep only roles in the places below. Off keeps every place. Read by: scripts/ats.py (board), scripts/find.py
+# Only my places: keep only roles in Places kept. Off keeps every place. Read by: scripts/ats.py (board), scripts/find.py
 board_location_filter = true
 
-# Role titles kept. A title that matches any one pattern stays. Read by: scripts/ats.py (board), scripts/find.py
+# Role titles kept. A title that holds any one of these words or phrases stays. Read by: scripts/ats.py (board), scripts/find.py
 title_patterns = []
 
-# Titles dropped, even when a pattern above matches. Read by: scripts/ats.py (board), scripts/find.py
+# Titles dropped, even when one of Titles kept matches. Read by: scripts/ats.py (board), scripts/find.py
 title_exclude = []
 
-# Places kept while the place filter above is on. A place that matches any one pattern stays. Read by: scripts/ats.py (board), scripts/find.py
+# Places kept while Only my places is on. A place that holds any one of these words stays. A street's name does not count, so 17 Avenue de l'Europe is not Europe. Nor does a town in an address in the US, so US, California, Dublin is not Dublin, unless Places that mean the US only names it too. With no place listed, every place stays. Read by: scripts/ats.py (board), scripts/find.py
 locations = []
 
-# A role kept only by the word remote is US only when every place it names is listed, each as whole words. It then drops only as the switch below says. Only the board sweep reads this. Read by: scripts/ats.py (board), scripts/find.py
+# A role kept only by the word remote is US only when every place it names is listed, each as whole words. It then drops only when its posting says it must be in the US. When it lands, it comes in as Medium. An address that opens on the US, as US, California, Santa Clara, counts as the US alone. Only Find roles reads this. Read by: scripts/ats.py (board), scripts/find.py
 remote_outside = []
 
-# A role the US place list above makes US only still lands unless its posting says it must be in the US, by one of these sentences. A pattern with a group names a place, and counts only when every place in it is on that list. Only the text its board sent counts, and a board that sends none drops it on its places. Empty, every role whose board sent its text lands. Read by: scripts/ats.py (board), scripts/find.py
+# A role that Places that mean the US only marks as US only still lands unless its posting says it must be in the US, by one of these sentences. One of them, as This role is based in San Francisco, names a place, and counts only when every place it names is on that list. Only the text its board sent counts, and a board that sends none drops it on its places. Empty, every role whose board sent its text lands. Read by: scripts/ats.py (board), scripts/find.py
 remote_outside_text = ["\\b(?:must|required to|need to|needs to|will need to)(?: currently| already| physically)? (?:be (?:physically |currently |legally )?(?:located|based|living|residing)|live|reside|work) (?:in|within|from|out of) (?:the )?(?:contiguous |continental |mainland )?\\b(?:(?-i:U\\.?S\\.?A?)\\b\\.?|united states(?: of america)?)", "\\bmust be an? (?:\\b(?:(?-i:U\\.?S\\.?A?)\\b\\.?|united states(?: of america)?)[- ]?(?:resident|citizen|person|national)|(?:legal |permanent )?(?:resident|citizen) of (?:the )?(?:contiguous |continental |mainland )?\\b(?:(?-i:U\\.?S\\.?A?)\\b\\.?|united states(?: of america)?))", "\\bmust be \\b(?:(?-i:U\\.?S\\.?A?)\\b\\.?|united states(?: of america)?)[- ]based", "\\b(?:must|required to|need to)(?: currently| already)? (?:be|have|possess|hold)\\b[^.\\n]{0,40}?\\b(?:authori[sz]ed|authori[sz]ation|eligible|eligibility|right|permission) to work in (?:the )?(?:contiguous |continental |mainland )?\\b(?:(?-i:U\\.?S\\.?A?)\\b\\.?|united states(?: of america)?)", "\\bmust (?:currently )?(?:have|possess|hold)\\b[^.\\n]{0,40}?\\b(?:(?-i:U\\.?S\\.?A?)\\b\\.?|united states(?: of america)?)[- ]?work (?:authori[sz]ation|permit)", "\\b(?:authori[sz]ation|eligibility|right) to work in (?:the )?(?:contiguous |continental |mainland )?\\b(?:(?-i:U\\.?S\\.?A?)\\b\\.?|united states(?: of america)?)[^.\\n]{0,40}?\\b(?:is|are) required", "^(?:- )?(?:must be |be )?(?:legally )?(?:authori[sz]ed|eligible) to work in (?:the )?(?:contiguous |continental |mainland )?\\b(?:(?-i:U\\.?S\\.?A?)\\b\\.?|united states(?: of america)?)", "\\brequires? \\b(?:(?-i:U\\.?S\\.?A?)\\b\\.?|united states(?: of america)?) citizenship|\\b(?:(?-i:U\\.?S\\.?A?)\\b\\.?|united states(?: of america)?) citizenship (?:is )?required", "^(?:- )?(?:must )?(?:be|are) an? \\b(?:(?-i:U\\.?S\\.?A?)\\b\\.?|united states(?: of america)?) (?:person|citizen|national)\\b", "\\b(?:open|available|limited|restricted) (?:only )?to \\b(?:(?-i:U\\.?S\\.?A?)\\b\\.?|united states(?: of america)?)[- ]?(?:based )?(?:candidates|applicants|residents|citizens|persons)", "\\bonly (?:open to|available to|accept\\w*|consider\\w*|hir\\w*|recruit\\w*|employ\\w*)\\b[^.\\n]{0,50}?\\b(?:in|within|from) (?:the )?(?:contiguous |continental |mainland )?\\b(?:(?-i:U\\.?S\\.?A?)\\b\\.?|united states(?: of america)?)", "\\b(?:candidates|applicants)\\b[^.\\n]{0,30}?\\b(?:in|within) (?:the )?(?:contiguous |continental |mainland )?\\b(?:(?-i:U\\.?S\\.?A?)\\b\\.?|united states(?: of america)?) only\\b", "\\bremote(?:ly)?\\b[^.\\n]{0,30}?\\b(?:(?-i:U\\.?S\\.?A?)\\b\\.?|united states(?: of america)?)[- ]only\\b", "\\bremote(?:ly)?\\b[^.\\n]{0,40}?\\b(?:within|anywhere in|across|throughout|only in|based in) (?:the )?(?:contiguous |continental |mainland )?\\b(?:(?-i:U\\.?S\\.?A?)\\b\\.?|united states(?: of america)?)", "\\b(?:residing|reside|located|based|living|live) in (?:the )?(?:eastern|central|mountain|pacific)(?: standard)? time ?zones?\\b", "\\b(?:role|position|job)\\b[^.\\n]{0,20}?\\b(?:based|located) (?:in|out of) ([^.\\n;:!?]{2,80}?)(?=\\s*[.\\n;:!?]|,\\s*(?-i:[a-z])|\\s+with\\b|\\s+(?-i:We|You|Our|This|It|Join)\\b|$)"]
 
 # Roles posted more than this many days ago are skipped. 0 keeps every date. Read by: scripts/find.py (run)
 posted_within_days = 30
 
-# New Radar rows one run may write. The rest wait for the next run. Read by: scripts/find.py (run)
+# New roles one find adds to Radar. The rest wait for the next find. Read by: scripts/find.py (run)
 cap_per_run = 40
 
-# Words that mark a company or title as gambling. It reaches Radar with a flag, because gambling is asked about before building. Read by: scripts/find.py (run)
+# Words that mark a company or title as gambling. What comes of a marked role is its switch in Your values: Ask me first holds it for your yes before a build, Go ahead but tell me builds it with the flag stated, Go ahead builds it with no flag, and Never keeps it off Radar. Read by: scripts/find.py (run)
 gambling_patterns = ["casino", "betting", "sportsbook", "gambling", "igaming", "poker", "lottery", "wager"]
 
-# Words that mark a company or title as crypto or digital assets. It reaches Radar with a flag, because those are built with the flag stated. Read by: scripts/find.py (run)
+# Words that mark a company or title as crypto or digital assets. What comes of a marked role is its switch in Your values, as with gambling. Read by: scripts/find.py (run)
 crypto_patterns = ["crypto", "bitcoin", "blockchain", "web3", "digital asset", "stablecoin", "defi\\b", "bybit", "binance", "coinbase", "kraken"]
 
-# Titles that make a new Radar row High fit. Every other kept row is Medium. Read by: scripts/find.py (run)
+# Words in a title that make a role Find roles adds High fit. Every other role it adds is Medium, and so is a role that Places that mean the US only marks as US only. Read by: scripts/find.py (run)
 high_fit_patterns = []
 
-# Radar rows older than this many days with no decision are kept as a record and never offered. Read by: scripts/find.py (radar)
+# A role on Radar older than this many days with no decision is kept as a record and never offered again. Read by: scripts/find.py (radar)
 radar_stale_days = 30
 
 [build]
@@ -70,53 +72,56 @@ cv_pages = 2
 # LinkedIn Easy Apply sends allowed in one day. Read by: 08-submit.md (Recipes, LinkedIn Easy Apply)
 easy_apply_daily_cap = 32
 
-# Green rows one session takes before it closes at a row boundary. Read by: 08-submit.md (State and sizing)
+# Roles one Send in Chrome chat sends before it closes, between two roles. Only roles Claude can send alone count. Read by: 08-submit.md (State and sizing)
 rows_per_session = 12
 
-# Failed submits on one row before it is parked with what failed. Read by: 08-submit.md (Stop rules)
+# Failed tries on one role before Claude stops on it and hands it to you with what failed. Read by: 08-submit.md (Stop rules)
 max_failed_submits = 2
 
-# Pause between LinkedIn job ids when reading apply URLs, in milliseconds. Read by: 08-submit.md (LinkedIn apply URLs)
+# Pause between two LinkedIn roles when Claude reads where each one applies, in milliseconds. Read by: 08-submit.md (LinkedIn apply URLs)
 linkedin_fetch_pause_ms = 250
 
 [replies]
 # Replies from your mailbox. /replies reads Gmail through the connector, read-only, and scripts/replies.py matches each mail to a tracker row.
 # Mail is never sent, drafted, labelled, archived or deleted, whatever these say. A recruiter is never answered without your words.
 
-# Must be "read-only". The mail read refuses to run otherwise. Read by: scripts/replies.py
+# Must be "read-only". Read my mail refuses to run otherwise. Read by: scripts/replies.py
 mode = "read-only"
 
-# Must stay off. Sending mail is never Claude's, and the mail read refuses to run when it is on. Read by: scripts/replies.py (guard), .claude/commands/replies.md
+# Must stay off. Sending mail is never Claude's, and Read my mail refuses to run when it is on. Read by: scripts/replies.py (guard), .claude/commands/replies.md
 send = false
 
-# Must stay off. Drafting a reply in Gmail is never Claude's, and the mail read refuses to run when it is on. Read by: scripts/replies.py (guard), .claude/commands/replies.md
+# Must stay off. Drafting a reply in Gmail is never Claude's, and Read my mail refuses to run when it is on. Read by: scripts/replies.py (guard), .claude/commands/replies.md
 draft = false
 
-# The address your applications use. The search reads mail sent to it. Read by: scripts/replies.py (query)
+# The address your applications use. Read my mail reads the mail sent to it. Read by: scripts/replies.py (query)
 mailbox = "TBD - ask"
 
-# How many days back one read looks. Read by: scripts/replies.py (query)
+# How many days back the first read of your mail looks. Every later read starts the day before the last read, so it takes only new mail. Read by: scripts/replies.py (query)
 window_days = 14
 
-# Sender words that mark hiring mail: the ATS domains and hiring mailboxes. Read by: scripts/replies.py (query)
+# Sender words that mark hiring mail: the domains of job sites and the hiring mailboxes. Read by: scripts/replies.py (query)
 sender_patterns = ["greenhouse", "lever", "ashbyhq", "workable", "smartrecruiters", "recruitee", "personio", "teamtailor", "myworkday", "icims", "successfactors", "taleo", "jobvite", "bamboohr", "careers", "recruiting", "talent", "jobs"]
 
 # Subject words that mark hiring mail from any sender. Read by: scripts/replies.py (query)
 subject_patterns = ["application", "applying", "interview", "candidacy", "candidature", "next steps", "your profile"]
 
-# An invite: a mail matching one of these sets the row to INTERVIEW. Checked after the rejection words. Read by: scripts/replies.py (match)
-invite_patterns = ["invite you to", "invitation to interview", "schedule (a|an|your) (call|interview|chat|conversation)", "book a (time|slot)", "your availability", "calendly", "next round", "like to speak with you", "like to set up", "interview[^.]{0,60}(has been |was )(scheduled|rescheduled|booked|confirmed)", "upcoming interview", "appointment booked", "selected for an? interviews?", "pick a time( slot)?", "updated invitation"]
+# A cancel: a mail where anyone cancels, calls off, pushes back, reschedules, postpones or moves an interview, a call, a meeting, a chat or a round, or comes back with a new date or time. The interview word may sit in the next sentence. Checked before every other kind, since "Unfortunately, we need to cancel your interview" also fits the rejection words. A cancel is listed for you and never written, so it can never close a role. An offer to move it, such as "you can reschedule the call", is no cancel. What these miss, the code still holds: no mail closes a role at Replied, Interview or Offer, whatever its words. It is listed, and Home names it. Keep at least one, or a cancel on a role at Sent reads as a rejection again. Read by: scripts/replies.py (match)
+cancel_patterns = ["\\b(we|i)\\b(?! can\\b| could\\b| are happy\\b| would be happy\\b| am happy\\b)[^.?!]{0,25}\\b(cancel+(ed|ing)?|reschedul(e|ed|ing)|postpon(e|ed|ing)|call(ed|ing)? off|push(ed|ing)? back|mov(e|ed|ing) (your|the|our|this|that|it|today.s|tomorrow.s)\\b)[^.?!]{0,40}\\b(interview|call|meeting|chat|conversation|appointment|round|session)", "\\b(we|i)\\b(?! can\\b| could\\b| are happy\\b| would be happy\\b| am happy\\b)[^.?!]{0,25}\\b(cancel+(ed|ing)?|reschedul(e|ed|ing)|postpon(e|ed|ing)|call(ed|ing)? off|push(ed|ing)? back|mov(e|ed|ing) (your|the|our|this|that|it|today.s|tomorrow.s)\\b)( it| this| that)?[.?!][^.?!]{0,80}\\b(interview|call|meeting|chat|conversation|appointment|round|session)", "(?<!you )(?<!you'll )(?<!you’ll )\\b(have|has|had|need|needs|needed|must|will have|would like|'d like|’d like|want|wants|wanted|got) (to )?(cancel+(ed|ing)?|reschedul(e|ed|ing)|postpon(e|ed|ing)|call(ed|ing)? off|push(ed|ing)? back|mov(e|ed|ing) (your|the|our|this|that|it|today.s|tomorrow.s)\\b)[^.?!]{0,40}\\b(interview|call|meeting|chat|conversation|appointment|round|session)", "\\b(interview|call|meeting|chat|conversation|appointment|round|session)s?\\b[^.?!,;]{0,25}\\b(has been|have been|was|is|are|were|will be|had to be|has to be|have to be|needs to be|need to be|must be|needs to|need to|has to|have to|had to|must|will) (cancel+ed|rescheduled|postponed|moved|called off|pushed back|cancel|reschedule|postpone|move\\b(?! forward| ahead| on\\b)|be moved|be cancel+ed|be postponed|be rescheduled)", "\\b(interview|call|meeting|chat|conversation|appointment|round|session)s? (cancel+ed|postponed|rescheduled|moved|called off)\\b", "\\b(cancel+ed|rescheduled|postponed)( event)?( with note)?:[^.?!]{0,60}\\b(interview|call|meeting|chat|conversation|appointment|round|session)", "\\b(come back|get back|be back|follow up|reach out|be in touch|return)\\b[^.?!]{0,30}\\b(a )?new (date|time|slot)", "\\b(find|propose|arrange|agree on|set|pick|look for) (a )?(new|another) (date|time|slot)[^.?!]{0,40}\\b(interview|call|meeting|chat|conversation|appointment|round|session)"]
 
-# A rejection: a mail matching one of these sets the row to REJECTED. Checked first, because a rejection often thanks you for applying. Read by: scripts/replies.py (match)
-rejection_patterns = ["unfortunately,? (we|after|at this (time|stage)|on this occasion|this time|your (application|profile))", "not (to )?(be )?mov(e|ing) forward", "won.t be (moving forward|progressing|proceeding|taking your application|inviting you|considering)", "will not be (moving forward|progressing|proceeding|able to (move forward|proceed))", "not be proceeding", "not to proceed", "decided to (pursue|move forward with|proceed with|continue with|move on)[^.]{0,80}(other|candidates|talents|profiles)", "(move|moving) forward with (other )?candidates", "continue the process with (other )?candidates", "other candidates", "regret to (inform|let you know|communicate)", "regrettably", "sorry to (inform|let you know|say)", "isn.t being considered", "no longer (being )?(under )?consider", "position has been filled", "not been selected", "no open positions matching", "application will be archived", "tough decisions", "not (a|the right) (match|fit)", "decided not to", "(unable to|cannot|can.t) consider you", "only considering candidates", "going in a (different )?direction", "did not select you", "position is (now )?closed"]
+# An invite: a mail matching one of these moves its role to Interview. Checked after the cancel and rejection words. Read by: scripts/replies.py (match)
+invite_patterns = ["invite you to", "invitation to interview", "\\bschedule (a|an|your) (call|interview|chat|conversation)", "book a (time|slot)", "your availability", "calendly", "next round", "like to speak with you", "like to set up", "interview[^.]{0,60}(has been |was )(scheduled|rescheduled|booked|confirmed)", "upcoming interview", "appointment booked", "selected for an? interviews?", "pick a time( slot)?", "updated invitation"]
 
-# A receipt: a mail matching one of these fills the row's confirmation when it is empty. Checked last. Read by: scripts/replies.py (match)
+# A rejection: a mail matching one of these marks its role rejected. Checked after the cancel words and before the rest, because a rejection often thanks you for applying. Read by: scripts/replies.py (match)
+rejection_patterns = ["unfortunately,? (we|after|at this (time|stage)|on this occasion|this time|your (application|profile))", "not (to )?(be )?mov(e|ing) forward", "won.t be (moving forward|progressing|proceeding|taking your application|inviting you|considering)", "will not be (moving forward|progressing|proceeding|able to (move forward|proceed))", "not be proceeding", "not to proceed", "decided to (pursue|move forward with|proceed with|continue with|move on)[^.]{0,80}(other|candidates|talents|profiles)", "(move|moving) forward with (other )?candidates", "continue the process with (other )?candidates", "other candidates", "regret to (inform|let you know|communicate)", "regrettably", "sorry to (inform|let you know|say)", "isn.t being considered", "no longer (being )?(under )?consider", "position has been filled", "not been selected", "no open positions matching", "application will be archived", "tough decisions", "not (a|the right) (match|fit)", "decided not to", "(unable to|cannot|can.t) consider you", "only considering candidates", "going in a (different )?direction", "did not select you", "position is (now )?closed", "(chosen|selected|hired|gone with|go with|decided on|offered the (role|position) to) (another|a different) (candidate|applicant|person|profile)", "(?<!if )we( are|.re) unable to (move forward|proceed|progress) with your (application|candidacy)", "(progress|proceed|continue|move forward|go ahead)(ed|ing)? with other (applicants|candidates)", "(role|position|job|vacancy|opening)( you applied (to|for))? is no longer available", "(role|position|vacancy|job|opening) (has|have) (now )?been filled"]
+
+# A receipt: a mail matching one of these fills the confirmation of its role when it is empty. Checked last. Read by: scripts/replies.py (match)
 receipt_patterns = ["thank(s| you)( so much)? for (your )?appl", "application (has been )?received", "we (have )?received your (job )?application", "received your (job )?application", "application submitted", "has been (successfully )?submitted", "thank you for your interest", "your application was sent to", "is confirmed and with our team", "(begun|started) reviewing your application"]
 
 # Days after a role is sent before it counts as due a follow-up. Read by: scripts/tracker.py (add, update, due)
 follow_up_days = 7
 
-# Days after a role is sent, with no news, before it becomes NO RESPONSE and moves to Archive. Read by: scripts/tracker.py (sweep)
+# Days after a role is sent, with no news, before Mark no response moves it to No response and to Archive. Read by: scripts/tracker.py (sweep)
 no_response_days = 30
 
 [prep]
@@ -125,67 +130,74 @@ no_response_days = 30
 [actions]
 # What you press on the control page. A press waits in the page's database until a session you open runs it.
 
-# Whether a session runs what you queued. Off runs nothing, and what you queued waits. Read by: scripts/run_action.py
+# Whether Claude runs what you pressed. Off runs nothing, and what you pressed waits. Read by: scripts/run_action.py
 enabled = true
 
-# Most Claude runs a day. A press for Claude over it waits and runs on a later day. Pass, I sent it and the other quick presses never count. Judge presses run together, 12 rows to one run. Read by: scripts/run_action.py
+# Most Claude runs a day. A press for Claude over it waits and runs on a later day. Pass, I sent it and the other quick presses never count. Judge presses run together, 12 roles to one run. Read by: scripts/run_action.py
 daily_cap = 20
 
-# A press that names no row and is older than this many hours is told to you once and never run. A press on rows is not turned down for its age, since its rows are checked again. A session reads presses from the last 14 days only, so this is at most 336 hours, and a press no session ran in 14 days drops off and you press it again. Read by: scripts/run_action.py
+# A press that names no role and is older than this many hours is told to you once and never run. A press on roles is not turned down for its age, since its roles are checked again. Claude reads presses from the last 14 days only, so this is at most 336 hours, and a press no chat ran in 14 days drops off and you press it again. Read by: scripts/run_action.py
 stale_hours = 336
 
 [schedule]
 # Jobs that run on their own. A job runs only when this switch and its own switch are both true.
-# Each job's timer is a Desktop scheduled task in the Claude app (Code tab, Scheduled), made only after your yes to that exact job and time.
+# One timer runs them, the press timer: the Desktop scheduled task of the pickup job in the Claude app (Code tab, Scheduled), made only after your yes.
+# Mark no response and Find roles run once a day with its first run, Read my mail reads your mail each morning, the weekly read runs each Monday and what you saved is applied, each inside a press timer run, so none needs a timer of its own.
 # The app holds the time and the pause. These switches stop a run wherever it starts.
 
-# Master switch for every timed job. Off means none of them runs. Read by: scripts/run_job.py
+# Every timed job runs only while this is on. Pause all on the page turns it off, and what you press still runs in a chat. Read by: scripts/run_job.py
 enabled = true
 
 # What runs and where its timer lives. Read by: scripts/run_job.py (list)
-note = "No timer yet. /setup offers each job's timer and makes it only after your yes."
+note = "No timer yet. Setup offers the one timer, the press timer, after your yes."
 
 [schedule.sweep]
-# The tracker sweep: SENT rows past replies.no_response_days go to NO RESPONSE. No sign-in.
+# Mark no response, the job sweep: SENT rows past replies.no_response_days go to NO RESPONSE. No sign-in, and no Claude model, since it runs as plain Python.
+# It rides on the press timer: the first run of the day runs it, once a day by its log.
 
-# On or off for the sweep job. Read by: scripts/run_job.py
+# Mark no response on its own, once a day at the press timer's first run. Off stops every timed run. Read by: scripts/run_job.py
 enabled = false
 
 [schedule.find]
-# The find job: scripts/find.py run, new roles from the public boards to Radar. No sign-in.
+# Find roles, the job find: scripts/find.py run, new roles from the public boards to Radar. No sign-in, and no Claude model, since it runs as plain Python.
+# It rides on the press timer: the first run of the day runs it, once a day by its log.
 
-# On or off for the find job. Off stops every run, timer or not. Read by: scripts/run_job.py
+# Find roles on its own, once a day at the press timer's first run. Off stops every timed run. Find roles now still runs it once when you press it. Read by: scripts/run_job.py
 enabled = false
 
 [schedule.apply]
-# The apply job: each hour a Claude session applies what you saved on the control page.
-# Switch flips, rulings, profile changes and setup ticks, by the Apply steps of scripts/control_page.py.
-# Its task sentence asks for Sonnet. A Desktop task runs Opus at xhigh until its model is set in the Claude app.
-# It uses usage every hour even when nothing waits. Its timer and this switch wait on your yes on the page.
+# Apply what you saved, the job apply: what you saved on the control page, switch flips, rulings, profile changes and setup ticks, by the Apply steps of scripts/control_page.py.
+# It rides on the press timer: each run applies what you saved while this switch is on, so a save applies at its next run.
+# A change to your facts or to a part still waits for your yes in a chat. It starts no Claude run of its own, since it uses a press timer run that starts anyway.
 
-# On or off for the apply job. Off stops every run, timer or not. Read by: scripts/run_job.py
+# Apply what you saved on its own, at each press timer run. Off leaves what you saved for the next chat you open. Read by: scripts/run_job.py
 enabled = false
 
 [schedule.pickup]
-# The pickup job: every 3 hours from 08:00 to 22:00 a Claude session runs what you pressed that needs no Chrome.
-# Judge, Pass, Add a role, Diagnose, Read replies, Prep and Make this timer run. Build, Debrief and anything in Chrome wait for a session you open.
-# It stops at once when nothing waits. A run with presses waiting uses some of your Claude usage. It waits on your yes on the page.
+# The press timer, the job pickup: at the hours its Desktop scheduled task holds, a Claude session runs what you pressed that needs no Chrome.
+# Judge, Pass, Save for later, Prepare me, Read my mail now, Run the weekly read now and Write new advice run. Build, Debrief, Set it up for me and anything in Chrome wait for a chat you open.
+# Each run is a Claude session, so each uses some of your Claude usage even when nothing waits.
+# Each run also carries the jobs that ride on it: it starts Mark no response and Find roles once a day, applies what you saved while that switch is on, and does Read my mail each morning and the weekly read each Monday when they are due.
+# What a run uses has one home, config/usage_facts.toml, with the day it was measured.
 
-# On or off for the pickup timer. Off stops only its timed runs. A session you open still runs what you pressed. Read by: scripts/run_job.py
+# The press timer: it runs what you pressed that needs no Chrome, and the jobs that ride on it. Off stops only its timed runs, and a chat you open still runs what you pressed. Read by: scripts/run_job.py
 enabled = false
 
-[schedule.diagnose]
-# The diagnose job: each Monday at 08:00 a Claude session reads the week and writes 3 to 7 findings for the Insights tab.
-# Its timer is made from its Setup card, after your yes.
+# How often the press timer runs, one of the two times it takes, every few hours through the day or twice a day. The app holds the time its task was made with, so a new time reaches the timer when Set it up for me runs again in a chat in the Claude app. Read by: scripts/run_job.py (task, and the time the page says)
+every = "every 12 hours from 08:00 to 20:00"
 
-# On or off for the diagnose job. Off stops every run, timer or not. Read by: scripts/run_job.py
+[schedule.diagnose]
+# Weekly read, the job diagnose: a Claude session reads the week and writes 3 to 7 findings for the Insights tab.
+# It rides on the press timer: a run on Monday, or on the first day after it the app runs, does it once a week.
+
+# The weekly read on its own, each Monday or on the first day after it the press timer runs. Off stops every timed run. Run the weekly read now still runs it once when you press it. Read by: scripts/run_job.py
 enabled = false
 
 [schedule.replies]
-# The mail read: each morning at 07:30 a Claude session reads your hiring mail, read only, by .claude/commands/replies.md.
-# Off until you turn it on. Its timer is made from its Setup card.
+# Read my mail, the job replies: a Claude session reads your hiring mail, read only, by .claude/commands/replies.md.
+# It rides on the press timer: its first run after 07:00 reads the mail since the last read, once a day.
 
-# On or off for the morning mail read. Off stops every timed run. Read my mail still reads it when you press. Read by: scripts/run_job.py
+# Read my mail on its own, once a day at the press timer's first run after 07:00. Off stops every timed run. Read my mail now still reads it when you press it. Read by: scripts/run_job.py
 enabled = false
 
 [values]

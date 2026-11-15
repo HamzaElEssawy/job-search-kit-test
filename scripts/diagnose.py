@@ -101,7 +101,9 @@ def _safe(facts, name, fn):
 
 
 def mails(today):
-    """The mail lines /replies wrote this week, from logs/replies/mails.jsonl."""
+    """The mail lines /replies wrote this week, from logs/replies/mails.jsonl. A mail he said is about none of his roles
+    (replies.NO_ROLE, his None of these) is left out, so it counts in no number of his week."""
+    import replies
     p = run_job.LOGS / "replies" / "mails.jsonl"
     out = []
     for line in p.read_text(encoding="utf-8").splitlines() if p.exists() else []:
@@ -109,7 +111,7 @@ def mails(today):
             m = json.loads(line)
         except ValueError:
             continue
-        if isinstance(m, dict) and _in_week(m.get("date"), today):
+        if isinstance(m, dict) and _in_week(m.get("date"), today) and not m.get(replies.NO_ROLE):
             out.append(m)
     return out
 

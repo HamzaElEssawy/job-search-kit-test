@@ -1,0 +1,233 @@
+# The agents of the new control page: who does what in the candidate's search, in the words the page shows the candidate.
+# scripts/page_system.py reads this file and stops the build on a field it does not know.
+# Nothing in this file is about one person, a role or a day: a line keyed by a role or a date has no place here.
+#
+# send_card   the id of the candidate's decision card on Send in Chrome, in config/eyes.toml. The line under the button reads it.
+# no_button   the actions of config/actions.toml that have no button on the new page. Every other action is the
+#             button of exactly one agent below.
+#
+# [order]     path     the agents a role passes, in the order it passes them
+#             hands    what each agent of path hands the next, one for each, in the same order
+#             beside   the agents that work beside the path
+#             behind   the agents that work in the background, behind the tabs
+#             Every agent stands in exactly one of path, beside and behind.
+#
+# [[agent]]   id       its key on the page
+#             name     what the candidate calls it
+#             does     what it does, one sentence
+#             gets     what it gets and from whom, one sentence, or empty
+#             hands    what it hands on and to whom, one sentence, or empty
+#             parts    the ids of config/parts.toml it works with. Each part sits on exactly one agent.
+#             job      the job of scripts/run_job.py whose timer starts it, or empty
+#             run      the action of its button Run it now, or empty when it has none. It is one of its buttons.
+#             buttons  each button that starts it: the action, the label the candidate reads, and the tab and section of the
+#                      page where it sits (TABS in scripts/page/core.js). A button that shows in several places
+#                      names the one it is listed under.
+#             chats    the chats it holds, each one of role, coach and search (CHAT in scripts/page/s-agents.js), in
+#                      the order its card lists them. The one field an agent may leave out: it then holds none.
+
+send_card = "e46"
+no_button = ["find-preview", "promote-finding"]
+
+[order]
+path = ["find", "judge", "build", "send", "mail", "coach"]
+hands = ["a found role", "a judged role", "the CV, the letter and the messages", "a sent role", "an interview invite", "you, prepared"]
+beside = ["noresponse", "weekly", "improve", "chats"]
+behind = ["presses", "apply", "start", "checks"]
+
+[[agent]]
+id = "find"
+name = "Find roles"
+does = "Reads company job sites each morning once the press timer is on, and puts new roles in To decide."
+gets = ""
+hands = "Hands a found role to Judge."
+parts = ["find", "boards", "scrape"]
+job = "find"
+run = "find-now"
+buttons = [
+  {action = "find-now", label = "Run it now", tab = "settings", section = "agents"},
+  {action = "scrape-saved", label = "Look in my LinkedIn saved list", tab = "settings", section = "controls"},
+  {action = "scrape-all", label = "Look on every channel", tab = "settings", section = "controls"},
+]
+
+[[agent]]
+id = "judge"
+name = "Judge"
+does = "Scores a role against your profile and writes the verdict and the gap."
+gets = "Gets a found role from Find roles."
+hands = "Hands a judged role to Build."
+parts = ["judge", "gates"]
+job = ""
+run = ""
+buttons = [
+  {action = "judge", label = "Judge", tab = "applications", section = "decide"},
+  {action = "radar-pass", label = "Pass", tab = "applications", section = "decide"},
+  {action = "judge-row", label = "Judge again", tab = "applications", section = "build"},
+  {action = "pass-row", label = "Pass", tab = "applications", section = "build"},
+  {action = "add-judge", label = "Judge first", tab = "home", section = "today"},
+  {action = "add-role", label = "Save for later", tab = "home", section = "today"},
+]
+
+[[agent]]
+id = "build"
+name = "Build"
+does = "Writes the CV, the letter and the messages, then other agents score them and check every claim against your facts and the posting."
+gets = "Gets a judged role from Judge."
+hands = "Hands the files to Send in Chrome, or to you when you send."
+parts = ["writing", "build", "templates", "panel", "reviewer"]
+job = ""
+run = ""
+buttons = [
+  {action = "build", label = "Build", tab = "applications", section = "build"},
+  {action = "build-part", label = "Build only this file", tab = "applications", section = "build"},
+  {action = "change", label = "Change this", tab = "applications", section = "send"},
+  {action = "add-build", label = "Build it", tab = "home", section = "today"},
+]
+
+[[agent]]
+id = "send"
+name = "Send in Chrome"
+does = "Fills and sends a form in your Chrome."
+gets = "Gets the files from Build."
+hands = "Hands a sent role to Read my mail and to Mark no response."
+parts = ["submit"]
+job = ""
+run = ""
+buttons = [
+  {action = "send-chrome", label = "Send in Chrome", tab = "applications", section = "send"},
+  {action = "mark-sent", label = "I sent it", tab = "applications", section = "send"},
+  {action = "send-mode", label = "How this one goes out", tab = "applications", section = "send"},
+]
+
+[[agent]]
+id = "mail"
+name = "Read my mail"
+does = "Reads your hiring mail, read only, and puts each reply on its role."
+gets = "Gets the list of sent roles from Send in Chrome."
+hands = "Hands an interview invite to Interview coach, and the mail it logged to Weekly read."
+parts = ["replies"]
+job = "replies"
+run = "replies-read"
+buttons = [
+  {action = "replies-read", label = "Run it now", tab = "settings", section = "agents"},
+  {action = "outcome", label = "What happened", tab = "applications", section = "waiting"},
+  {action = "mail-row", label = "Which role is this?", tab = "home", section = "today"},
+  {action = "mail-none", label = "Not about a role of mine", tab = "home", section = "today"},
+]
+
+[[agent]]
+id = "noresponse"
+name = "Mark no response"
+does = "Moves a sent role with no news after the days you set to No response."
+gets = "Gets a sent role from Send in Chrome."
+hands = ""
+parts = ["sweep"]
+job = "sweep"
+run = ""
+buttons = []
+
+[[agent]]
+id = "coach"
+name = "Interview coach"
+does = "Writes your prep and takes your debrief after a round."
+gets = "Gets an interview invite from Read my mail."
+hands = "Hands the prep and the debrief to you."
+parts = ["interview", "route"]
+job = ""
+run = ""
+buttons = [
+  {action = "prep", label = "Prepare me", tab = "interviews", section = "open"},
+  {action = "debrief", label = "Debrief", tab = "interviews", section = "open"},
+  {action = "round-add", label = "Add an interview", tab = "interviews", section = "open"},
+]
+chats = ["coach"]
+
+[[agent]]
+id = "weekly"
+name = "Weekly read"
+does = "Reads the week and writes what it found and its advice."
+gets = "Gets the mail it logged from Read my mail, and the week's records from every agent."
+hands = "Hands findings and advice to you, and a finding you press to Improve the system."
+parts = ["diagnose"]
+job = "diagnose"
+run = "diagnose"
+buttons = [
+  {action = "diagnose", label = "Run it now", tab = "settings", section = "agents"},
+  {action = "advise", label = "Write new advice", tab = "profile", section = "advice"},
+  {action = "do-finding", label = "Build this", tab = "insights", section = "findings"},
+]
+
+[[agent]]
+id = "improve"
+name = "Improve the system"
+does = "Builds one improvement at a time and tests it."
+gets = "Gets a finding you press from Weekly read."
+hands = "Hands each change to the agent it changed."
+parts = ["kit"]
+job = ""
+run = ""
+buttons = [
+  {action = "improve", label = "Build this", tab = "settings", section = "improvements"},
+  {action = "start-task", label = "Start this task", tab = "settings", section = "system"},
+  {action = "make-kit", label = "Make a kit", tab = "settings", section = "system"},
+]
+
+[[agent]]
+id = "chats"
+name = "Chats"
+does = "Ask about this role, Ask the coach and Ask about my search answer from your records and keep nothing."
+gets = ""
+hands = "Hands you an answer, and a button you press."
+parts = ["canon", "profile"]
+job = ""
+run = ""
+buttons = []
+chats = ["role", "coach", "search"]
+
+[[agent]]
+id = "presses"
+name = "Run what you pressed"
+does = "Runs each button you pressed, once, in the order you pressed them."
+gets = "Gets its turn from Apply what you saved."
+hands = "Hands each press to its agent."
+parts = ["actions", "timers"]
+job = "pickup"
+run = ""
+buttons = [
+  {action = "make-timer", label = "Set it up for me", tab = "settings", section = "setup"},
+]
+
+[[agent]]
+id = "apply"
+name = "Apply what you saved"
+does = "Applies what you saved on this page at each press timer run while it is on, and first in each new chat."
+gets = "Gets its turn from Chat start."
+hands = "Hands each saved change to its home, then the turn to Run what you pressed."
+parts = ["page"]
+job = "apply"
+run = ""
+buttons = []
+
+[[agent]]
+id = "start"
+name = "Chat start"
+does = "Runs first in each new chat. It reads the rules, then marks no response."
+gets = ""
+hands = "Hands the first run of each new chat to Mark no response, then the turn to Apply what you saved."
+parts = ["tracker"]
+job = ""
+run = ""
+buttons = []
+
+[[agent]]
+id = "checks"
+name = "Checks"
+does = "Runs every check of the system and saves what it found."
+gets = ""
+hands = ""
+parts = ["checks"]
+job = ""
+run = "checks"
+buttons = [
+  {action = "checks", label = "Run it now", tab = "settings", section = "agents"},
+]

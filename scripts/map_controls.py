@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The Settings tab of the control page: its switches, jobs and Setup cards, and the code that applies his switch flips.
 
-A library. scripts/control_page.py imports it. build() is DATA.controls, setup_cards() reads
+A library. scripts/control_page.py imports it. build() is the model's controls, setup_cards() reads
 config/setup.toml, and marks_query(), apply() and uncommitted() run the switch part of the Apply
 steps in the docstring of scripts/control_page.py.
 
@@ -39,7 +39,7 @@ REQUESTS = "requests"
 APPLIED = "applied"
 STALE_S = 600  # a list and the apply after it take seconds
 SAFE_ID = re.compile(r"[^A-Za-z0-9_.~:@+-]")
-FULL = 1000  # one ArtifactData page; a folder this full may be cut off
+FULL = 1000  # one ArtifactData page. A folder this full may be cut off
 IN_MAX = 30  # values in one "in" filter
 KEEP = 20  # handled requests kept per switch
 
@@ -47,19 +47,50 @@ LOCKS = {"replies.mode", "replies.send", "replies.draft"}  # mail stays read onl
 LOCK_LINE = "this is a lock, mail stays read only"
 NOTES = {"schedule.note"}  # text beside the jobs, not a switch
 HIDDEN = {"replies.follow_up_days"}  # read only by tracker.py due, which runs when he asks. Follow-ups never show on his page
-LABELS = {"build.cv_pages": "CV pages", "schedule.enabled": "All timed jobs", "actions.enabled": "Queued actions run",
-          "submit.linkedin_fetch_pause_ms": "LinkedIn fetch pause ms", "values.gambling": "Gambling and betting",
+# The name he reads for each switch, under Every switch and on a control of Controls that holds that one switch
+# (T27 session 4, B3: no name made from a key). A job's switch goes by its agent's name (config/agents.toml), and the
+# press timer's by The press timer, since it stops the timer, not the presses, which a chat still runs.
+LABELS = {"find.channels": "Where Find roles looks", "find.workday_live": "Workday boards",
+          "find.board_location_filter": "Only my places", "find.title_patterns": "Titles kept", "find.title_exclude": "Titles dropped",
+          "find.locations": "Places kept", "find.remote_outside": "Places that mean the US only",
+          "find.remote_outside_text": "Sentences that mean the US only", "find.posted_within_days": "Posted within, in days",
+          "find.cap_per_run": "New roles one find adds", "find.gambling_patterns": "Words that mark gambling",
+          "find.crypto_patterns": "Words that mark crypto", "find.high_fit_patterns": "Words that make a role High fit",
+          "find.radar_stale_days": "Days a found role is offered",
+          "build.cv_pages": "CV pages", "submit.easy_apply_daily_cap": "Easy Apply sends a day",
+          "submit.rows_per_session": "Roles one Send in Chrome chat takes", "submit.max_failed_submits": "Failed tries before a role waits on you",
+          "submit.linkedin_fetch_pause_ms": "Pause between LinkedIn reads, in ms",
+          "replies.mode": "Read only", "replies.send": "Claude sends mail", "replies.draft": "Claude drafts mail",
+          "replies.mailbox": "Your application address", "replies.window_days": "Days the first read of your mail looks back",
+          "replies.sender_patterns": "Senders of hiring mail", "replies.subject_patterns": "Subjects of hiring mail",
+          "replies.cancel_patterns": "Words of a cancel or a move", "replies.invite_patterns": "Words of an invite",
+          "replies.rejection_patterns": "Words of a rejection", "replies.receipt_patterns": "Words of a receipt",
+          "replies.no_response_days": "Days before No response",
+          "actions.enabled": "Your presses run", "actions.daily_cap": "Claude runs a day", "actions.stale_hours": "Hours a press with no role waits",
+          "schedule.enabled": "Pause all", "schedule.pickup.enabled": "The press timer",
+          "schedule.pickup.every": "How often the press timer runs",
+          "values.gambling": "Gambling and betting",
           "values.crypto": "Crypto, digital assets and investment financing", "values.banks_lending_insurance": "Banks, lending and insurance",
           "values.defence": "Defence and weapons", "values.vice": "Tobacco, alcohol and adult content"}
+# The switches Controls leaves to Every switch, named so none is missed by chance (T27 session 4, B3): the lists of
+# patterns, which are read and changed one by one. Every other switch shows in Controls with its plain name, but the
+# note (NOTES) and the hidden switch (HIDDEN). Titles and Places keep their own patterns under their cards.
+EVERY_SWITCH_ONLY = {"find.remote_outside_text", "find.gambling_patterns", "find.crypto_patterns", "find.high_fit_patterns",
+                     "replies.sender_patterns", "replies.subject_patterns", "replies.cancel_patterns", "replies.invite_patterns",
+                     "replies.rejection_patterns", "replies.receipt_patterns"}
 # The names of a closed list (controls.CHOICES) in his words: the page offers only these, and refuses anything else
-# before it saves.
-CHOICE_LABELS = {"find.channels": {"boards": "Company job boards", "linkedin_saved": "Your LinkedIn saved list",
-                                   "lennys": "Lenny's Jobs"}}
+# before it saves. Where Find roles looks offers Company job boards alone, the one name that runs from it. The saved
+# list and the boards you sign in to run from their own presses, and the list still takes their names, so a file that
+# holds one still reads (newcomer-2 of the check before the merge of T27 session 5).
+CHOICE_LABELS = {"find.channels": {"boards": "Company job boards"},
+                 "schedule.pickup.every": {"every 3 hours from 08:00 to 22:00": "Every 3 hours, 08:00 to 22:00",
+                                           "every 12 hours from 08:00 to 20:00": "Twice a day, 08:00 and 20:00"}}
 # A values switch's four answers, in the words the starter kit's setup asks them.
 VALUE_WORDS = {"ask": "Ask me first", "flag": "Go ahead but tell me", "build": "Go ahead", "skip": "Never"}
 NEEDS = ("needed", "optional", "later")
 CARD_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
-CARD_FIELDS = ("id", "title", "gives", "need", "where", "text", "job", "note", "added")
+CARD_FIELDS = ("id", "title", "gives", "need", "where", "text", "job", "switch", "press", "serves", "model_of", "note",
+               "added")
 
 
 def setup_path():
@@ -68,7 +99,15 @@ def setup_path():
 
 def setup_cards():
     """The [[step]] cards of config/setup.toml, checked. A job card's text is the
-    sentence run_job.py task prints for that job."""
+    sentence run_job.py task prints for that job. A switch card names a switch of the Claude app to turn on, never a
+    text to paste, so its text is empty. serves names the job whose timer the card helps, and build() shows the card
+    only once that timer is made. The check before the merge of T27 session 4 found both. A press card names an action
+    of config/actions.toml, which the page draws by its own label, so its text is empty too (piece 5 of T27 session 5:
+    the card that links Gmail said to type a line while only a copy button showed). model_of names the job whose
+    model the card is about, and build() shows it only once that timer is made and its newest run named a model of
+    another family than its task sentence asks for (run_job.other_model, interface 5 of T27 session 5). Such a card
+    may hold no text, job, switch or press, since the model is picked in the app's own menu, and then its note says
+    how."""
     p = setup_path()
     try:
         with open(p, "rb") as f:
@@ -91,19 +130,32 @@ def setup_cards():
         seen.add(s["id"])
         if s["need"] not in NEEDS:
             raise SystemExit(f"{where}: need is {s['need']!r}, it must be {', '.join(NEEDS)}")
-        if ("text" in s) == ("job" in s):
-            raise SystemExit(f"{where}: give text or job, one of them")
+        given = sum(k in s for k in ("text", "job", "switch", "press"))
+        if given != 1 and not ("model_of" in s and given == 0):  # a model card has nothing to copy, its note says the steps
+            raise SystemExit(f"{where}: give text, job, switch or press, one of them")
+        if given == 0 and not (isinstance(s.get("note"), str) and s["note"].strip()):
+            raise SystemExit(f"{where}: note is missing")
+        if "press" in s:
+            import map_work  # it imports this file, so it is read here, once a card names a press
+            if not isinstance(s["press"], str) or s["press"] not in {a["id"] for a in map_work.actions()}:
+                raise SystemExit(f"{where}: press {s['press']!r} is not an action of {controls.rel(map_work.ACTIONS_FILE)}")
+        for k in ("serves", "model_of"):
+            if k in s and s[k] not in run_job.JOBS:
+                raise SystemExit(f"{where}: {k} {s[k]!r}, a job that is not in scripts/run_job.py")
+        if "switch" in s and (not isinstance(s["switch"], str) or not s["switch"].strip()):
+            raise SystemExit(f"{where}: switch is empty")
         if "job" in s:
             if s["job"] not in run_job.JOBS:
                 raise SystemExit(f"{where}: job {s['job']!r} is not in scripts/run_job.py")
             text = run_job.task(s["job"])
         else:
-            text = s["text"]
-        if not isinstance(text, str) or not text.strip():
+            text = s.get("text", "")
+        if given and "switch" not in s and "press" not in s and (not isinstance(text, str) or not text.strip()):
             raise SystemExit(f"{where}: text is empty")
         cards.append({"id": s["id"], "title": s["title"], "gives": s["gives"], "need": s["need"],
                       "where": s["where"], "text": text.strip("\n"), "note": s.get("note", ""),
-                      "job": s.get("job", ""), "added": s["added"]})
+                      "job": s.get("job", ""), "switch": s.get("switch", "").strip(), "press": s.get("press", ""),
+                      "serves": s.get("serves", ""), "model_of": s.get("model_of", ""), "added": s["added"]})
     return cards
 
 
@@ -129,23 +181,41 @@ def label_of(key):
 
 
 def choices_of(key):
-    """The closed list a switch takes, as [{value, label}] in his words, or None when it takes any value."""
+    """The closed list a switch takes, as [{value, label}] in his words, or None when it takes any value. A list with
+    words of its own in CHOICE_LABELS offers only the names those words name."""
     allowed = controls.choices(key)
     if not allowed:
         return None
     words = CHOICE_LABELS.get(key) or (VALUE_WORDS if key.startswith("values.") else {})
-    return [{"value": v, "label": words.get(v) or v.replace("_", " ").capitalize()} for v in allowed]
+    return [{"value": v, "label": words.get(v) or v.replace("_", " ").capitalize()} for v in allowed
+            if v in words or key not in CHOICE_LABELS]
+
+
+# What the page's own check says of a list emptied that keeps one line (badList of scripts/page/s-settings.js), by
+# switch. A test holds each sentence equal to the page's.
+KEEP_ONE_WORDS = {"replies.cancel_patterns": "This list keeps at least one line, since with none a cancel reads as a rejection.",
+                  "find.gambling_patterns": "This list keeps at least one line, since your Gambling and betting value acts on what it marks."}
 
 
 def refusal_words(key, note):
-    """A refusal note as his Settings tab shows it. A name off a closed list reads in his words, with no switch key
-    and no internal name of the list."""
+    """A refusal note in the words of his Settings tab. A name off a closed list reads in his words, with no switch key
+    and no internal name of the list. A list emptied that keeps one line, and a line Claude cannot read as words to
+    look for, read as the page's own check says them (badList of scripts/page/s-settings.js), the line after it, for a
+    flip that got past that check."""
+    what, line = controls.refused_for(key, note)
+    if what == "keep":
+        return KEEP_ONE_WORDS.get(key, "This list keeps at least one line.")
+    if what == "pattern":
+        return f"Claude cannot read this line as words to look for: {line}"
+    if what == "limits":   # the page shows a note in his words, so a number past its limits names the switch as Settings does
+        return f"{label_of(key)} takes a number from {line[0]} to {line[1]}{note[note.rindex(', not '):] if ', not ' in note else ''}"
     choices = choices_of(key)
     m = re.match(rf"{re.escape(key)} holds only .*, not (.+)$", note) if choices else None
     if not m:
         return note
     names = [c["label"] for c in choices]
-    return f"{label_of(key)} takes only {', '.join(names[:-1])} or {names[-1]}, not {m.group(1)}"
+    said = f"{', '.join(names[:-1])} or {names[-1]}" if len(names) > 1 else names[0]
+    return f"{label_of(key)} takes only {said}, not {m.group(1)}"
 
 
 def build():
@@ -161,13 +231,19 @@ def build():
                          "value": "" if kind == "list" else controls.fmt(value),  # the page reads a list from raw, and it has a size to stay under
                          "type": kind, "gen": controls.gen_of(record, key),
                          "raw": value if kind != "other" else controls.fmt(value), "what": what, "home": home,
-                         "regex": key in controls.REGEX_LISTS, "limits": controls.LIMITS.get(key), "keep_one": key in controls.NOT_EMPTY})
+                         "regex": key in controls.REGEX_LISTS, "limits": controls.LIMITS.get(key), "keep_one": key in controls.NOT_EMPTY,
+                         "unset": controls.unset(value)})  # a text with no value yet, which the page reads Not set yet
             if controls.choices(key):
                 rows[-1]["choices"] = choices_of(key)  # the page offers these and refuses anything else before it saves
         if rows:  # a section with no switch does not show
             parts.append({"name": part, "note": intros.get(part, ""), "switches": rows})
+    jobs = run_job.jobs_state()
+    made = {j["job"] for j in jobs if str(j.get("timer") or "") not in ("", run_job.NO_TIMER)}
+    # a card that serves a timer shows once that timer is made, so a first day with no timer has no chore for it, and a
+    # card about a timer's model shows only once a run of it named a model of another family
     return {"as_of": dt.date.today().isoformat(), "note": controls.get("schedule.note", str), "parts": parts,
-            "jobs": run_job.jobs_state(), "setup": setup_cards()}
+            "jobs": jobs, "setup": [c for c in setup_cards() if (not c["serves"] or c["serves"] in made)
+                                    and (not c["model_of"] or (c["model_of"] in made and run_job.other_model(c["model_of"])))]}
 
 
 def mark_id(key, at):

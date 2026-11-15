@@ -13,3 +13,4 @@ job_search_tracker.xlsx.lock
 config/map_handled.lock
 logs/
 dist/
+config/setup_draft.toml

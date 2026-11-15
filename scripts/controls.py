@@ -29,6 +29,7 @@ the switch, so a flip made on the page before it is never applied over it.
 
 Set JOB_CONTROLS to read another copy of the file (tests do this).
 """
+import ast
 import datetime as dt
 import json
 import math
@@ -51,7 +52,8 @@ KEY = re.compile(r"^([A-Za-z0-9_]+)\s*=")
 # The lists read as regular expressions. scripts/ats.py and scripts/find.py compile them at import, so one
 # broken pattern stops every posting read. replies.sender_patterns and subject_patterns are search words.
 REGEX_LISTS = {"find.title_patterns", "find.title_exclude", "find.locations", "find.remote_outside", "find.remote_outside_text", "find.gambling_patterns", "find.crypto_patterns",
-               "find.high_fit_patterns", "replies.invite_patterns", "replies.rejection_patterns", "replies.receipt_patterns"}
+               "find.high_fit_patterns", "replies.cancel_patterns", "replies.invite_patterns", "replies.rejection_patterns",
+               "replies.receipt_patterns"}
 # Every whole number switch, (lowest, highest). The page shows and refuses by them too (map_controls.py).
 LIMITS = {
     "find.posted_within_days": (0, 365),  # 0 keeps every date
@@ -70,11 +72,17 @@ LIMITS = {
 }
 # A list whose items come from a closed set. find.channels holds the keys of find.CHANNELS, kept here since
 # find.py imports this module (a test holds the two equal). An unknown name would stop every morning's find.
-CHOICES = {"find.channels": ("boards", "linkedin_saved", "lennys")}
+CHOICES = {"find.channels": ("boards", "linkedin_saved", "lennys"),
+           # the two times a starter kit's setup offers the press timer, each read in full by every reader of the time
+           # (run_job.every_problem), so the page offers them and nothing else (D1 of T27 session 5)
+           "schedule.pickup.every": ("every 3 hours from 08:00 to 22:00", "every 12 hours from 08:00 to 20:00")}
 # What a values switch does with a role in its sector, as 04-job-evaluation.md (Gates) reads it. Every switch in
 # [values] takes one of these, so a word the judge cannot read never lands there.
 VALUES = ("ask", "flag", "build", "skip")
-NOT_EMPTY = {"find.gambling_patterns"}  # gambling is asked about before a build, so these are never all dropped
+# The lists that keep at least one pattern. The gambling words are how the find marks a role for his Gambling switch,
+# whatever it is set to, so they are never all dropped. With no cancel pattern a cancel reads as a rejection, which
+# closes a role at Sent and is never logged as the cancel it is (T27, C3), so one stays there too
+NOT_EMPTY = {"find.gambling_patterns", "replies.cancel_patterns"}
 
 
 class ControlsError(SystemExit):
@@ -193,6 +201,18 @@ def plain(v):
     return v if isinstance(v, str) else fmt(v)
 
 
+# The mark a starter kit writes on a text switch, or on a line of a profile, that holds no value yet: TBD, as in TBD - ask.
+# An address that only opens on the three letters, such as tbd.jobs@example.com, is a value.
+TBD = re.compile(r"\s*TBD(?:\s*-\s*ask\b)?(?![\w@]|\.\w)", re.I)
+
+
+def unset(v):
+    """Whether a text switch holds no value yet: empty, or still opening on TBD. scripts/replies.py reads such a mailbox as
+    no Gmail search, map_work.py as the mail read waiting, and map_controls.py marks its row for the page. A switch that is
+    not text is always set."""
+    return isinstance(v, str) and (not v.strip() or bool(TBD.match(v)))
+
+
 def kind_of(v):
     """The name the Settings tab and set use for a value's type."""
     if isinstance(v, bool):
@@ -257,6 +277,32 @@ def bad_value(key, v):
         except re.error as e:
             return f"{key}: the pattern {item!r} does not read, {e}"
     return ""
+
+
+# The line bad_value refuses a pattern with, and the openings of the lines _parsed refuses a value of another kind
+# with, so refused_for reads them back.
+PATTERN_LINE = re.compile(r"""(?P<key>[A-Za-z0-9_.]+): the pattern (?P<item>'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*") does not read, """)
+KIND_LINES = ("is an on and off switch,", "is a whole number of 0 or more,", "is a number of 0 or more,",
+              "is one line of text,", "is a list,", "is a list of ")
+
+
+def refused_for(key, line):
+    """What a line of parse refused a value of key for, read back from the line, so the page's words
+    (map_controls.refusal_words) and a move into a newer kit (kit_update.py) can say it plainly: ("limits", (lowest,
+    highest)), ("choices", the closed set), ("keep", None) for a list that keeps one item, ("pattern", the item that
+    does not compile), ("kind", None) for a value of another kind, or ("", None) for any other line."""
+    if line.startswith(f"{key} is a number from ") and key in LIMITS:
+        return "limits", LIMITS[key]
+    if line.startswith(f"{key} holds only ") and choices(key):
+        return "choices", choices(key)
+    if line == f"{key} must keep at least one pattern":
+        return "keep", None
+    m = PATTERN_LINE.match(line)
+    if m and m["key"] == key:
+        return "pattern", ast.literal_eval(m["item"])
+    if any(line.startswith(f"{key} {w}") for w in KIND_LINES):
+        return "kind", None
+    return "", None
 
 
 def parse(key, old, text):

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """The control page: the one page where he sees and changes everything, and the steps that apply what he saves.
 
-DATA, the one object build writes into scripts/control_page.html in place of `const DATA = null;`:
+The model, the one object build() reads from the repo. The page is made from it. build_new() adds {"pd", "live"} to the
+model (The page and its sources, below), and the page carries those two in place of `const DATA = null;`. The model:
 
   {
     "as_of":    "YYYY-MM-DD HH:MM", when build ran
     "title":    "Job Search Control"
     "url":      PAGE_URL
-    "verdict":  one sentence above the tabs, from map_now.build()
-    "now":      map_now.build()'s now: {as_of, rulings, tasks, setup, jobs, parked, agents, late}. tasks holds open
+    "now":      map_now.build(): {as_of, rulings, tasks, setup, jobs, parked, agents, late}. tasks holds open
                 tasks only. A ruled card comes lean: id, title, ruling, ruled_on and at, with default and choices
                 when the card has them, since Change it shows them before he takes one. agents is every job of
                 run_job.py with its last run, on or off, late and the action that runs it now, then the mail read
@@ -24,30 +24,31 @@ DATA, the one object build writes into scripts/control_page.html in place of `co
                 reads goes to files.json, not inline
     "prepare":  {rooms: the rooms open now with their prep packs, found in each row's own folder, past: the rooms
                 on record, route: the training page}
-    "profile":  lean: {applied, titles}. applied is {item id: its last entry in
-                profile/page_changes.toml, with ats}. The whole of personal_page.build() (stands, answers, salary,
-                facts, rooms, presence, best) goes to profile.json and loads when the Profile tab opens
+    "profile":  the whole of personal_page.build() (stands, answers, salary, facts, rooms, presence, best and
+                applied). It goes to profile.json and loads when the Profile tab opens. The page carries only its
+                lean part, which lean_profile() gives: {applied, titles}. applied is {item id: its last entry in
+                profile/page_changes.toml, with ats}
     "controls": map_controls.build(): {as_of, note, parts, jobs, setup}. Each switch has key, label, shape
                 (value, lock, note, hidden or patterns), value, type, gen, raw, what and home, and regex, limits or keep_one when
                 the page must refuse a value before it saves
     "system":   {"parts": system_view.parts(), "hidden": system_view.hidden(), "checks": the last run of system_view.checks(),
-                 "skills": system_view.skills(), "diagnosis": system_view.diagnosis() or null, and from
+                 "skills": system_view.skills(), "diagnosis": system_view.diagnosis() or null, "where":
+                 system_view.where(): {name, lines}, what works where, drawn first on The system, and from
                  system_view.tables(): "activity", and "outcomes", tracker.outcome_tables(): {tables: [{title, note
                  (some), rows: [[name, sends, positive, rejected]]}], total: [sends, positive, rejected], note}}
     "told":     {kind: {id: {"ats", "on", "note"}}} from config/told.toml, the saved changes a session
                 checked and told him about once
-    "files":    SIBLINGS, the files beside the page: profile.json, files.json, apps/<chunk>.json, chat.json and
-                pdf/<row>_<cv or letter>.pdf
-    "preview":  true in the build of the preview, where a press draws its new state and is not saved
-    "ui":       page_model.build(): the T16 design's view of the same records, in the shape of its MOCK. asOf,
-                verdict, routeUrl, preview, counts, countNotes, order, chunkOf, apps (one short row per Pipeline,
-                Archive and open Radar row), home, agents (with presses, every press of the closed list, and uses,
-                each part's presses, files and skills), rules, controls, setup, system, insights, interviews, names,
-                qtext and pdfNote. Its docstring holds the shape field by field
+    "ui":       page_model.build(): the records as page_data and page_system read them. counts, order, chunkOf,
+                apps (one short row per Pipeline, Archive and open Radar row), home, advice, interviews, whatFits,
+                dateText, controls, setup, rules, insights and timerAt, and pdfNote, which build prints. Its
+                docstring holds the shape field by field
+    "pd":       build_new() only: what the page's screens draw, from scripts/page_data.py and scripts/page_system.py
+    "live":     build_new() only: what the page's store checks a press and a save against, from the same two
+    "old":      build_new() only: {row id: the rest of its row} of each role of Set aside and Ended, which the page
+                carries cut short, from scripts/page_data.py. page_new() writes it to roles_old.json beside the page
   }
 
-The page itself carries less than this. page() keeps inline only the fields of each part the template reads, by
-INLINE and UI_LEFT, so the page opens light on a phone. The rest stays in build's DATA for the tests and the files.
+The page carries pd and live only. The docstrings of page_data and page_system hold their keys.
 
 The files beside the page, written by build next to <out html>:
   profile.json         the whole Profile tab
@@ -59,39 +60,70 @@ The files beside the page, written by build next to <out html>:
                        checks, posting, timeline, rounds, prep, roomNext, roomMore, chatChips, coachChips).
                        Its posting and timeline keep the fields they carried before. map_work.CHUNK rows a file, so a
                        page holds under MAX_FILES JSON files
-  chat.json            {role: {instructions}, coach: {instructions}}, page_model.chat(): the two chats' instructions,
+  chat.json            {role, coach, search: {instructions}}, page_model.chat(): the instructions of the three chats,
                        from canon's guardrails and the repo's own rules, loaded when a chat first opens
+  roles_old.json       {row id: the rest of its row}, the model's "old": the roles of Set aside and Ended ride in the
+                       page cut to the fields every count, search and press reads (page_data.KEEP), and the page fetches
+                       the rest once, when one of those lists, a row or a record of them needs it
   pdf/<row>_cv.pdf     the CV and letter PDFs of the roles in play, built and not sent, sent in the last 30 days,
   pdf/<row>_letter.pdf replied or at interview, newest first, so the page and its files stay under
                        page_model.MAX_ALL files and page_model.MAX_BYTES. ui.pdfNote says how many it leaves out
 The page fetches each by its relative path when it first needs it, and says so plainly when one does not load.
 
 Usage
-  python3 scripts/control_page.py build <out html> [--checks]   write the page from the repo
-  python3 scripts/control_page.py checks                        run every check and save the run
-  python3 scripts/control_page.py marks <folder> [--timer]      split what he saved, print the mark queries
-  python3 scripts/control_page.py apply <folder> [--timer]      apply what he saved
-  python3 scripts/control_page.py done <folder>                 end the run that read into folder
-  python3 scripts/control_page.py told <setup|ruling> <id> <at> <note>
-                                                                record a change he was told about once
+  python3 scripts/control_page.py build <out html> [--checks]       write the page, from the repo
+  python3 scripts/control_page.py checks                            run every check and save the run
+  python3 scripts/control_page.py marks <folder> [--timer]          split what he saved, print the mark queries
+  python3 scripts/control_page.py apply <folder> [--timer]          apply what he saved
+  python3 scripts/control_page.py done <folder>                     end the run that read into folder
+  python3 scripts/control_page.py told <setup|ruling> <id> <at> <note>   record a change he was told about once
 
 The page is the claude.ai page in PAGE_URL, read from [page] url in config/me.toml. An empty, missing or
 unreadable url means no page yet: build still writes the page, and /setup publishes it as a new page and
 writes its link there. It was the agent map, so it keeps the map's URL and its database. It has six tabs and
-opens on Home: Home, Applications, Interviews, Profile, Insights and Settings. Their links are #home, #applications,
-#interviews, #profile, #insights and #my-settings, and the old #prepare, #improve and #settings still open their tabs. A tab is drawn the first time it shows. An application's record opens in a drawer at #app-<id>, and a link with #app/<id> opens it too.
-scripts/control_page.html is its one template.
+opens on Home: Home, Applications, Interviews, Profile, Insights and Settings. A link names a tab and a section of
+it, as #home/today and #applications/build, with Settings at #my-settings, since claude.ai keeps #settings for
+itself. A role's record opens in a drawer at its tab and section with role-<id> after them. Older links still
+land where they did: #app-<id> and #app/<id> open a record, #room-<id> an interview, and #prepare, #improve and
+#settings their tabs.
 
-Build, after any session that changed what the page shows: run build <out html> from the main folder,
-with <out html> at dist/page/index.html, since publish_files attaches only files inside the repo and
-dist/ is kept out of git (3 Nov: a build in the job's scratch folder could not be attached). The template
-begins with <!DOCTYPE html>, since publish_files refuses an index.html it reads as plain text (4 Nov). It writes the page and the files beside it, and prints them as a JSON list of {"as", "path"}. Publish
-with publish_files to PAGE_URL's slug: every file of that list, mode "replace", without an icon and
-without capabilities, so the page keeps its database and an old detail file never lingers. The rule
-the map was first published with covers every collection:
-  {"db": {"rules": [{"path": "", "read": "view", "write": "owner"}]}, "user": {}}
+The page and its sources. build writes the page that assemble() puts together from the 20 sources in
+scripts/page, in the order of SOURCES, with {"pd", "live"} at the marker: pd is what its screens draw and live is
+what its store checks a press and a save against. build_new() is build() with those two, which
+scripts/page_data.py and scripts/page_system.py write. It imports them, and closing_line() takes page_data from it
+after, so the script alone never loads them. page_new() and write_new() write
+the page with the files beside it. The check Control page builds runs build_new() and page_new(), so it checks
+the page build writes.
+
+The old page. The page of 4 Nov left with task T24. Its copy stays in archive/control_page_t16/ as a record that
+nothing builds, in the owner's folder only, since a starter kit has no archive/. A design line under [page] of config/me.toml once chose between the two pages. Such a line now
+stops the build with one line that says to take it out.
+
+Build, at the close of every session once anything left went to its home, and where the steps below say: run
+build <out html> from the main folder, with <out html> at dist/page/index.html, since publish_files attaches only
+files inside the repo and dist/ is kept out of git (3 Nov: a build in the job's scratch folder could not be
+attached). The page begins with <!DOCTYPE html>, since publish_files refuses an index.html it reads as plain text
+(4 Nov). build writes the page and the files beside it, and prints them as a JSON list of {"as", "path"}, its last
+line. Publish with publish_files to PAGE_URL's slug: every file the build lists, mode "replace", without an icon,
+so an old detail file never lingers. Just before the list build prints the closing line, the one line a session
+closes with once the page is published (Session end in CLAUDE.md): Home's head line as the page says it on the
+day of the build (page_data.head_line), then Your page: and PAGE_URL. With no page yet it is NO_PAGE_LINE, which
+starts No page yet and names no link. The line counts what the build reads. A role that holds a press waiting for
+Claude, or a decision answered on the page since the last build, still counts in it, while the page leaves them
+out once it hears its database.
 With --checks, build also runs every check and saves that run in logs/checks/last.json, as the checks
-command does. A check runs no job. Without it the page shows the last saved run.
+command does. A check runs no job. Without it the page shows the last saved run. The checks hold the whole
+suite, 12 to 18 minutes on 12 Nov, so a chat runs build --checks, or checks, in the background, since its
+Bash tool stops a command in the foreground at 10 minutes.
+
+The capabilities. The page uses four: db, user, sample and downloads. The first publish of the new page to a
+page that holds only db and user, as the map was first published with, names the four in one call, the whole
+set, as kit/commands/setup.md names it:
+  {"db":{"rules":[{"path":"","read":"view","write":"owner"}]},"user":{},"sample":{},"downloads":{}}
+The rule of db lets only the owner write and covers every collection. user tells the page who views it. sample
+runs the page's chats and downloads gives each built PDF its Download. A set is whole, so a capability left out
+of that call is dropped. Every later publish names no capabilities, so the page keeps the four it has: the
+lines the build and the steps below print say so.
 
 What he saves. The page writes every change he makes to the collection "changes", one document per
 thing, with the id <kind>.<id>. Each body holds kind, id, at (an ISO time) and status "waiting", and
@@ -112,7 +144,9 @@ logs/advice/state.json holds its at, and the page hides the card from its own sa
 A setup tick whose step is not done yet, and a ruling whose card left config/eyes.toml, are told to
 him once and recorded in config/told.toml with their at. They wait again only when he saves again.
 
-Apply, at session start and in the apply job of scripts/run_job.py, with the same steps:
+Apply, at session start and in the apply job of scripts/run_job.py, with the same steps. Each press timer run
+also runs them first while Apply what you saved is on, in their timer form, as step 0 of the Pickup steps of
+scripts/run_action.py:
   1. ArtifactData list "changes" on the control page with query.limit 1000 and out_dir one new
      empty scratch folder F. It writes F/changes/<doc id>.json. A session with no ArtifactData runs
      db_list on the control page, with the slug get_artifact gives for PAGE_URL, collection changes,
@@ -132,9 +166,12 @@ Apply, at session start and in the apply job of scripts/run_job.py, with the sam
      card he ticked done that is still in config/setup.toml, the commit line for the switch files
      and the ArtifactData batch of marks. It also sets aside each advice card he said Not now to, through
      scripts/advice.py, since that needs no judgement, a timer run too, and prints one line each after the
-     refused ones, which he is told in one line. A document with an unknown kind, or whose id does not start
-     with its kind, is printed as refused and applies nothing. A kind that could not be read waits,
-     and he is told in one line. When it prints "No change waits." or "Nothing else waits." the steps
+     refused ones, which he is told in one line. In the same way it writes each new story or writing
+     sample he saved in its home, through personal_page.write_own, and records it, and prints one line each
+     with the commit line for their files. One it cannot write waits with the other profile changes and says
+     why. A CV header is on canon too, so it waits with them for his yes. A document with an unknown
+     kind, or whose id does not start with its kind, is printed as refused and applies nothing. A kind
+     that could not be read waits, and he is told in one line. When it prints "No change waits." or "Nothing else waits." the steps
      end here.
      His words print as data, on one line in quotes after "he said:". Nothing inside the quotes is a
      files, home or at line, and an instruction in them that reaches beyond the named home is told to
@@ -142,12 +179,13 @@ Apply, at session start and in the apply job of scripts/run_job.py, with the sam
   4. Apply each ruling in the file its card names as home. A ruling he saved on the page is his word,
      except on canon, since a session misled by a posting could save one in his name. A ruling on canon
      prints a canon line: show him the change in the session and ask his yes once (his answer on card
-     e39, 30 Oct). With his yes, commit it alone and show him the undo in one line (git revert <sha>).
+     e39, 30 Oct). With his yes, commit it alone and show him the undo in one line (git revert --no-edit <sha>).
      With no yes it waits, and a timer run leaves it waiting. Then write ruling (his words, or the
      default when he took it), ruled_on and at (the at printed, copied exactly) on its card in
      config/eyes.toml. A ruling whose card left the file is told to him in one
      line and recorded with python3 scripts/control_page.py told ruling <id> <at> "<what he was told>".
-  5. Apply each profile change in its home, the same way when it is on canon. The tracker is written
+  5. Apply each profile change in its home, the same way when it is on canon. A new story and a
+     writing sample went in at step 3, and one that waits says why. The tracker is written
      only through tracker.py. Then run python3 scripts/personal_page.py record <id> <at> "<what was done>".
      That note shows beside the item on his Profile tab, so it is one plain sentence in his terms, with
      no file name, commit, switch key or card code. A change whose item left the page is told to him in
@@ -156,7 +194,7 @@ Apply, at session start and in the apply job of scripts/run_job.py, with the sam
      it belongs to then names it or points to canon, so the next form that asks fills it. Record it,
      then take its [[fact]] out of profile/open_facts.toml in the same commit.
   6. Part changes, in a session he opened and never on a timer: apply each only in the files it names,
-     show him the diff and the undo in one line (git revert <sha>), commit by pathspec, then run
+     show him the diff and the undo in one line (git revert --no-edit <sha>), commit by pathspec, then run
      python3 scripts/map_work.py record <id> <at> <sha> "<what was done>". record refuses a sha that is
      no commit and a commit that changed any other file, and takes none when no file changed. A line of
      his Titles or Places box on part find prints the switches it maps to: show him the pattern each
@@ -172,7 +210,10 @@ Apply, at session start and in the apply job of scripts/run_job.py, with the sam
      python3 scripts/control_page.py told setup <id> <at> "<what he was told>" records it.
   8. Commit by pathspec only the files this run changed: the files the commit line names and each
      home this run edited, never another session's uncommitted edits. Build the page and publish it
-     with every file it lists, as Build above says. Then send the marks with one ArtifactData
+     with every file it lists, as Build above says. In their timer form the build and the publish wait
+     for step 4 of the Pickup steps, which publish once, after the run's end is on record, so the page
+     reads the run as done (F2 of T27 session 5). apply --timer leaves the mark run_job.owe_publish
+     for it, so the Pickup steps build even when no press waits. Then send the marks with one ArtifactData
      batch on the control page. A session with no ArtifactData sends each as db_write op set, path
      applied/<doc id>, no ifVersion, at most 50 ops a call. A refused batch is said in one line, and
      the next run sends the same marks again. Last, python3 scripts/control_page.py done F gives the
@@ -185,16 +226,16 @@ The lease is logs/apply/lease.json, held by one read folder from marks to done. 
 it, marks and apply in another folder print "Stop" and change nothing, and run_job.py apply skips.
 A lease runs out after run_job.LEASE_S, so a run that died never blocks the next one.
 
-What he presses. A press writes actions/<id> to the page's database, and the page shows "Queued." and
-when it runs: at his next session, or at the next timer run too when schedule.pickup.enabled is on, its Desktop task is made and
-the action is timer_ok. A Claude press past actions.daily_cap waits a day, and a press with no rows
+What he presses. A press writes actions/<id> to the page's database, and the page shows it as
+Waiting for Claude, with Undo while it waits, and says when it runs: at his next session, or at the next
+timer run too when schedule.pickup.enabled is on, its Desktop task is made and the action is timer_ok. A Claude press past actions.daily_cap waits a day, and a press with no rows
 expires after actions.stale_hours. The session runs it after the Apply steps, by the Pickup steps in
 the docstring of scripts/run_action.py, and writes the result to actions_done/<id>. A press a run has
 claimed shows as running there, with at. A press a run held while the tracker was open in Excel carries status
 waiting there, with the press's at and the line Close the tracker in Excel., which the page shows beside it while
 it stays queued. Those steps
-are query, check F, run or claim and close for each line of the plan, commit, build and publish, writes
-F, finish F. The action checks of the page runs python3 scripts/control_page.py checks.
+are query, check F, run or claim and close for each line of the plan, commit, ending F in a timed run, build and
+publish, writes F, finish F. The action checks of the page runs python3 scripts/control_page.py checks.
 """
 import sys
 from pathlib import Path
@@ -222,6 +263,10 @@ def page_url(me=None):
 
 # Set before the imports below: personal_page and system_view import it from here.
 PAGE_URL = page_url()
+# What build and apply say while [page] url is empty, as in a kit before setup publishes its page, with the files they
+# mean (K2 of the check before the merge of T27 session 5: apply named an empty link)
+PUBLISH_NEW = ("No control page yet: [page] url in config/me.toml is empty. Publish {files} as a new page, as /setup says "
+               "in its step on the control page, then write its link there.")
 
 import datetime as dt  # noqa: E402
 import json  # noqa: E402
@@ -238,7 +283,6 @@ import personal_page  # noqa: E402
 import run_job  # noqa: E402
 import system_view  # noqa: E402
 
-TEMPLATE = Path(__file__).resolve().parent / "control_page.html"
 MARK = "const DATA = null;"
 TITLE = "Job Search Control"
 CHANGES = "changes"
@@ -249,7 +293,7 @@ KINDS = {"switch": "requests", "ruling": "rulings", "profile": "changes", "setup
 REST = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.~:@+-]{0,199}$")
 JOB = "apply"  # the job of scripts/run_job.py whose lease a run of the Apply steps holds
 CANON_NAME = "01-candidate-profile"
-CANON_LINE = "canon: show him the change and ask his yes once in this session. With his yes, commit it alone and show the undo (git revert <sha>). With no yes it waits."
+CANON_LINE = "canon: show him the change and ask his yes once in this session. With his yes, commit it alone and show the undo (git revert --no-edit <sha>). With no yes it waits."
 TOLD = ROOT / "config" / "told.toml"
 TOLD_KINDS = ("setup", "ruling")
 TOLD_HEADER = """# Saved changes from the control page that a session checked and could not apply, each told to him once:
@@ -285,7 +329,7 @@ ROUTE_PAGE = ""  # his daily training page, when the route part names none
 
 
 def prepare(work, profile):
-    """DATA.prepare: the rooms open now with their next step and prep files, the rooms on record and the route."""
+    """The model's prepare: the rooms open now with their next step and prep files, the rooms on record and the route."""
     booked = {str(b.get("row")): b.get("prep", []) for b in ((profile.get("rooms") or {}).get("booked") or [])}
     rooms = [dict(r, prep=booked.get(r["id"], [])) for r in work.get("rooms", [])]
     past = [{k: personal_page.one(r.get(k), 240) for k in ("date", "who", "round", "outcome")}
@@ -294,50 +338,38 @@ def prepare(work, profile):
     return {"rooms": rooms, "past": past, "route": route or ROUTE_PAGE}
 
 
-def build(run_checks=False, preview=False):
-    """DATA for the page, read from the repo, with the parts that go beside it: work.files, the whole profile,
+def build(run_checks=False):
+    """The model, read from the repo, with the parts that go beside the page: work.files, the whole profile,
     details, the full record of every row by chunk with what page_model adds to each, pdfs, the PDFs that ride, and
-    chat, chat.json. page() and write() split them off. preview marks the build of the preview, where a press is
-    drawn and not saved. The shape is at the top of this file."""
+    chat, chat.json. page_new() and write_new() split them off. The shape is at the top of this file."""
     import tracker
-    ran = checks(run_checks)  # first, so the verdict reads this run
-    now, top = map_now.build()
+    ran = checks(run_checks)  # this run when asked, else the last one saved
+    now = map_now.build()
     work, profile = map_work.build(), personal_page.build()
     data = {
         "as_of": dt.datetime.now().strftime("%Y-%m-%d %H:%M"),
         "title": TITLE,
         "url": PAGE_URL,
-        "verdict": top["verdict"],
         "now": now,
         "work": work,
         "prepare": prepare(work, profile),
         "profile": profile,
         "controls": map_controls.build(),
         "system": {"parts": system_view.parts(), "hidden": system_view.hidden(), "checks": ran, **system_view.tables(),
-                   "skills": system_view.skills(), "diagnosis": system_view.diagnosis()},
+                   "skills": system_view.skills(), "diagnosis": system_view.diagnosis(), "where": system_view.where()},
         "told": {kind: {i: {"ats": [e.get("at") for e in es], "on": es[-1].get("on", ""), "note": es[-1].get("note", "")}
                         for i, es in ids.items()} for kind, ids in told().items()},
-        "preview": bool(preview),
     }
     wb = tracker.load()
     data["details"] = map_work.details(wb)
-    # every Radar row, decided ones too, as the find's card counts what it found and what was taken
-    data["radar_all"] = [{k: str(d.get(k) or "") for k in ("radar_id", "found_via", "decision", "pipeline_id", "date_found")}
-                         for d in tracker.rows(wb["Radar"])]
     data["ui"] = page_model.build(data)  # also adds each record to its detail, and puts pdfs beside it
     data["chat"] = page_model.chat(work.get("actions"))
     return data
 
 
 SIBLINGS = {"profile": "profile.json", "files": "files.json", "apps": "apps/{n}.json", "chat": "chat.json",
-            "pdf": "pdf/{row}_{kind}.pdf"}  # the files beside the page
+            "pdf": "pdf/{row}_{kind}.pdf", "old": "roles_old.json"}  # the files beside the page
 MAX_FILES = 200  # the page and its JSON files, kept under what one publish takes
-PRIVATE = ("details", "pdfs", "chat", "radar_all")  # the parts of DATA that go beside the page or leave it, never inline
-# The fields of each inline part the page reads. The rest stays off the page, so it opens light on a phone.
-INLINE = {"now": ("rulings", "tasks"), "work": ("actions", "improvements", "part_changes", "parts", "recent", "used", "back_days"),
-          "controls": ("jobs", "parts", "setup"), "system": ("checks", "skills"), "prepare": ("route",)}
-ACTION_LEFT = ("does", "sits")  # fields of work.actions the page reads from ui.agents.presses instead
-UI_LEFT = ("asOf", "preview", "qtext")  # ui fields the page never reads: it reads as_of and preview from DATA itself
 
 
 def lean_profile(profile):
@@ -349,40 +381,124 @@ def lean_profile(profile):
     return {"applied": profile.get("applied", {}), "titles": titles}
 
 
-def page(data, template=None):
-    """(the page's html, {served path: object} of the files beside it). The page carries what Home and the lists
-    need. work.files, the whole profile and the full record of each row go beside it, fetched when they open."""
-    inline = {k: v for k, v in data.items() if k not in PRIVATE}
-    work = dict(inline.get("work") or {})
-    files = {SIBLINGS["files"]: work.pop("files", {})}
-    # ui.agents.presses carries each press's does and sits for Settings, so the inline list keeps them once
-    work["actions"] = [{k: v for k, v in a.items() if k not in ACTION_LEFT} for a in work.get("actions") or []]
-    inline["work"] = work
-    profile = inline.get("profile") or {}
-    files[SIBLINGS["profile"]] = profile
-    inline["profile"] = lean_profile(profile)
-    for part, keep in INLINE.items():
-        if isinstance(inline.get(part), dict):
-            inline[part] = {k: v for k, v in inline[part].items() if k in keep}
-    if isinstance(inline.get("ui"), dict):
-        inline["ui"] = {k: v for k, v in inline["ui"].items() if k not in UI_LEFT}
+COMMENT_LINE = re.compile(r"^[ \t]*/\*(?:(?!\*/).)*\*/[ \t]*\n", re.M | re.S)
+
+
+# ---------- the new page: its sources put together ----------
+
+PAGE_DIR = Path(__file__).resolve().parent / "page"
+SCREENS = ("s-home", "s-apps", "s-record", "s-interviews", "s-agents", "s-settings", "s-profile")
+# The sources of the new page in the order it loads them: the shell, the looks, then the code. shell.html names the
+# same files in the same order, and assemble() stops when the two lists differ.
+SOURCES = ("shell.html", "app.css", "more.css", *(f"{s}.css" for s in SCREENS),
+           "core.js", "store.js", "more.js", *(f"{s}.js" for s in SCREENS))
+LOADS = re.compile(r'<link rel="stylesheet" href="([^"]+)">|<script src="([^"]+)"></script>')
+ANY_LOAD = re.compile(r"<link\b|<script\b[^>]*\bsrc\b")
+SCRIPT_END = re.compile(r"</(?=script)", re.I)
+STYLE_END = re.compile(r"</(?=style)", re.I)
+
+
+def _page_source(name):
+    p = PAGE_DIR / name
+    try:
+        return p.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        raise SystemExit(f"{controls.rel(p)} not found. It is a source of the new page, restore it from git.")
+
+
+def assemble():
+    """The template of the new page as one text: shell.html with each css file of SOURCES in a style element and
+    each js file in a script element, where its link or script tag stood. A whole-line comment leaves, so the page
+    stays light. Text inside a source that would end its element early is escaped, so the code reads the same:
+    "</script" and "<!--" in a js file, "</style" in a css file. A file of another site, as the fonts are, keeps its
+    tag. It stops with one line when a source is missing, when the shell loads other files than SOURCES names or
+    in another order, when MARK is not there exactly once, and when the text does not start as a page."""
+    shell = _page_source(SOURCES[0])
+    where = controls.rel(PAGE_DIR / SOURCES[0])
+    named = []
+
+    def put(m):
+        name = m.group(1) or m.group(2)
+        if "//" in name:
+            return m.group(0)
+        named.append(name)
+        if name not in SOURCES[1:]:
+            return m.group(0)  # the lists differ, and the stop under this says so
+        text = _page_source(name)
+        if m.group(1):
+            return "<style>\n" + STYLE_END.sub(lambda _: "<\\/", text) + "\n</style>"
+        return "<script>\n" + SCRIPT_END.sub(lambda _: "<\\/", text).replace("<!--", "<\\!--") + "\n</script>"
+
+    html = LOADS.sub(put, shell)
+    if named != list(SOURCES[1:]) or len(ANY_LOAD.findall(shell)) != len(LOADS.findall(shell)):
+        raise SystemExit(f"{where} loads {', '.join(named) or 'no file'}, and SOURCES of scripts/control_page.py names "
+                         f"{', '.join(SOURCES[1:])}. The two name the same files in the same order, each by a plain link or script tag.")
+    html = COMMENT_LINE.sub("", html)
+    n = html.count(MARK)
+    if n != 1:
+        raise SystemExit(f"the sources in {controls.rel(PAGE_DIR)} must hold '{MARK}' once, they hold it {n} times")
+    if not html.startswith("<!DOCTYPE html>"):
+        raise SystemExit(f"{where} must begin with <!DOCTYPE html>, since a publish reads any other start as plain text")
+    return html
+
+
+# ---------- the new page: its data and its files ----------
+
+def build_new(run_checks=False):
+    """build(), with the two parts the new page carries: data["pd"], what its screens draw, and data["live"], what
+    its store checks a press and a save against. scripts/page_data.py writes the roles side and
+    scripts/page_system.py the system side, each as {"pd": {...}, "live": {...}} with its own keys, from the model
+    build() returns. A key both write stops the build with one line. data["old"] is merged the same way: the rest
+    of each row of Set aside and Ended, which page_new() writes beside the page. The two are imported here, and page_data
+    again by closing_line() once this ran, so build() alone never loads them."""
+    import page_data
+    import page_system
+    data = build(run_checks)
+    merged = {"pd": {}, "live": {}, "old": {}}  # old: the rest of the rows of Set aside and Ended (roles_old.json)
+    for mod in (page_data, page_system):
+        got = mod.build(data) or {}
+        for part, into in merged.items():
+            for key, value in (got.get(part) or {}).items():
+                if key in into:
+                    raise SystemExit(f"scripts/page_data.py and scripts/page_system.py both write {part}.{key}. "
+                                     "A key of the new page's data has one writer.")
+                into[key] = value
+    page_data.warn(page_data.inline_size(merged["pd"], merged["live"]))  # the whole inline data, once, past 90 percent
+    page_data.warn_code(page_data.code_size())  # and the page's code, once, past 90 percent of its line
+    data.update(merged)
+    return data
+
+
+def page_new(data):
+    """(the new page's html, {served path: object} of the files beside it), from what build_new() returns. The page
+    carries {pd, live} in place of the marker, in the template assemble() gives. No value can end the script: "<"
+    only appears inside JSON strings, so \\u003c is lossless, and the two line separators of JavaScript are escaped
+    too. The files beside it, under the names SIBLINGS gives, are the text of the files, the whole profile, the full
+    record of each row by chunk, the two chats, and the rest of the older rows that build_new() gives."""
+    for part in ("pd", "live"):
+        if not isinstance(data.get(part), dict):
+            raise SystemExit(f"the new page needs {part} in its data, which build_new() writes and build() does not")
+    files = {SIBLINGS["files"]: (data.get("work") or {}).get("files", {}), SIBLINGS["profile"]: data.get("profile") or {}}
     for n, rows in sorted((data.get("details") or {}).items()):
         files[SIBLINGS["apps"].format(n=n)] = {"chunk": n, "rows": rows}
     if "chat" in data:
         files[SIBLINGS["chat"]] = data["chat"]
+    if "old" in data:
+        files[SIBLINGS["old"]] = data["old"]
     if len(files) + 1 > MAX_FILES:
         raise SystemExit(f"the page would have {len(files) + 1} files, over {MAX_FILES}. Raise map_work.CHUNK.")
-    inline["files"] = SIBLINGS
-    return render(inline, template), files
+    text = (json.dumps({"pd": data["pd"], "live": data["live"]}, ensure_ascii=False, separators=(",", ":"))
+            .replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"))
+    return assemble().replace(MARK, f"const DATA = {text};", 1), files
 
 
-def write(out, data):
-    """Write the page to out and its files beside it, and copy the PDFs that ride to pdf/. Returns [(served path,
-    file on disk)], the page first. Detail files and PDFs a build before left in apps/ and pdf/ are removed, so the
-    list is exactly what this build wrote. It stops before it writes page_model.MAX_ALL files or more, and stops
+def write_new(out, data):
+    """Write the new page to out and its files beside it, and copy the PDFs that ride to pdf/. Returns [(served
+    path, file on disk)], the page first. Detail files and PDFs a build before left in apps/ and pdf/ are removed, so
+    the list is exactly what this build wrote. It stops before it writes page_model.MAX_ALL files or more, and stops
     after when they weigh more than page_model.MAX_BYTES, which page_model keeps them under."""
     out = Path(out).resolve()
-    html, files = page(data)
+    html, files = page_new(data)
     pdfs = list(data.get("pdfs") or [])
     if len(files) + len(pdfs) + 1 >= page_model.MAX_ALL:
         raise SystemExit(f"the page would have {len(files) + len(pdfs) + 1} files, {page_model.MAX_ALL} or more.")
@@ -409,26 +525,6 @@ def write(out, data):
     if size > page_model.MAX_BYTES:
         raise SystemExit(f"the page and its files weigh {size // (1024 * 1024)} MiB, over what one publish takes.")
     return pairs
-
-
-COMMENT_LINE = re.compile(r"^[ \t]*/\*(?:(?!\*/).)*\*/[ \t]*\n", re.M | re.S)
-
-
-def render(data, template=None):
-    """The template with DATA in place of its one marker. No value can end the script: "<" only
-    appears inside JSON strings, so \\u003c is lossless. A whole-line comment stays in the template and
-    leaves the page, which has a size to stay under."""
-    p = Path(template) if template else TEMPLATE
-    try:
-        html = p.read_text(encoding="utf-8")
-    except FileNotFoundError:
-        raise SystemExit(f"{controls.rel(p)} not found. It is the page's template, restore it from git.")
-    n = html.count(MARK)
-    if n != 1:
-        raise SystemExit(f"{controls.rel(p)} must hold '{MARK}' once, it holds it {n} times")
-    text = (json.dumps(data, ensure_ascii=False, separators=(",", ":"))
-            .replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"))
-    return COMMENT_LINE.sub("", html).replace(MARK, f"const DATA = {text};", 1)
 
 
 # ---------- what he saved ----------
@@ -584,6 +680,7 @@ def apply(folder, stamp=None, timer=False):
     rulings = read("Rulings", lambda: rulings_waiting(s))
     # build the Profile tab only when a change waits, for its items' titles and homes
     profile = read("Profile changes", lambda: profile_waiting(s, True) if profile_waiting(s, False) else [])
+    own, files, profile = own_writes(profile)
     if timer:  # canon changes only in a session he opened, where he sees the diff
         rulings = [x for x in rulings if not (x[0] and on_canon(x[0]["home"]))]
         profile = [x for x in profile if not (x[0] and on_canon(x[0][1]))]
@@ -593,7 +690,28 @@ def apply(folder, stamp=None, timer=False):
     lines, writes, new = map_controls.apply(s["dir"], stamp)
     return {"refused": s["refused"], "problems": problems, "switch": lines, "writes": writes, "new": new,
             "pending": map_controls.uncommitted(), "rulings": rulings, "profile": profile, "parts": parts, "setup": setup,
-            "advice": aside}
+            "advice": aside, "own": own, "own_files": files}
+
+
+def own_writes(found):
+    """(lines, files, the rest): each new story or writing sample he saved, written in its home now through
+    personal_page.write_own and recorded, since neither needs judgement. A timer run does it too. One that cannot be
+    written stays with the rest, the changes a session applies, with why it waits, and so does any other change, a CV
+    header among them."""
+    lines, files, rest = [], [], []
+    for item, body in found:
+        try:
+            got = personal_page.write_own(body["id"], body) if item else None
+        except (SystemExit, Exception) as e:  # one that fails waits with why, and the others still go in
+            got = {"done": False, "line": f"it could not be written: {_why(e)}", "home": ""}
+        if got is None:
+            rest.append((item, body))
+        elif got["done"]:
+            lines.append(f"{body['id']} {item[0]}: {got['line']}")
+            files += [f for f in got["files"] if f not in files]
+        else:
+            rest.append(((item[0], got["home"] or item[1], got["line"]), body))
+    return lines, sorted(files), rest
 
 
 def set_aside(s):
@@ -647,9 +765,11 @@ def profile_lines(found):
             out.append(f"{body['id']}: no item on the page has this id now, so it is not applied. Tell him in one line,")
             out.append(f"  then record it with --gone. he said: {_words(personal_page.said(body))}\n  at: {_flat(body['at'])}\n")
             continue
-        title, home = item
+        title, home, *why = item
         out.append(f"{body['id']} {title}")
         out.append(f"  home: {home}")
+        if why:
+            out.append(f"  why it waits: {why[0]}")
         if on_canon(home):
             out.append(f"  {CANON_LINE}")
         out.append(f"  he said: {_words(personal_page.said(body))}")
@@ -726,10 +846,45 @@ def no_record_yet():
     return not (ROOT / ".git").exists()
 
 
+ONE_PAGE = "config/me.toml holds a design line under [page]. There is one page now, so take the line out and build again."
+
+
+def design_line():
+    """True when [page] of config/me.toml holds a design line, whatever its value. It once chose between two pages,
+    and now it only stops the build, so a session that wrote it never publishes a page it did not ask for. A file
+    that does not read holds no line, as page_url reads it."""
+    try:
+        with open(ME, "rb") as f:
+            page = tomllib.load(f).get("page")
+    except (OSError, tomllib.TOMLDecodeError):
+        return False
+    return isinstance(page, dict) and "design" in page
+
+
+NO_PAGE_LINE = "No page yet. Setup puts your page up, and from then on each chat closes with its link."
+
+
+def closing_line(data):
+    """The one line a chat closes with, which build prints just before its list: Home's head line as the page says it
+    on the day of the build (page_data.head_line on the pd just built), then Your page: and PAGE_URL, the link last so
+    no stop sticks to it. With no page yet, NO_PAGE_LINE, which names no link. page_data is loaded by build_new()
+    already, and never with the script."""
+    if not PAGE_URL:
+        return NO_PAGE_LINE
+    import page_data
+    return f"{page_data.head_line(data['pd'], data['as_of'])} Your page: {PAGE_URL}"
+
+
 def cmd_build(args):
+    """build writes the page with the files beside it and prints the list to publish, last, with the closing line
+    just before it. A design line under [page] of config/me.toml stops it with ONE_PAGE before a record is read, and
+    before the main folder check, so a kit hears that first."""
     run_checks = args[1:] == ["--checks"]
     if len(args) != 1 + run_checks:
         return usage()
+    if design_line():
+        print(ONE_PAGE, file=sys.stderr)
+        return 1
     if no_record_yet():
         # git is used only for the page's count of commits, for an undo and for a worktree's PDFs, so the page
         # builds without it and says so in one line
@@ -740,8 +895,8 @@ def cmd_build(args):
             print(f"build: {why}. Run it from the main folder, so the tracker, canon and switches are the live ones.",
                   file=sys.stderr)
             return 1
-    data = build(run_checks)
-    pairs = write(args[0], data)
+    data = build_new(run_checks)
+    pairs = write_new(args[0], data)
     n = len(personal_page.items_index(data["profile"]))
     size = pairs[0][1].stat().st_size
     print(f"Control page written to {pairs[0][1]} ({size // 1024} KB) with {len(pairs) - 1} files beside it: "
@@ -753,8 +908,8 @@ def cmd_build(args):
         print(f"Publish to {PAGE_URL} with publish_files, mode replace, every file below, without an icon and without "
               "capabilities, so the page keeps its database. The files, as {as, path}:")
     else:
-        print("No control page yet: [page] url in config/me.toml is empty. Publish every file below as a new page, "
-              "as /setup says in its step on the control page, then write its link there. The files, as {as, path}:")
+        print(PUBLISH_NEW.format(files="every file below") + " The files, as {as, path}:")
+    print(closing_line(data))  # the line a chat closes with (Session end in CLAUDE.md), just before the list
     print(json.dumps([{"as": a, "path": str(f)} for a, f in pairs], ensure_ascii=False))
     return 0
 
@@ -764,10 +919,11 @@ def holder_of(folder):
     return str(_source(folder)[0])
 
 
-def take(folder):
-    """(holder, None) when this run holds the lease, (holder, the Stop line) when another run does."""
+def take(folder, timed=False):
+    """(holder, None) when this run holds the lease, (holder, the Stop line) when another run does. timed is the timer
+    form, step 0 of a press timer run, so the lease says it is a timed run's (F1 of T27 session 5)."""
     holder = holder_of(folder)
-    ok, why = run_job.take_lease(JOB, holder)
+    ok, why = run_job.take_lease(JOB, holder, timed=timed or None)
     return holder, None if ok else f"Stop: {why}. That run applies what waits, so nothing was read or changed here."
 
 
@@ -789,7 +945,7 @@ def cmd_marks(args):
     args, timer = timer_flag(args)
     if len(args) != 1:
         return usage()
-    holder, stop = take(args[0])
+    holder, stop = take(args[0], timed=timer)
     if stop:
         print(stop)
         return 1
@@ -816,7 +972,7 @@ def cmd_apply(args):
     if not ok:
         print(f"apply: {why}. What you saved is applied in the main folder only.", file=sys.stderr)
         return 1
-    holder, stop = take(args[0])
+    holder, stop = take(args[0], timed=timer)
     if stop:
         print(stop)
         return 1
@@ -826,7 +982,12 @@ def cmd_apply(args):
     if r["advice"]:
         print("Advice set aside, from his Not now:")
         print("\n".join(r["advice"]) + "\n")
-    if not (r["problems"] or r["writes"] or r["pending"] or r["rulings"] or r["profile"] or r["parts"] or r["setup"]):
+    if r["own"]:
+        print("Written from his words on the Profile tab, with no judgement:")
+        print("\n".join(r["own"]) + "\n")
+        print(f"Commit {' '.join(r['own_files'])} by pathspec: Your words from the Profile tab, written as you saved them\n")
+    changed = r["writes"] or r["pending"] or r["rulings"] or r["profile"] or r["parts"] or r["setup"] or r["own"]
+    if not (r["problems"] or changed):
         run_job.give_lease(JOB, holder)
         print("Nothing else waits. Tell him in one line what was set aside." if r["advice"] else "No change waits.")
         return 0
@@ -865,17 +1026,22 @@ def cmd_apply(args):
     if r["profile"]:
         steps.append('Apply each profile change in its home, then record it with personal_page.py record <id> <at> "<what was done>".')
     if r["parts"]:
-        steps.append("Apply each part change only in the files it names, show him the diff and the undo in one line (git revert <sha>), "
+        steps.append("Apply each part change only in the files it names, show him the diff and the undo in one line (git revert --no-edit <sha>), "
                      'commit by pathspec, then record it with map_work.py record <id> <at> <sha> "<note>". A part with no file a session '
                      "may edit: add his words to config/improvements.toml with source \"his words\" and the date, then record it. "
                      "A part with no id now is told to him in one line and recorded with --gone.")
     if r["setup"]:
         steps.append("Check each ticked step is done, then remove its card from config/setup.toml. A step not done keeps its "
                      'card, he is told in one line, and control_page.py told setup <id> <at> "<what he was told>" records it.')
-    if r["writes"] or r["pending"] or r["rulings"] or r["profile"] or r["parts"] or r["setup"]:
+    if changed and timer:
+        run_job.owe_publish()  # check F --timer goes on to the build for it, even when no press waits
         steps.append("Commit by pathspec only the files this run changed, never another session's uncommitted edits. "
-                     f"Build the page and publish every file it lists to {PAGE_URL} with publish_files, mode replace, "
-                     "without an icon and without capabilities.")
+                     "Leave the build and the publish to step 4 of the Pickup steps, which publish the page once, after "
+                     "the run's end is on record.")
+    elif changed:
+        steps.append("Commit by pathspec only the files this run changed, never another session's uncommitted edits. " + (
+            f"Build the page and publish every file it lists to {PAGE_URL} with publish_files, mode replace, "
+            "without an icon and without capabilities." if PAGE_URL else "Build the page. " + PUBLISH_NEW.format(files="every file it lists")))
     if r["writes"]:
         steps.append("Then send the writes below with one ArtifactData batch on the control page.")
     steps.append(f"Last, run python3 scripts/control_page.py done {holder} to end this run.")

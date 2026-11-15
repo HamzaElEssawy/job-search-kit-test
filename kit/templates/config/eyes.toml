@@ -5,7 +5,12 @@
 #
 # Fields: id, group, title, what, default, home and added are required. ask is the
 # question when the card has one. from names where it came from. ruling, ruled_on and
-# at are written only by the session that applies your word.
+# at are written only by the session that applies your word. after holds an open card off the page until a role
+# reaches that stage of your tracker or a later one, such as BUILT.
+# note goes on a ruled card only, when a fact it states moved on since you ruled. It opens with its
+# day and year and says where the fact comes from, and the card's what stays as you read it. The page
+# shows the note beside the card's what. corrected goes with a note only: the words of what the note
+# corrects, copied as they stand there, so the page marks them.
 # Canon changes only on your word. Nothing is re-sent to a company unless you ask.
 #
 # [[ruling]]
@@ -16,3 +21,18 @@
 # default = "What happens if you take the default."
 # home = "the file the ruling changes"
 # added = "YYYY-MM-DD"
+
+# The one card a kit starts with, unanswered. config/agents.toml names it in send_card, so the page draws Before each
+# form under Settings, Controls from it, and 08-submit.md, A Send in Chrome press, reads its answer. after holds it off
+# the page until a role is built, so a first day asks nothing about sending before there is anything to send.
+[[ruling]]
+id = "e46"
+group = "Sending"
+title = "Send in Chrome with one press"
+what = "A built role has a Send in Chrome button. By default a press waits, and Claude asks your go once, in one line, before the form goes in."
+question = "When you press Send in Chrome on a built role, is that press your go to submit the form?"
+choices = ["Ask me once first", "The press is my go"]
+default = "Claude asks your go once before the form goes in."
+home = "08-submit.md, A Send in Chrome press"
+added = "2026-11-12"
+after = "BUILT"

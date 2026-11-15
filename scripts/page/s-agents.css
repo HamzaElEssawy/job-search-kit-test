@@ -1,0 +1,82 @@
+/* s-agents.css: Settings, Agents, one agent opened, and the block Your agents. Only the module's own classes, each under the prefix ag-.
+   Shared classes are styled only under one of them. Tokens only. A narrow window hangs on .phone and .mid, never on a media query:
+   the row of an agent takes the class ag-stack from the script while the window is a phone or 700 to 1000 px.
+   The path of a role is the shell's, so nothing here draws it. */
+
+/* ---------- the order they work in: the shell's path, and the agents that work beside it ---------- */
+.ag-way { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-sm); min-width: 0; }
+.ag-beside { display: flex; flex-wrap: wrap; gap: 0 var(--gap-sm); align-items: baseline; min-width: 0; }
+
+/* ---------- the list ---------- */
+/* From 1000 px: the names with one line under them, then two columns of fixed width for the timer's switch and Run it now,
+   so each part lines up down the list and nothing moves when a row turns to Waiting for Claude. No line is cut: a long one wraps. */
+.ag-list { padding: 0; gap: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+.ag-row { display: grid; grid-template-columns: minmax(0, 1fr) 4.5rem 8.5rem 14px; grid-template-areas: "open sw btn go" "l2 sw btn go"; column-gap: var(--gap); row-gap: 2px; align-items: center; min-height: 64px; padding: 10px var(--pad); border-top: 1px solid var(--border); cursor: pointer; }
+.ag-row:first-child { border-top: 0; }
+.ag-open { grid-area: open; align-self: end; min-width: 0; color: inherit; text-decoration: none; }
+.ag-name { font-weight: var(--medium); }
+.ag-row:hover .ag-name { text-decoration: underline; text-underline-offset: 3px; }
+.ag-does, .ag-plan, .ag-fact { color: var(--muted); }
+.ag-l2 { grid-area: l2; align-self: start; display: flex; flex-wrap: wrap; gap: 0 var(--gap-sm); align-items: baseline; min-width: 0; }
+.ag-say { min-width: 0; font-size: var(--caption); line-height: 1.45; }
+.ag-sw { grid-area: sw; }
+.ag-btn { grid-area: btn; }
+.ag-btn .btn { white-space: nowrap; }
+.ag-row > .row-go { grid-area: go; }
+/* the state of Run it now sits on the line under the name, and its Undo gives back the height it takes, so the row keeps its height */
+.ag-l2 .state { font-size: var(--caption); }
+.ag-l2 .state .btn.quiet, .ag-l2 .state .linkbtn { margin-block: -2px; }
+.ag-bad { color: var(--s-bad); }
+/* in the block Your agents no timer is switched, so the words take that room */
+.ag-home { grid-template-columns: minmax(0, 1fr) 8.5rem 14px; grid-template-areas: "open btn go" "l2 btn go"; }
+/* the helpers under their fold keep the list's own edges, so a row that waits on him shows its edge at the card's side */
+.ag-behind { margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--pad)); border-top: 1px solid var(--border); }
+
+/* a narrow window: the names, the line, then one line for what he can press, the switch and the button at the right */
+.ag-stack { grid-template-columns: minmax(0, 1fr) 14px; grid-template-areas: "open go" "l2 l2" "act act"; row-gap: 0; min-height: 0; padding-block: 6px 8px; }
+.ag-stack .ag-open { display: grid; align-self: stretch; align-content: center; min-height: 44px; }
+.ag-stack > .row-go { align-self: start; margin-top: 18px; }
+.ag-stack .ag-l2 { padding-bottom: 2px; }
+.ag-act { grid-area: act; display: flex; flex-wrap: wrap; gap: 0 var(--gap); align-items: center; justify-content: flex-end; min-width: 0; cursor: default; }
+.ag-right { display: inline-flex; gap: var(--gap); align-items: center; margin-left: auto; }
+
+/* ---------- a button that starts an agent, and where it sits ---------- */
+.ag-press > div:first-child, .ag-chat > div:first-child { gap: 0; }
+.ag-where { display: flex; flex-wrap: wrap; gap: 0 var(--gap-sm); align-items: baseline; }
+
+/* ---------- the block Your agents ---------- */
+.ag-block { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-sm); min-width: 0; }
+.ag-brest { display: flex; flex-wrap: wrap; gap: 2px var(--gap-sm); align-items: baseline; }
+
+/* ---------- one agent opened ---------- */
+.ag-st .word { font-size: inherit; }
+/* Run it now, its mark and its state stay on one line while there is room */
+.ag-own { align-items: center; }
+.ag-rows { gap: 0; }
+.ag-rows > .fold, .ag-rows > .ag-none { border-top: 1px solid var(--border); }
+.ag-rows > :first-child { border-top: 0; }
+.ag-rows > .fold > summary { padding-block: 12px; font-size: var(--body); font-weight: var(--medium); color: var(--text); }
+.ag-rows > .fold > summary::before { color: var(--muted); }
+.ag-rows > .fold > summary .fold-r, .ag-none .fold-r { margin-left: auto; color: var(--muted); font-size: var(--caption); font-weight: var(--regular); text-align: right; min-width: 0; }
+.ag-rows > .fold[open] > summary .fold-r { display: none; }
+.ag-rows > .fold > .in { margin-top: 0; padding-bottom: var(--gap); }
+.ag-none { display: flex; gap: var(--gap-sm); align-items: baseline; padding: 12px 0 12px 14px; color: var(--muted); font-weight: var(--medium); }
+.ag-rows h3 { padding-top: var(--gap-sm); }
+.ag-rows h3:first-child { padding-top: 0; }
+
+/* Teach it: the parts to pick from, the box, and each part's own words with their state */
+.ag-pick { display: grid; gap: var(--gap-xs); }
+.ag-parts .btn { white-space: normal; text-align: left; }
+.ag-kept { display: grid; gap: var(--gap-sm); min-width: 0; }
+.ag-said { display: grid; gap: 2px; min-width: 0; }
+/* Control it, Update it */
+.ag-ctl, .ag-up { display: grid; gap: var(--gap-xs); padding-block: var(--gap-sm); border-top: 1px solid var(--border); min-width: 0; }
+.ag-ctl:first-child, .ag-up:first-child { border-top: 0; padding-top: 0; }
+.ag-ctl-h { display: flex; flex-wrap: wrap; gap: 2px var(--gap); align-items: baseline; justify-content: space-between; }
+.ag-set > .btns { justify-content: flex-end; }
+.ag-text { max-height: 24rem; overflow: auto; }
+
+/* ---------- a phone ---------- */
+.phone .card.ag-list { padding: 0; }
+.phone .ag-none { min-height: 44px; align-items: center; padding-block: 0; }
+.phone .ag-set > .btns { justify-content: flex-start; }

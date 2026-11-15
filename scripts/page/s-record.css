@@ -1,0 +1,103 @@
+/* s-record.css: a role's record, the walk and the reply. Only the module's own classes, each under the prefix rc-. Tokens only.
+   The look is the shell's: the three weights of action, the state edge and the quiet word come from app.css, and nothing here restyles them. */
+
+.rc-role { font-size: var(--heading); margin: 0; }
+.rc-btns { margin-top: var(--gap-xs); }
+.rc-card > h3, .rc-chead > h3, .rc-fold > .fold.card > summary { font-size: var(--heading); }
+.rc-card > p { margin: 0; }
+.rc-by { margin: 0; }
+.rc-ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 2px; }
+.rc-panels { display: grid; gap: var(--gap); grid-template-columns: minmax(0, 1fr); }
+
+/* a card that holds a state: its title, and the state said once at the right */
+.rc-chead { display: flex; flex-wrap: wrap; gap: 2px var(--gap); align-items: baseline; justify-content: space-between; }
+
+/* a quiet word with the one line that says what it does, kept together */
+.rc-with { display: inline-flex; flex-wrap: wrap; gap: 0 var(--gap-xs); align-items: center; }
+.rc-with > .cap { white-space: nowrap; }
+
+.rc-quiets { display: inline-flex; flex-wrap: wrap; gap: 0 var(--gap-sm); align-items: center; }
+/* the one line of How this one goes out stands right under its title, with no rule between the two */
+.rc-card > h3 + .swrow { border-top: 0; padding-top: 0; }
+
+/* Build asks first, in place of the buttons */
+.rc-ask { display: grid; gap: var(--gap-sm); margin-top: var(--gap-xs); }
+.rc-ask > p { margin: 0; }
+/* the line of why under the buttons of the head: a hold, or a build a language stops */
+.rc-hold, .rc-stops, .rc-later { margin: var(--gap-xs) 0 0; }
+
+/* the posting and an opened file: read on the card itself, 14 px, no box and no scroll of its own.
+   A width in em and not in ch: 68ch let a line of thin letters run to 88. */
+.rc-post { font-size: var(--body); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 28em; }
+/* in a record: the first 14 lines, the last one fading out, and the button under it opens the rest */
+.rc-post-cut { max-height: calc(14 * 1.55em); overflow: hidden; position: relative; }
+.rc-post-cut::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.55em; background: linear-gradient(transparent, var(--fade, var(--card))); pointer-events: none; }
+
+/* Files: one row a file, its name at the left and its buttons at the right. What it opens takes the full width under the row. */
+.rc-files { display: grid; grid-template-columns: minmax(0, 1fr); }
+.rc-file > .btns { justify-content: flex-end; flex-wrap: wrap; }
+/* the line of a hold under a file's buttons takes the whole width of the row */
+.rc-file > .btns > .held-line { flex: 1 1 100%; margin: 0; text-align: right; }
+.rc-open { grid-column: 1 / -1; display: grid; gap: var(--gap-sm); padding-top: var(--gap-xs); min-width: 0; }
+.rc-msgs { gap: 0; }
+.rc-msg { display: grid; gap: var(--gap-xs); padding-block: var(--gap-sm); border-top: 1px solid var(--border); min-width: 0; }
+.rc-msg:first-child { border-top: 0; padding-top: 0; }
+.rc-msg-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--gap-xs) var(--gap); align-items: center; }
+.rc-msg-top > div:first-child { display: grid; gap: 2px; min-width: 0; }
+
+/* a blank the files hold: the tag and the field it means, on a line of their own under the row */
+.rc-gap { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--gap-xs) var(--gap-sm); align-items: center; min-width: 0; }
+/* Copy at a gap asks first: the one line with the gap, then Copy anyway and Not yet, under what he tapped */
+.rc-gap-ask { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--gap-xs) var(--gap-sm); align-items: center; min-width: 0; margin-top: var(--gap-xs); }
+.rc-gap-ask > p { margin: 0; overflow-wrap: anywhere; }
+
+/* the form answers: one fold that ends the list of files. Each line is the field in grey, its value, and Copy at the right. */
+.rc-fa-fold, .rc-priv-fold { border-top: 1px solid var(--border); padding-top: 10px; }
+.rc-priv, .rc-part { display: grid; gap: var(--gap-xs); padding-block: var(--gap-xs); min-width: 0; }
+.rc-files + .rc-by, .rc-fa-fold + .rc-by { margin-top: var(--gap-xs); }
+.rc-fa-fold > .fold > summary, .rc-priv-fold > .fold > summary { font-size: var(--body); }
+.rc-fas { display: grid; grid-template-columns: minmax(0, 1fr); }
+.rc-fa { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--gap-xs) var(--gap); align-items: center; padding-block: var(--gap-sm); border-top: 1px solid var(--border); min-width: 0; }
+.rc-fa:first-child { border-top: 0; padding-top: 0; }
+.rc-fa-line { margin: 0; overflow-wrap: anywhere; }
+.rc-fa-k { color: var(--muted); }
+.rc-fa-long { align-items: start; }
+.rc-fa-long .rc-fa-k { color: var(--text); font-weight: var(--medium); }
+.rc-fa-main { display: grid; gap: var(--gap-xs); min-width: 0; }
+.rc-fa-main > p { margin: 0; }
+.rc-fa-long > .btns { flex-direction: column; align-items: flex-end; flex-wrap: nowrap; }
+/* a long answer at rest: its first four lines */
+.rc-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+
+/* the walk */
+.rc-walk-top { display: flex; flex-wrap: wrap; gap: 0 var(--gap); align-items: center; margin: 0; font-size: var(--caption); }
+.rc-count { color: var(--text); font-weight: var(--medium); }
+.rc-nav { display: inline-flex; gap: var(--gap-xs); align-items: center; margin-left: var(--gap-sm); }
+.rc-group > h3, .rc-group h3 { font-size: var(--heading); }
+.rc-group > p { margin: 0; }
+.rc-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.rc-lines > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px var(--gap); align-items: baseline; padding-block: 6px; border-top: 1px solid var(--border); min-width: 0; }
+.rc-lines > li > span { min-width: 0; }
+.rc-lines > li > span:only-child { grid-column: 1 / -1; }
+.rc-foot-ask { flex: 1 1 100%; }
+.rc-foot-ask > p { margin: 0; }
+.rc-foot-state { flex: 1 1 0; justify-content: center; min-width: 0; }
+
+/* on a phone */
+.phone .rc-nav { margin-left: 0; gap: var(--gap-sm); }
+.phone .rc-role { font-size: var(--body); }
+/* a file takes its name on one line and its buttons on the next, so Open, Copy, Download and Change this never push past the screen */
+.phone .rc-file { grid-template-columns: minmax(0, 1fr); }
+.phone .rc-file > .btns { justify-content: flex-start; }
+.phone .rc-file > .btns > .held-line { text-align: left; }
+.phone .rc-fa { grid-template-columns: minmax(0, 1fr) auto; }
+.phone .rc-fa-long { grid-template-columns: minmax(0, 1fr); }
+.phone .rc-fa-long > .btns { flex-direction: row; justify-content: flex-start; }
+.phone .rc-lines > li { grid-template-columns: minmax(0, 1fr); }
+/* the first line of the walk's head keeps the height of the quiet word beside its count */
+.phone .rc-walk-top { min-height: 44px; }
+/* the bottom bar of the walk: Back and Next are quiet words at its two ends, the two answers share the room between them.
+   A question Build asks first takes a line of its own above them. */
+.phone .dr-foot:has(> .rc-foot-ask) { flex-wrap: wrap; }
+.phone .dr-foot > .rc-fq { flex: 0 0 auto; padding-inline: 4px; }
+.phone .dr-foot > .btn:not(.rc-fq) { padding-inline: 8px; }

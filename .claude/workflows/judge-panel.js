@@ -1,6 +1,6 @@
 export const meta = {
   name: 'judge-panel',
-  description: 'Judge panel for one /apply batch or the candidate’s LinkedIn and site: versions written by three lenses, scored blind by four, best version picked and grafts offered',
+  description: 'Judge panel for one /apply batch or the candidate’s LinkedIn and site: three readers each write a version, four score every version blind, the best is picked and better lines from the others are offered',
   whenToUse: 'apply.md Step 3, once per batch after the drafts are built and before the reviewer. Also a scored read of the candidate’s LinkedIn and site (kind presence).',
   phases: [
     { title: 'Read', detail: 'the drafts as they stand, exact text per part' },

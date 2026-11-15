@@ -22,7 +22,10 @@ run reads [find] in config/controls.toml: the titles, exclusions and places to k
 US remote places, the freshness window, the cap per run, the gambling patterns and
 the High fit patterns. Each role is checked against the tracker (posting_url and apply_url on
 every sheet, and company plus role) and against job_scraper/seen_jobs.json, so nothing lands
-twice. New roles go to Radar through tracker.py radar-add, with found_via "boards (<ats>)".
+twice. Two postings of one company and role in the same run land once, the first in the order of the cap below, and
+the other counts as already tracked, so the cap counts only what lands (found by the check before the merge of T27
+session 5, 15 Nov).
+New roles go to Radar through tracker.py radar-add, with found_via "boards (<ats>)".
 --dry prints and writes nothing. A role seen once is not offered again.
 
 Radar triage: a role reaches Radar only when it passes the title, exclusion, place and
@@ -38,6 +41,13 @@ state code removes only itself, so Boston, MA is Boston and Dubai, New York, NY 
 after it, it also vouches for the place before it, so Menlo Park, CA, USA is US only. Words set off by a
 space alone are one part, so Remote US Germany is US only, since nothing tells it from Remote US freight
 brokerage. A city this list does not know is not, so Remote, Ohio, USA lands.
+An address that opens on the US is the US, as the job sites of large employers write an office (i05, 14 Nov): the
+country with a state code after it, as in US, CA, Santa Clara, United States of America, or the country, a spaced dash
+and a city with its state code, as in USA - Chicago, IL, West Adams St. A code beside a code is a list of countries, so
+US, CA, UK is not one. Nationwide names no place, so Remote - USA - Nationwide is US only. His places are read without a
+street's name and without a place of his named inside a part read as in the US (ats.place_words), so 17 Avenue de
+l'Europe is not Europe, and US-CA-Dublin, Dublin, CA, USA and USA - Dublin, CA are not his Dublin. A place
+find.remote_outside names too stays his, and Dublin, CA alone stays Dublin, since CA can be Canada.
 A US only role drops only when its posting says it must be in the US. The text is what its board sent in
 the same answer, with no other request, and find.remote_outside_text holds the sentences that require the US,
 such as must be based in the US or authorized to work in the United States. A role whose text says no such
@@ -47,7 +57,8 @@ only when the requirement clearly says the US. An empty find.remote_outside brin
 empty find.remote_outside_text brings back every one whose board sent its text. This decides only what the
 board sweep adds, also when /scrape runs it. It never touches a Radar row, and WebSearch, his Chrome lists, a row he pastes and /apply never read it. A
 dropped role is not marked seen, and the place filter off turns this off too. Each new row gets fit High or Medium from
-high_fit_patterns. Over the cap, High fit and the newest postings go first, and the rest wait
+high_fit_patterns, and a US only role that lands comes in as Medium whatever its title, since High is for a role in
+his places (i12, 14 Nov). Over the cap, High fit and the newest postings go first, and the rest wait
 for the next run. A gambling or crypto role, by find.gambling_patterns and find.crypto_patterns, gets
 the flag its values switch sets (values.gambling, values.crypto): ask before building, built with the
 flag stated, none on build. One its switch skips never lands, and the run counts it. They start as
@@ -89,10 +100,14 @@ URL = re.compile(r"""https://[A-Za-z0-9.-]{3,253}(/[^\s"'<>\\]{0,500})?""")
 BOARD_READERS = {"greenhouse": "gh", "lever": "lever", "ashby": "ashby", "workable": "workable",
                  "recruitee": "recruitee", "smartrecruiters": "smartr", "personio": "personio",
                  "teamtailor": "teamtailor", "workday": "workday"}
+# A channel that needs his sign-in never runs here. A press on his page runs it, in a chat with Chrome open, and press
+# holds the label of that press in config/actions.toml. Look in my LinkedIn saved list reads the saved list, and Look
+# on every channel reads the boards he signs in to, runs the web search and reads the saved list too.
 CHANNELS = {
     "boards": {"signin": False, "what": "public ATS boards listed in config/boards/"},
-    "linkedin_saved": {"signin": True, "what": "his LinkedIn saved list, in Chrome, in a /scrape session"},
-    "lennys": {"signin": True, "what": "Lenny's Jobs, signed in, in a /scrape session"},
+    "linkedin_saved": {"signin": True, "what": "his LinkedIn saved list",
+                       "press": "Look in my LinkedIn saved list or Look on every channel"},
+    "lennys": {"signin": True, "what": "any job board he signs in to", "press": "Look on every channel"},
 }
 
 
@@ -145,13 +160,13 @@ BACK = "It lists only US places, and its posting does not say you must be in the
 
 def judge(title, company, location, posted, cfg, today, text=None):
     """(keep, reason or None, fit, flags) for one board role. text is the posting text its board sent, or None.
-    A kept role listed only in US places has BACK as its reason, so its row says why it is there."""
+    A kept role listed only in US places has BACK as its reason, so its row says why it is there, and comes in as Medium."""
     title = title or ""
     if not cfg["keep"].search(title):
         return False, "title", None, ""
     if cfg["drop"].search(title):
         return False, "excluded title", None, ""
-    if cfg["geo_on"] and not cfg["geo"].search(location or ""):
+    if cfg["geo_on"] and not cfg["geo"].search(ats.place_words(location, cfg["geo"], cfg["outside"])):
         return False, "place", None, ""
     us = ats.remote_us(location, text, cfg["geo"], cfg["outside"], cfg["need"])[0] if cfg["geo_on"] else ""
     if us == "place":
@@ -164,7 +179,7 @@ def judge(title, company, location, posted, cfg, today, text=None):
     flags, skip = value_flags(f"{company} {title}", cfg)
     if skip:
         return False, f"skipped by your values on {skip}", None, ""
-    fit = "High" if cfg["high"].search(title) else "Medium"
+    fit = "High" if cfg["high"].search(title) and us != "back" else "Medium"  # High is for a role in his places (i12)
     return True, BACK if us == "back" else None, fit, flags
 
 
@@ -281,6 +296,17 @@ def run_boards(dry, today=None):
     # While find.workday_live is false, Workday rows are held apart before the cap, so --dry lists what a real run lands.
     held = [] if wd_live else [r for r in new if r["found_via"] == "boards (workday)"]
     new = [r for r in new if wd_live or r["found_via"] != "boards (workday)"]
+    # Radar holds one row a company and role, and radar-add skips a second, so a second posting of one role in this run
+    # is skipped here, before the cap counts it. The first in the order above, High fit and then the newest, lands.
+    lands = []
+    for r in new:
+        k = tracker.key(r["company"], r["role"])
+        if k in keys:
+            skipped["already tracked or seen"] = skipped.get("already tracked or seen", 0) + 1
+            continue
+        keys.add(k)
+        lands.append(r)
+    new = lands
     over = new[cfg["cap"]:]
     new = new[:cfg["cap"]]
     for r in new:
@@ -327,7 +353,7 @@ def cmd_run(args):
         if not ch:
             continue  # named at the end, after the channels that run
         if ch["signin"]:
-            print(f"{name}: needs his sign-in, so it runs in a /scrape session, not here")
+            print(f"{name}: needs his sign-in, so it runs in a chat with Chrome open when he presses {ch['press']}, not here")
             continue
         if name not in on and not names:
             continue
@@ -338,12 +364,19 @@ def cmd_run(args):
 
 
 def cmd_channels(_):
+    """Each channel, on or off, where it runs and what it reads. A name find.channels holds that no channel has (a
+    hand edit could leave one, controls.py check refuses it) shows after them in the same columns, and the listing
+    then returns 1, as run and check fail on it (T27 session 4, B4)."""
     on = control("find.channels", list)
     for name, ch in CHANNELS.items():
         state = "on" if name in on else "off"
-        where = "his sign-in, /scrape session" if ch["signin"] else "find.py, no sign-in"
-        print(f"{name:<15} {state:<4} {where:<30} {ch['what']}")
-    return 0
+        where = "a press, in a chat with Chrome" if ch["signin"] else "find.py, no sign-in"
+        what = f"{ch['what']}, read when he presses {ch['press']}" if ch["signin"] else ch["what"]
+        print(f"{name:<15} {state:<4} {where:<30} {what}")
+    stray = [str(n) for n in on if n not in CHANNELS]
+    for name in stray:
+        print(f"{name:<15} {'on':<4} {'no such channel':<30} run stops on it after the others ran. Known: {', '.join(CHANNELS)}")
+    return 1 if stray else 0
 
 
 def cmd_slugs(_):

@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start here</title>
+<style>
+:root {
+  --bg: #f6f4ef; --card: #ffffff; --ink: #1f1d1a; --muted: #5f5a52; --line: #e3ded4;
+  --accent: #b4532a; --accent-ink: #ffffff; --soft: #fbefe7; --warn: #fff4d6; --warn-line: #e8c96a;
+  --ok: #2f7d4f; --ok-soft: #e6f3ea;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1b1a18; --card: #24221f; --ink: #f1ede6; --muted: #b3ab9f; --line: #3a3732;
+    --accent: #e0855b; --accent-ink: #1b1a18; --soft: #33261f; --warn: #3a3220; --warn-line: #8a7433;
+    --ok: #6cc28f; --ok-soft: #1f3327;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1b1a18; --card: #24221f; --ink: #f1ede6; --muted: #b3ab9f; --line: #3a3732;
+  --accent: #e0855b; --accent-ink: #1b1a18; --soft: #33261f; --warn: #3a3220; --warn-line: #8a7433;
+  --ok: #6cc28f; --ok-soft: #1f3327;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, Ubuntu, sans-serif; }
+.wrap { max-width: 820px; margin: 0 auto; padding: 32px 16px 80px; }
+header h1 { font-size: 34px; line-height: 1.2; margin: 0 0 6px; }
+header p { margin: 0; color: var(--muted); }
+.made { font-size: 14px; color: var(--muted); margin-top: 4px; }
+.pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 22px 0 8px; }
+.pick span { color: var(--muted); margin-right: 4px; }
+.pick button { font: inherit; font-size: 15px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); cursor: pointer; }
+.pick button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+nav { margin: 14px 0 28px; font-size: 15px; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+nav a { color: var(--muted); }
+section { margin: 0 0 22px; }
+section.step { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px 8px; }
+h2 { font-size: 23px; line-height: 1.3; margin: 34px 0 10px; }
+section.step h2 { margin-top: 0; display: flex; align-items: baseline; gap: 12px; }
+.num { flex: none; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  background: var(--accent); color: var(--accent-ink); font-size: 18px; font-weight: 700; transform: translateY(-2px); }
+section.step.done .num { background: var(--ok); }
+.of { font-size: 14px; font-weight: 400; color: var(--muted); margin-left: auto; white-space: nowrap; }
+p, li { overflow-wrap: anywhere; }
+ul, ol { padding-left: 22px; }
+li { margin: 6px 0; }
+a { color: var(--accent); }
+code { font: 14px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--soft);
+  padding: 1px 5px; border-radius: 5px; }
+.see { background: var(--soft); border-radius: 10px; padding: 10px 14px; }
+.for { margin: 16px 0 4px; }
+.table { overflow-x: auto; margin: 12px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+.shortcut { border: 2px solid var(--accent); border-radius: 12px; padding: 14px 16px; margin: 12px 0 16px; }
+.shortcut .btn { display: inline-block; background: var(--accent); color: var(--accent-ink); text-decoration: none;
+  font-weight: 700; padding: 10px 18px; border-radius: 10px; margin: 6px 0; }
+.shortcut .btn.off { opacity: 0.55; cursor: not-allowed; }
+.shortcut p { margin: 6px 0; }
+.note { background: var(--warn); border: 1px solid var(--warn-line); border-radius: 10px; padding: 10px 14px; }
+.tick { background: var(--ok-soft); border: 1px solid var(--ok); border-radius: 10px; padding: 10px 14px; }
+.pic { margin: 14px 0 18px; }
+.pic figure { margin: 0; }
+.pic svg { display: block; width: 100%; max-width: 440px; height: auto; }
+.pic figcaption { font-size: 14px; color: var(--muted); margin-top: 6px; }
+.pic .bx { fill: var(--card); stroke: var(--line); stroke-width: 2; }
+.pic .fill { fill: var(--soft); stroke: var(--line); stroke-width: 2; }
+.pic .hot { fill: var(--accent); }
+.pic .ico { fill: var(--soft); stroke: var(--muted); stroke-width: 1.5; }
+.pic .ring { fill: none; stroke: var(--accent); stroke-width: 3; }
+.pic .arrow { fill: none; stroke: var(--accent); stroke-width: 3; }
+.pic .head { fill: var(--accent); }
+.pic .rule { stroke: var(--line); stroke-width: 2; }
+.pic .bar { fill: var(--line); }
+.pic text { fill: var(--ink); font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+.pic text.sm { font-size: 12.5px; }
+.pic text.b { font-weight: 700; }
+.pic text.dim { fill: var(--muted); }
+.pic text.mid { text-anchor: middle; }
+.pic text.on { fill: var(--accent-ink); font-weight: 700; }
+.pic text.note { fill: var(--accent); font-weight: 700; }
+.stepper { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: -8px 0 22px; }
+.stepper .where { margin: 0; font-weight: 600; }
+.stepper button { font: inherit; font-size: 15px; padding: 8px 16px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); cursor: pointer; }
+.stepper button.go { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+.stepper .last { margin: 0; color: var(--muted); }
+.stepper label { margin-left: auto; font-size: 15px; color: var(--muted); cursor: pointer; }
+.steptop { margin: 0 0 10px; }
+.steptop .tick { flex-basis: 100%; margin: 0; }
+details.byhand { border: 1px solid var(--line); border-radius: 10px; padding: 4px 14px; margin: 12px 0 16px; }
+details.byhand > summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+section.part > details > summary { cursor: pointer; margin: 30px 0 10px; }
+section.part > details > summary h2 { display: inline; margin: 0; }
+main.one-step section.step:not(.current) { display: none; }
+main.one-step .of { display: none; }
+body.os-mac [data-os]:not([data-os="mac"]), body.os-windows [data-os]:not([data-os="windows"]),
+body.os-linux [data-os]:not([data-os="linux"]) { display: none; }
+footer { margin-top: 40px; font-size: 14px; color: var(--muted); }
+@media (max-width: 560px) {
+  header h1 { font-size: 28px; } .of { display: none; } section.step { padding: 14px 14px 4px; }
+  .stepper label { margin-left: 0; flex-basis: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Job search kit</h1>
+  <p>Start here. Four steps from this folder to your own private page, with Claude leading.</p>
+  <div class="made">This kit was made on 15 November 2026.</div>
+</header>
+<p id="preview-note" class="note" hidden>This is a preview of the Start here page of the job search kit. The Open in Claude button and the ticks work when the page is opened from the kit folder on your computer.</p>
+<p id="zip-note" class="note" hidden>This page is open from inside the zip. Keep it open and do steps 1 and 2 below from here. Then open Start here again from the job-search-kit folder in your home folder.</p>
+<div class="pick" role="group" aria-label="Your computer">
+  <span>Your computer:</span>
+  <button type="button" data-pick="mac">Mac</button>
+  <button type="button" data-pick="windows">Windows</button>
+  <button type="button" data-pick="linux">Linux</button>
+  <button type="button" data-pick="all">Show all three</button>
+</div>
+<nav aria-label="On this page"><a href="#what-you-need">What you need</a> <a href="#step-1-of-4-get-the-claude-app">The four steps</a> <a href="#on-the-20-plan">On the $20 plan</a> <a href="#every-day-after-setup">Every day after setup</a> <a href="#change-anything-after-setup">Change anything after setup</a> <a href="#if-something-goes-wrong">If something goes wrong</a> <a href="#report-a-problem">Report a problem</a> <a href="#how-the-control-page-works">How the control page works</a> <a href="#what-works-where">What works where</a> <a href="#what-gets-installed">What gets installed</a> <a href="#three-ways-to-run-it">Three ways to run it</a> <a href="#useful-things-to-say">Useful things to say</a> <a href="#privacy">Privacy</a> <a href="#a-newer-kit">A newer kit</a> <a href="#stop-or-start-again">Stop, or start again</a> <a href="#the-terminal-way-for-those-who-prefer-it">The terminal way, for those who prefer it</a> <a href="#credits">Credits</a></nav>
+<main data-steps="4">
+<p>Your own job search assistant, in the Claude app on your computer: a Mac, a Windows PC or a Linux computer. You give it a job link. It judges the role against your profile, tailors a two-page CV, writes the letter and the messages, checks every claim against what is true about you, and keeps every application in one list. A private page shows what is worth applying to, what waits on you and what Claude is doing. Nothing is sent, submitted or scheduled without your yes.</p>
+<p>Four steps get you there. After step 4, Claude leads you in the chat. Each step ends with what you will see, so you know it worked.</p>
+<section id="what-you-need"><h2>What you need</h2>
+<ul><li><strong>A computer</strong>, not a phone or a tablet: a Mac with macOS 13 or later, a Windows 10 or 11 PC, or a Linux computer with Ubuntu 22.04 or Debian 12 or later. To see yours: on a Mac, open the Apple menu and choose About This Mac. On Windows, open Settings, System, About, and read Windows specifications. On Linux, open Settings, then About, or System, then About.</li><li><strong>A paid Claude plan</strong>: Pro, Max, Ultra, Team or Enterprise. The free plan does not include the Code part of the Claude app, where this kit runs. Use your own plan on your own computer: a work account would put your job search inside your employer's account. Pro, the $20 plan, includes it. The part named On the $20 plan, after step 4, says how its usage works.</li><li><strong>Your CV</strong>, as a PDF or a Word file.</li><li><strong>About an hour</strong> and an internet connection. You can stop at any point and go on later.</li><li><strong>Free disk space:</strong> about 2 GB, or about 3 GB on a Mac.</li></ul>
+<p>What gets installed, and why, is listed near the end, under What gets installed.</p>
+</section>
+<section class="step" id="step-1-of-4-get-the-claude-app" data-step="1"><h2><span class="num">1</span>Get the Claude app<span class="of">Step 1 of 4</span></h2>
+<p>What you do depends on your computer.</p>
+<p class="for" data-os="mac"><strong>Mac:</strong></p>
+<ol data-os="mac"><li>Open <a href="https://claude.com/download">https://claude.com/download</a> and download Claude for Mac.</li><li>Open the file you downloaded and drag Claude onto Applications.</li><li>Open Claude from your Applications folder. If your Mac asks whether to open an app from the internet, press Open.</li><li>Sign in.</li></ol>
+<p class="for" data-os="windows"><strong>Windows:</strong></p>
+<ol data-os="windows"><li>Open Settings, System, About. If System type says ARM-based processor, choose ARM64 wherever a download below offers it.</li><li>If Windows says it only allows apps from the Microsoft Store, your PC is in S mode. You can leave it for free in Settings, System, Activation. On Windows 10 it is Settings, Update and Security, Activation.</li><li>Install Git for Windows first. Claude runs its steps through it on Windows, and it keeps a record of every change, so anything can be undone. Open <a href="https://git-scm.com/download/win">https://git-scm.com/download/win</a> and press Click here to download.</li><li>Open the file. Windows asks whether an app from Johannes Schindelin may make changes. That is the name behind Git for Windows, so say Yes.</li><li>Press Next on every screen and leave each choice as it is. Then press Install, then Finish.</li><li>Open <a href="https://claude.com/download">https://claude.com/download</a> and choose Windows. Skip the Microsoft Store button.</li><li>Open the file you downloaded. Say Yes when Windows asks whether Anthropic may make changes.</li><li>Open Claude from the Start menu and sign in.</li><li>Was Claude open before Git went in? Then quit it fully and open it again, as the Windows line under If something goes wrong says.</li></ol>
+<p class="for" data-os="linux"><strong>Linux:</strong></p>
+<ol data-os="linux"><li>Check your system. The Claude app is a beta for Ubuntu 22.04 or later and Debian 12 or later. Fedora, Arch and other systems have no Claude app yet: use the terminal way at the end.</li><li>Open the Terminal app with Ctrl, Alt and T.</li><li>Open <a href="https://code.claude.com/docs/en/desktop-linux">https://code.claude.com/docs/en/desktop-linux</a>. Copy only the lines under its Install heading, one box at a time. The rest of that page is for updating and removing the app.</li><li>Paste each box into the Terminal with Ctrl, Shift and V, and press Enter.</li><li>When it asks for your password, type it and press Enter. Nothing shows while you type, which is normal. If it says you are not in the sudoers file, your account cannot install software: ask whoever set up the computer.</li><li>When it asks Do you want to continue? [Y/n], press Enter.</li><li>Install git the same way, with the line <code>sudo apt install git</code>, and press Enter.</li><li>Open Claude from your apps and sign in.</li></ol>
+<p class="see">You will see the Claude app, signed in, with Code near the top of its side bar.</p>
+</section>
+<section class="step" id="step-2-of-4-put-this-folder-in-your-home-folder" data-step="2"><h2><span class="num">2</span>Put this folder in your home folder<span class="of">Step 2 of 4</span></h2>
+<p><span class="home">Your home folder</span> is the one with your name. Keep the kit out of the Desktop, Documents and Downloads. The Desktop and Documents may be copied to iCloud or OneDrive, which upsets the kit's record of changes, and Downloads often gets cleaned out. Do one line at a time.</p>
+<p>Set up an older kit before? Rename its folder first, as A newer kit near the end says, so the new one never replaces it.</p>
+<p class="for" data-os="mac"><strong>Mac:</strong></p>
+<ol data-os="mac"><li>Click the Finder icon in the Dock, the blue and white face. Finder's own menus now show at the top of your screen.</li><li>Press Downloads in the side bar of the Finder window.</li><li>Double-click the zip. A folder named job-search-kit appears beside it. If that folder is there already, skip this line.</li><li>Click job-search-kit once, then press Command and C.</li><li>At the top of the screen, open Go and choose Home. The window now shows <span class="home">your home folder</span>.</li><li>Press Command, Option and V. job-search-kit moves into <span class="home">your home folder</span>.</li><li>Double-click that job-search-kit folder.</li><li>Double-click Start here inside it. It opens again in your browser, from its new place.</li></ol>
+<div class="pic" data-pic="2" data-os="mac"><figure>
+<svg viewBox="0 0 360 300" role="img" aria-label="A Finder window on Downloads, with the zip and the job-search-kit folder beside it. The folder is selected, and an arrow leads to it in the home folder, named Sam here, where it moves.">
+  <rect class="bx" x="2" y="2" width="356" height="168" rx="10"/>
+  <circle class="bar" cx="20" cy="18" r="5"/>
+  <circle class="bar" cx="36" cy="18" r="5"/>
+  <circle class="bar" cx="52" cy="18" r="5"/>
+  <text class="b mid" x="210" y="23">Downloads</text>
+  <line class="rule" x1="2" y1="34" x2="358" y2="34"/>
+  <line class="rule" x1="100" y1="34" x2="100" y2="170"/>
+  <text class="sm dim" x="14" y="60">Desktop</text>
+  <text class="sm dim" x="14" y="84">Documents</text>
+  <rect class="fill" x="8" y="94" width="86" height="26" rx="6"/>
+  <text class="sm b" x="14" y="112">Downloads</text>
+  <rect class="ico" x="156" y="56" width="32" height="42" rx="4"/>
+  <line class="rule" x1="172" y1="60" x2="172" y2="80"/>
+  <line class="rule" x1="167" y1="64" x2="177" y2="64"/>
+  <line class="rule" x1="167" y1="72" x2="177" y2="72"/>
+  <rect class="bar" x="167" y="80" width="10" height="8" rx="2"/>
+  <text class="sm mid" x="172" y="124">job-search-kit.zip</text>
+  <rect class="ring" x="244" y="46" width="104" height="90" rx="8"/>
+  <polygon class="ico" points="274,62 288,62 292,67 318,67 318,98 274,98"/>
+  <text class="sm mid" x="296" y="124">job-search-kit</text>
+  <text class="sm note mid" x="296" y="158">Command and C</text>
+  <line class="arrow" x1="296" y1="178" x2="296" y2="212"/>
+  <polygon class="head" points="287,210 305,210 296,224"/>
+  <text class="sm note" x="284" y="194" text-anchor="end">Go, then Home</text>
+  <text class="sm note" x="284" y="212" text-anchor="end">then Command, Option and V</text>
+  <rect class="bx" x="2" y="230" width="356" height="68" rx="10"/>
+  <polygon class="ico" points="16,258 34,242 52,258 48,258 48,280 20,280 20,258"/>
+  <text class="b" x="64" y="260">Sam</text>
+  <text class="sm dim" x="64" y="280">your home folder</text>
+  <rect class="ring" x="244" y="236" width="104" height="56" rx="8"/>
+  <polygon class="ico" points="282,242 292,242 295,246 312,246 312,266 282,266"/>
+  <text class="sm mid" x="296" y="284">job-search-kit</text>
+</svg>
+<figcaption>A drawing. Your screen may look a little different. Sam stands for your name.</figcaption>
+</figure></div>
+<p class="for" data-os="windows"><strong>Windows:</strong></p>
+<ol data-os="windows"><li>Open File Explorer, the yellow folder on the taskbar.</li><li>Press Downloads on the left.</li><li>Right-click the zip and choose Extract All. Double-clicking it only shows what is inside.</li><li>In the box that opens, click at the very end of the text under Files will be extracted to this folder, such as <code>C:\Users\Sam\Downloads\job-search-kit</code>.</li><li>Delete <code>\Downloads\job-search-kit</code>, so the text ends at <span class="home">your home folder</span>, such as <code>C:\Users\Sam</code>. That folder is often your name, or the start of your email.</li><li>Press Extract. A window opens on <span class="home">your home folder</span>, with job-search-kit in it.</li><li>Double-click job-search-kit.</li><li>Double-click Start here inside it. It opens again in your browser, from its new place.</li></ol>
+<div class="pic" data-pic="2" data-os="windows"><figure>
+<svg viewBox="0 0 360 236" role="img" aria-label="The Extract box of File Explorer. The path ends at the home folder, C:\Users\Sam, and is marked. The Extract button is below it.">
+  <rect class="bx" x="2" y="2" width="356" height="232" rx="8"/>
+  <text class="sm" x="16" y="26">Extract Compressed (Zipped) Folders</text>
+  <line class="rule" x1="2" y1="38" x2="358" y2="38"/>
+  <text class="b" x="16" y="64">Select a Destination and Extract Files</text>
+  <text class="sm dim" x="16" y="90">Files will be extracted to this folder:</text>
+  <rect class="bx" x="16" y="100" width="236" height="32" rx="4"/>
+  <text x="26" y="121">C:\Users\Sam</text>
+  <rect class="ring" x="11" y="95" width="246" height="42" rx="7"/>
+  <rect class="bx" x="266" y="100" width="78" height="32" rx="4"/>
+  <text class="sm mid" x="305" y="121">Browse...</text>
+  <text class="sm note" x="16" y="158">It ends at your home folder.</text>
+  <rect class="bx" x="16" y="171" width="14" height="14" rx="2"/>
+  <polyline class="ring" points="19,178 22,182 28,174"/>
+  <text class="sm dim" x="38" y="183">Show extracted files when complete</text>
+  <rect class="hot" x="168" y="196" width="84" height="30" rx="5"/>
+  <text class="on mid" x="210" y="216">Extract</text>
+  <rect class="bx" x="262" y="196" width="82" height="30" rx="5"/>
+  <text class="mid" x="303" y="216">Cancel</text>
+</svg>
+<figcaption>A drawing. Your screen may look a little different. Sam stands for your name.</figcaption>
+</figure></div>
+<p class="for" data-os="linux"><strong>Linux:</strong></p>
+<ol data-os="linux"><li>Open Files and press Downloads in the side bar.</li><li>Right-click the zip and choose Extract. A folder named job-search-kit appears beside it. If that folder is there already, skip this line.</li><li>Drag the job-search-kit folder onto Home in the side bar.</li><li>Press Home in the side bar.</li><li>Double-click job-search-kit.</li><li>Double-click Start here inside it. It opens again in your browser, from its new place.</li></ol>
+<p class="see">You will see a folder named job-search-kit in <span class="home">your home folder</span>, with a file named Start here inside it. If you find one job-search-kit folder inside another, the inner one, with Start here in it, is the kit.</p>
+</section>
+<section class="step" id="step-3-of-4-add-your-cv" data-step="3"><h2><span class="num">3</span>Add your CV<span class="of">Step 3 of 4</span></h2>
+<p>Copy your CV, a PDF or a Word file, into the cv folder inside documents. Do one line at a time.</p>
+<p class="for" data-os="mac"><strong>Mac:</strong></p>
+<ol data-os="mac"><li>In Finder, find your CV and click it once.</li><li>Press Command and C.</li><li>Open job-search-kit in your home folder, then documents, then cv.</li><li>Press Command and V. A copy of your CV goes in, and your CV stays where it was.</li></ol>
+<p class="for" data-os="windows"><strong>Windows:</strong></p>
+<ol data-os="windows"><li>In File Explorer, find your CV and click it once.</li><li>Press Ctrl and C.</li><li>Open job-search-kit in your home folder, then documents, then cv.</li><li>Press Ctrl and V. A copy of your CV goes in, and your CV stays where it was.</li></ol>
+<p class="for" data-os="linux"><strong>Linux:</strong></p>
+<ol data-os="linux"><li>In Files, find your CV and click it once.</li><li>Press Ctrl and C.</li><li>Open job-search-kit in your home folder, then documents, then cv.</li><li>Press Ctrl and V. A copy of your CV goes in, and your CV stays where it was.</li></ol>
+<p>Use the cv folder inside documents. The cv folder at the top of job-search-kit is Claude's own. If you have them, a LinkedIn profile saved as a PDF goes into linkedin, diplomas into diplomas and reference letters into references, the same way. Only the CV is needed. If a guide page gave you a file named cv_analysis, put it into documents too.</p>
+<p>No time for this now? Skip it. In step 4 Claude asks for your CV, and you can drop it into the chat there.</p>
+<p class="see">You will see your CV inside the cv folder that sits in documents. On Windows and Linux a small file named .gitkeep sits there too: the kit needs it, so leave it.</p>
+</section>
+<section class="step" id="step-4-of-4-open-the-folder-in-claude-and-press-enter" data-step="4"><h2><span class="num">4</span>Open the folder in Claude and press Enter<span class="of">Step 4 of 4</span></h2>
+<div id="open-claude" class="shortcut"><p>Open in Claude is a button this page makes with its own script. If you see no button here, use the way under Nothing opened? below.</p></div>
+<ol><li>Press Open in Claude.</li><li>Your browser asks whether this page may open Claude. Press Open, Allow or Open link, whichever it shows.</li><li>Claude asks whether to open the folder and whether you trust it. Say yes to both.</li><li>Claude opens with set me up already typed. Check that job-search-kit is named under the message box.</li><li>Press the Enter key on your keyboard.</li></ol>
+<div class="pic" data-pic="4"><figure>
+<svg viewBox="0 0 360 372" role="img" aria-label="Three boxes in turn. The browser asks to open Claude, with Open marked. The Claude app asks to open the folder and whether you trust it, with Yes marked. Then the Claude message box with set me up typed, job-search-kit named under it. Beside the app, the Enter key of your keyboard.">
+  <circle class="hot" cx="16" cy="26" r="12"/>
+  <text class="on mid" x="16" y="31">2</text>
+  <rect class="bx" x="36" y="4" width="320" height="106" rx="10"/>
+  <text class="b" x="52" y="32">Open Claude?</text>
+  <text class="sm dim" x="52" y="54">This page wants to open the Claude app.</text>
+  <rect class="bx" x="170" y="68" width="80" height="30" rx="6"/>
+  <text class="mid" x="210" y="88">Cancel</text>
+  <rect class="hot" x="260" y="68" width="82" height="30" rx="6"/>
+  <text class="on mid" x="301" y="88">Open</text>
+  <rect class="ring" x="255" y="63" width="92" height="40" rx="9"/>
+  <circle class="hot" cx="16" cy="148" r="12"/>
+  <text class="on mid" x="16" y="153">3</text>
+  <rect class="bx" x="36" y="126" width="320" height="112" rx="10"/>
+  <text class="b" x="52" y="154">Open this folder?</text>
+  <text class="sm dim" x="52" y="176">job-search-kit. Do you trust it?</text>
+  <rect class="bx" x="170" y="194" width="80" height="30" rx="6"/>
+  <text class="mid" x="210" y="214">No</text>
+  <rect class="hot" x="260" y="194" width="82" height="30" rx="6"/>
+  <text class="on mid" x="301" y="214">Yes</text>
+  <rect class="ring" x="255" y="189" width="92" height="40" rx="9"/>
+  <rect class="fill" x="36" y="252" width="220" height="116" rx="10"/>
+  <rect class="bx" x="50" y="266" width="192" height="44" rx="10"/>
+  <text x="64" y="294">set me up</text>
+  <circle class="hot" cx="16" cy="335" r="12"/>
+  <text class="on mid" x="16" y="340">4</text>
+  <rect class="bx" x="50" y="320" width="150" height="30" rx="15"/>
+  <polygon class="ico" points="62,328 69,328 71,331 80,331 80,343 62,343"/>
+  <text class="sm" x="88" y="340">job-search-kit</text>
+  <rect class="ring" x="45" y="315" width="160" height="40" rx="20"/>
+  <rect class="bar" x="266" y="270" width="80" height="44" rx="8"/>
+  <rect class="bx" x="266" y="266" width="80" height="40" rx="8"/>
+  <text class="sm b mid" x="306" y="291">Enter key</text>
+  <circle class="hot" cx="306" cy="338" r="12"/>
+  <text class="on mid" x="306" y="343">5</text>
+</svg>
+<figcaption>A drawing. Your screen may look a little different. The numbers match the lines above.</figcaption>
+</figure></div>
+<p>If Claude asks you to sign in first, sign in, then press Open in Claude again.</p>
+<details class="byhand" data-byhand open><summary>Nothing opened? Do it by hand</summary>
+<p><strong>Nothing opened?</strong> Or is another folder named under the message box? Then do it by hand, in the Claude app:</p>
+<ol><li>Press Code, near the top of the side bar. If you see only icons, hold the mouse over them to read their names.</li><li>Under the message box, press the button that says where Claude works, and choose the first entry under Local.</li><li>Press the folder button beside it, then Open folder, and choose job-search-kit in your home folder. On a Mac, press Command, Shift and H in the box that opens to reach your home folder. On Windows, click the bar at the top of the box, type %USERPROFILE% and press Enter.</li><li>The app asks whether you trust this folder. Say yes. It lists the kit's own steps, such as the ones that build your CV, and trusting them spares you most of the "Allow?" questions.</li><li>Type set me up and press Enter.</li></ol>
+<div class="pic" data-pic="4"><figure>
+<svg viewBox="0 0 360 262" role="img" aria-label="The Claude app with Code marked in the side bar. Under the message box, the button for where Claude works is open on Local, with the first entry marked. Beside it, the folder button is open on Open folder, which is marked.">
+  <rect class="bx" x="2" y="2" width="356" height="258" rx="10"/>
+  <rect class="fill" x="8" y="8" width="86" height="246" rx="8"/>
+  <rect class="bar" x="18" y="24" width="60" height="10" rx="5"/>
+  <rect class="bar" x="18" y="46" width="48" height="10" rx="5"/>
+  <rect class="ring" x="14" y="66" width="74" height="28" rx="6"/>
+  <text class="b" x="26" y="85">Code</text>
+  <rect class="bar" x="18" y="110" width="56" height="10" rx="5"/>
+  <rect class="bar" x="18" y="132" width="64" height="10" rx="5"/>
+  <rect class="bar" x="18" y="154" width="44" height="10" rx="5"/>
+  <circle class="hot" cx="108" cy="80" r="10"/>
+  <text class="on mid sm" x="108" y="84">1</text>
+  <rect class="bx" x="124" y="100" width="222" height="48" rx="10"/>
+  <text class="dim" x="138" y="129">set me up</text>
+  <rect class="bx" x="124" y="158" width="92" height="28" rx="6"/>
+  <rect class="bar" x="134" y="168" width="54" height="8" rx="4"/>
+  <polygon class="bar" points="196,168 206,168 201,175"/>
+  <rect class="bx" x="222" y="158" width="34" height="28" rx="6"/>
+  <polygon class="ico" points="230,165 236,165 238,168 248,168 248,179 230,179"/>
+  <rect class="bx" x="124" y="192" width="104" height="62" rx="6"/>
+  <text class="sm dim" x="134" y="210">Local</text>
+  <rect class="ring" x="130" y="218" width="92" height="28" rx="5"/>
+  <rect class="bar" x="138" y="228" width="64" height="8" rx="4"/>
+  <circle class="hot" cx="108" cy="232" r="10"/>
+  <text class="on mid sm" x="108" y="236">2</text>
+  <rect class="bx" x="238" y="192" width="112" height="34" rx="6"/>
+  <text class="sm" x="252" y="214">Open folder</text>
+  <rect class="ring" x="234" y="188" width="120" height="42" rx="8"/>
+  <circle class="hot" cx="294" cy="246" r="10"/>
+  <text class="on mid sm" x="294" y="250">3</text>
+</svg>
+<figcaption>A drawing. Your screen may look a little different. The numbers match the lines above.</figcaption>
+</figure></div>
+<p>If those buttons sit above the message box, your app is an older version. They work the same.</p>
+</details>
+<p class="see">You will see job-search-kit named under the message box, and Claude's first answer, which starts setup.</p>
+<p data-os="mac">On a Mac, a box may open now or later in setup, saying that a command needs the command line developer tools. Press Install, never Get Xcode, then Agree. It takes a few minutes. These tools keep the record of every change. The box can hide behind the Claude window: press Command and Tab to find it.</p>
+<p><strong>What happens next.</strong> From here Claude leads, one screen at a time. It takes about 45 minutes, most of it your answers.</p>
+<ul><li><strong>It reads your CV first</strong> and shows you what it sees: who your CV shows, the kinds of role you are strongest in, the gap, the roles that fit and what your CV lacks. You say whether it reads you right. If you set up an older copy of this kit before, say so when it greets you, and it moves your things over instead.</li><li><strong>It installs its tools by itself</strong> while you talk, in your own home folder, with no password, except one line on some Linux computers, which Claude gives you. On a Mac, this is when the developer tools box above opens, if it has not yet.</li><li><strong>It asks only what your CV does not say</strong>, in plain questions you answer in your own words. About 15 minutes. You can skip any question.</li><li><strong>It shows one summary</strong> and writes nothing to your profile until you say yes.</li><li><strong>It asks before some of its steps.</strong> The app may ask "Allow?" before a step. Claude says first what each one is for. For its own steps in this folder, choose the answer that allows it. Once, just before it writes your profile, the app asks to allow changes to this folder's settings: choose the answer that allows it for this chat.</li><li><strong>It builds your CV and your private page</strong>, and gives you the page's link. When the app asks where links open, choose your usual browser. Sign in to Claude there with the same account, then bookmark the page.</li><li><strong>It offers one timer</strong>, the press timer, twice a day or every three hours, and makes it only after your yes. The other jobs ride on it. Each run uses some of your plan. A short Claude run when nothing waits. A run that carries a press, Read my mail or the weekly read lasts as long as that work.</li><li><strong>Two optional steps</strong>, each with its why: reading the replies in your Gmail, and letting Claude fill application forms in Chrome.</li></ul>
+<p>If Claude says you have reached a usage limit, wait until the time it names, then type go on in the same chat. A new chat in the folder goes on where setup stopped too, and asks nothing you already answered. The part named On the $20 plan, just below, says more.</p>
+<p class="see">You will see one line at the end: what waits on you, as Home on your page says it, and your page's link.</p>
+</section>
+<section id="on-the-20-plan" class="part"><details data-part open><summary><h2>On the $20 plan</h2></summary>
+<p>Pro costs $20 a month and includes the Code part of the Claude app, where the kit runs. Setup and your daily chats share one usage limit with everything else you do in Claude, in the app and on the web. No one has measured yet how much of the plan setup takes.</p>
+<ul><li><strong>Where you see it:</strong> in Claude, open Settings, then Usage. One bar shows the current five hours. One shows the week.</li><li><strong>Two limits you can see:</strong> the five-hour one starts with your first message and resets five hours later. The weekly one resets at a fixed time each week.</li><li><strong>When a limit is reached:</strong> setup pauses. Wait until the time Claude names. Then type go on in the same chat, and setup goes on where it stopped. A new chat in the folder does the same, and asks nothing you already answered. If you turned on usage credits, Claude goes on at paid rates instead of pausing.</li><li><strong>Paid extra usage:</strong> if Claude offers to go on with usage credits or API credits, say no. Both are paid, on top of your plan. Waiting costs nothing.</li><li><strong>To use less:</strong> start a new chat for each day's work, as Every day after setup says. A long chat sends more with each message.</li></ul>
+</details>
+</section>
+<section id="every-day-after-setup" class="part"><details data-part open><summary><h2>Every day after setup</h2></summary>
+<p>Open the Claude app and press Code. Start a new chat with + New in the side bar, check that job-search-kit is named under the message box, and type anything. Claude first applies what you saved on your page and runs what you pressed, then says what it did. An old chat in the folder works too, but a new one uses less of your plan.</p>
+<p>To apply to a job, drop its link in the box on Home and press Build it, or paste the link in the chat. Look at the CV and the letter it made, then send them yourself or ask Claude to fill the form in Chrome. You always press the last send.</p>
+<p>Your page has a daily cap on Claude's runs. It counts the Claude runs you press, Read my mail and the weekly read. A press over the cap waits for the next day. See it or change it in Settings, then Controls, as Claude runs a day.</p>
+</details>
+</section>
+<section id="change-anything-after-setup" class="part"><details data-part open><summary><h2>Change anything after setup</h2></summary>
+<ul><li>Your page has a Profile tab and a Settings tab. Most changes start there.</li><li><strong>A fact about you, your name and contacts among them:</strong> open Profile, find the line, press Correct this, type the right words and press Save.</li><li><strong>What Claude looks for:</strong> open Settings, then Controls. Titles, Places and Values are there. Titles and Places change what Find roles brings in, from the press Find roles now or from the press timer's first run each day.</li><li><strong>Where Claude looks:</strong> Settings, then Controls, then Finding roles. Company job boards are the public job pages of the companies on Claude's list, read with no sign-in, from the press Find roles now or from the press timer's first run each day. Workday boards are the job pages of companies that hire through Workday, often large ones. Their roles come to your page only while that switch is on. Boards you sign in to are the job boards you use that need you signed in, such as the job search of LinkedIn. They need your Chrome, so Claude searches them only when you press Look on every channel there, which reads your LinkedIn saved list too and runs the web search. The saved list also has its own press there.</li><li><strong>Every other setting:</strong> Settings, then The system, then Every switch.</li><li><strong>When it takes effect:</strong> a change you save shows Saved, waiting for Claude. The next chat you open in the folder applies it, and a change to your facts waits for your yes in that chat. Reload your page after that chat: the change shows Applied, with its day.</li><li><strong>Your CV header:</strong> open Profile, then Where you stand, then CV headers. Press Fill this in beside the one to change, or Correct this once it is filled in, write the place, then the phone, and press Save. Your facts hold your CV headers too, so the next chat you open in the folder shows the change and asks your yes once.</li><li><strong>A new story or a writing sample:</strong> open Profile, then Facts and stories, press Add one beside A new story or Writing samples, write it and press Save. It goes in as you wrote it. A CV or a letter tells a new story once your facts hold it.</li><li><strong>The kinds of role you want and their order:</strong> open Settings, then Agents, then Judge, and open Teach it. Pick Gates, kinds of role and scores. Gates are what holds a role back from a build: a sector your values set to Ask me first or Never, and a language the posting requires that you do not speak. Say in your words what should change and press Save. The next chat you open in the folder makes the change and shows it to you. The Titles box under Controls changes which new roles Claude finds.</li><li><strong>When a timer runs:</strong> in the Claude app, press Code, then Scheduled in the side bar. If you do not see Scheduled, look under More, or for Routines, the older name of Scheduled. Open the timer to change its time or pause it.</li></ul>
+</details>
+</section>
+<section id="if-something-goes-wrong" class="part"><details data-part open><summary><h2>If something goes wrong</h2></summary>
+<div class="table"><table><thead><tr><th>What you see</th><th>What to do</th></tr></thead><tbody><tr><td>The app asks you to upgrade when you press Code</td><td>The kit needs a paid plan, Pro or higher.</td></tr><tr><td>Claude answers, but does not start setup</td><td>Another folder is named under the message box. Open job-search-kit, as step 4 says, and type set me up again.</td></tr><tr data-os="windows"><td>On Windows, Claude says it cannot run its steps, or that sh is missing</td><td>Install Git for Windows, as step 1 says. Then quit Claude fully: press the small up arrow near the clock, right-click the Claude icon and choose Quit. Open Claude again, press Code, open job-search-kit again and type go on.</td></tr><tr data-os="mac"><td>On a Mac, a box about developer tools</td><td>Press Install, never Get Xcode, then Agree. Press Command and Tab if you cannot see it.</td></tr><tr><td>A usage limit is reached</td><td>Wait until the time Claude names, then type go on in the same chat. The part named On the $20 plan says more.</td></tr><tr><td>"Allow?" again and again</td><td>Claude says first what each step is for. For its own steps in this folder, choose the answer that always allows it.</td></tr><tr><td>Your page opens inside the Claude app</td><td>In the browser pane inside the app, open its menu, the three dots, and turn off Open links in built-in browser. Or hold Command on a Mac, or Ctrl on Windows, when you click the link. Then sign in to Claude in your browser and bookmark the page.</td></tr><tr><td>A timer did not run</td><td>Timers run only while the Claude app is open and the computer is awake, and closing a laptop puts it to sleep. Turn on Keep computer awake in the app's Settings. Code, then Scheduled, lists each run, and a run that waits on an "Allow?" waits for you to open it and allow it. A missed run comes once when the app opens or the computer wakes. On Windows and Linux, timers have not been tried with this kit yet. If one never runs there, press the same job on your page, or open a chat in the folder and type anything, and Claude does it then. Then type report a problem, so the person who made this kit hears of it.</td></tr><tr><td>Anything else</td><td>Type report a problem in the chat.</td></tr></tbody></table></div>
+</details>
+</section>
+<section id="report-a-problem" class="part"><details data-part open><summary><h2>Report a problem</h2></summary>
+<p>In a chat in this folder, type report a problem. Claude asks what happened, then writes a short report: your words, your kind of computer, the day the kit was made and what is installed. Your name, your contacts, your CV, your profile and your page stay out of it. Claude shows it to you first. With your yes, it opens a new email to the person who made this kit, in your own mail app, and you press Send. Claude never sends it.</p>
+<p>Stuck before Claude works at all? Send the person who made this kit a message, with a photo of the screen.</p>
+</details>
+</section>
+<section id="how-the-control-page-works" class="part"><details data-part open><summary><h2>How the control page works</h2></summary>
+<p>It has six tabs: Home, Applications, Interviews, Profile, Insights and Settings. On Home you drop a new role's link to judge or build, and see your next steps as one list, one button each, beside what Claude is working on. A call only you make is a plain question with two answers. Applications holds every role by stage, each with its whole record. Interviews holds each interview with a box for what you received or how it went, which Prepare me and Debrief take to your next chat. Insights holds the weekly findings, each with its own step, and what got replies. Settings holds your controls, the agents and their timers, the setup steps, the improvements, your decisions, your rules and the system. A press is saved on the page and waits there. The next chat you open in this folder applies what you saved, runs what you pressed, and updates the page. If you said yes to the press timer, your presses also run with no chat open. The page tells you which of the two applies to each press.</p>
+</details>
+</section>
+<section id="what-works-where" class="part"><details data-part open><summary><h2>What works where</h2></summary>
+<p>Your page says the same in Settings, The system, What works where.</p>
+<ul><li>Any chat you open in your job search folder runs what you press and save, except what the next two lines name.</li><li>Needs a chat in the Code tab of the Claude app: making a timer, with Set it up for me. Whether a chat there can change or pause a timer is not proven yet.</li><li>Needs Chrome open: Look in my LinkedIn saved list, Look on every channel and Send in Chrome.</li><li>A timer runs only while the Claude app is open and the computer awake.</li><li>A task or an improvement runs in the next chat you open, never on a timer, since it changes the files of your system.</li><li>A change to your facts or to a part waits for your yes in a chat.</li></ul>
+</details>
+</section>
+<section id="what-gets-installed" class="part"><details data-part open><summary><h2>What gets installed</h2></summary>
+<div class="table"><table><thead><tr><th>What</th><th>Why</th><th>Who puts it there</th><th>Asks for</th></tr></thead><tbody><tr><td>The Claude app</td><td>Where the kit runs</td><td>You, in step 1</td><td>A Yes on Windows. Your password on Linux</td></tr><tr data-os="windows"><td>Git for Windows, on Windows only</td><td>Claude runs its steps through it, and it keeps the record of changes</td><td>You, in step 1. About 65 MB</td><td>A Yes</td></tr><tr data-os="mac"><td>The command line developer tools, on a Mac only</td><td>They keep the record of changes, so anything can be undone</td><td>You press Install in a box. About 1.3 GB on disk</td><td>Maybe your Mac's password</td></tr><tr data-os="linux"><td>git, on Linux only</td><td>It keeps the record of changes</td><td>You, in step 1</td><td>Your password</td></tr><tr><td>uv, Python 3.12 and two Python libraries</td><td>They run the kit's own programs, keep your list of applications and read PDFs</td><td>Claude, by itself</td><td>Nothing</td></tr><tr><td>TinyTeX</td><td>It turns your CV and letters into PDFs</td><td>Claude, by itself</td><td>Nothing</td></tr><tr data-os="linux"><td>perl, on Linux only, when it is missing</td><td>TinyTeX needs it</td><td>You, with one line Claude gives you</td><td>Your password</td></tr><tr><td>Chrome and Claude in Chrome, optional</td><td>Claude fills application forms you approve</td><td>You, later, if you want it</td><td>A sign-in</td></tr><tr><td>The link to your Gmail, optional</td><td>Claude reads the replies to your applications, and only reads</td><td>You, later, if you want it</td><td>A Google sign-in</td></tr></tbody></table></div>
+<p>What Claude installs by itself goes into one folder inside your home folder, with no password and no change to the rest of your computer. On a Windows PC whose user folder name has a space or an accent, TeX goes into a shared folder of the PC instead, as TeX's own installer does. That is about 180 MB to download and half a gigabyte on disk on a Mac or Linux, and about 350 MB and 700 MB on Windows. It downloads from astral.sh, github.com and githubusercontent.com, pypi.org and files.pythonhosted.org, yihui.org, and ctan.org, which passes each download to a nearby mirror. A work laptop may block some of these or ask for an administrator: use your own computer.</p>
+</details>
+</section>
+<section id="three-ways-to-run-it" class="part"><details data-part open><summary><h2>Three ways to run it</h2></summary>
+<div class="table"><table><thead><tr><th>Way</th><th>You get</th><th>You give up</th></tr></thead><tbody><tr><td><strong>Full</strong>: the Claude app, Claude in Chrome and timers</td><td>Everything: judging, building, Claude's checks on each CV and letter, your list of applications, the control page, the job board search, forms filled in Chrome, replies read from your mail, timers</td><td>Nothing</td></tr><tr><td><strong>Without Chrome</strong></td><td>Judging, building, review, your list, the control page, timers</td><td>Claude fills no forms. You send what was built</td></tr><tr><td><strong>Lite</strong>: a claude.ai Project, no install, on any plan</td><td>Judging, CV tailoring, letters, messages and interview prep from one prompt: <a href="starter-prompt.md">starter-prompt.md</a></td><td>No list, no control page, no board search, no forms, no timers</td></tr></tbody></table></div>
+</details>
+</section>
+<section id="useful-things-to-say" class="part"><details data-part open><summary><h2>Useful things to say</h2></summary>
+<p>Most of these are a press on your page. The press comes first, then the words that do the same in a chat.</p>
+<ul><li><strong>Apply to a role:</strong> drop its link in the box on Home and press Build it. Or paste the link in a chat and say apply to this. Several links build several roles.</li><li><strong>New roles from your LinkedIn saved list:</strong> press Look in my LinkedIn saved list. It sits under Finding roles in Settings, then Controls, over the list in Applications, To decide, and under More in the box on Home. It needs Chrome open.</li><li><strong>New roles from every channel:</strong> press Look on every channel. It sits under Finding roles in Settings, then Controls, and over the list in Applications, To decide. It needs Chrome open. It reads your LinkedIn saved list and the boards you sign in to, and runs the web search. It only reads, and changes nothing you saved on a site.</li><li><strong>Read your mail:</strong> press Read my mail now on the Gmail card while that card is open, or Run it now under Read my mail in Settings, then Agents. Claude only reads, and logs rejections, invitations and receipts.</li><li><strong>An interview:</strong> once it is booked, press Prepare me on it in Interviews, and Debrief after it. Or say prepare me for, and the company, and drill me to practise.</li><li><strong>Change one part of your settings:</strong> Settings, then Controls. Or say change my places, change my values, or another part.</li><li><strong>How you are doing:</strong> Insights holds what got replies. Or say how am I doing, for what you sent and what came back, by month.</li><li><strong>A problem:</strong> say report a problem in a chat, as Report a problem above says.</li></ul>
+</details>
+</section>
+<section id="privacy" class="part"><details data-part open><summary><h2>Privacy</h2></summary>
+<p>Everything stays in this folder and in your own Claude account. The control page is private to you, and only you can write to it. Reading your Gmail is read only by this folder's rule: the link to Gmail could send, so Claude is told never to, and the mail step refuses to run unless its settings say read only, no sending and no drafting. A problem report holds none of your details, and you send it yourself. Nothing is put online unless you ask. Your profile, your list and your built files are yours: keep the folder out of any public place. You can make a kit of your own for a friend, with your name, contacts and history taken out and checked: ask "make a kit for a friend".</p>
+</details>
+</section>
+<section id="a-newer-kit" class="part"><details data-part open><summary><h2>A newer kit</h2></summary>
+<p>When the person who sent you this kit sends you a newer one, you move into it and keep everything: your profile, your applications, your settings and your page at its same link. Nothing is set up again.</p>
+<ol><li>Quit the Claude app, so nothing runs in your kit while it moves.</li><li>Rename your job-search-kit folder to job-search-kit-old. Click it once, then press Enter on a Mac or F2 on Windows, or right-click it and choose Rename on Linux. Write the new name and press Enter.</li><li>Put the newer kit where the old one was, as Step 2 says. It is a new job-search-kit folder in the same place.</li><li>Open it in Claude and press Enter, as Step 4 says. Claude's first screen says to tell it if you set up an older kit before. Say so. Claude finds job-search-kit-old beside it, moves your records into the new folder, puts your page up again at its same link and says in a line what came over. A file of the kit's own that you changed, and that the newer kit changed too, takes the newer kit's copy, so its parts work together. Your copy waits in a folder named kept from your older kit, and Claude says so.</li><li>Keep job-search-kit-old until the new folder has worked for a few days. Then delete it.</li></ol>
+</details>
+</section>
+<section id="stop-or-start-again" class="part"><details data-part open><summary><h2>Stop, or start again</h2></summary>
+<ul><li><strong>Start your profile over:</strong> type /reset. Claude asks what to clear, your profile, your documents or both, lists it, and asks you to type that word again.</li><li><strong>Stop a timer:</strong> in the Claude app, press Code, then Scheduled, or More, then Scheduled, or Routines in an older app. Open the timer and pause or delete it.</li><li><strong>Remove it all:</strong> first take out of documents anything you want to keep. Then type remove it all in a chat in the folder: Claude lists what goes, asks once, deletes your page and removes the tools it installed. Then stop your timers, as above, and delete the job-search-kit folder. The Mac's developer tools stay, and are harmless. On Linux, the app goes with the line <code>sudo apt remove claude-desktop</code>.</li></ul>
+</details>
+</section>
+<section id="the-terminal-way-for-those-who-prefer-it" class="part"><details data-part open><summary><h2>The terminal way, for those who prefer it</h2></summary>
+<p>Everything above works from a terminal too, with Claude Code installed as <a href="https://code.claude.com/docs/en/quickstart">https://code.claude.com/docs/en/quickstart</a> says. In the folder, run <code>claude</code>, then type <code>/setup</code>. Setup installs its own tools either way. Once it has, run <code>. scripts/kit_path.sh</code> in each new terminal window you use for the kit, so <code>python3</code> is the kit's own Python. On Windows, use Git Bash, which comes with Git for Windows. Then, to make a kit for a friend: <code>python3 scripts/export_kit.py build &lt;folder&gt; --zip</code>. To check the install: <code>python3 -m unittest discover -s tests -t .</code>, which takes about four minutes. Timers need the Claude app, since only its scheduled tasks run in this folder on your computer without a session open. Each of the useful things to say has a slash command too: /apply, /scrape, /replies, /interview, /setup, /report, and /reset to go back to a blank profile after you confirm. /scrape is the search Look on every channel runs, and it opens your Chrome.</p>
+</details>
+</section>
+<section id="credits" class="part"><details data-part open><summary><h2>Credits</h2></summary>
+<ul><li>Built on <a href="https://github.com/MadsLorentzen/ai-job-search">ai-job-search</a> by Mads Lorentzen, MIT License: see <a href="LICENSE">LICENSE</a>.</li><li>The humanize pass in <a href=".claude/skills/job-application-assistant/09-voice.md">09-voice.md</a> ports rules and word lists from <a href="https://github.com/blader/humanizer">humanizer</a> (MIT, Siqi Chen) and <a href="https://github.com/conorbronsdon/avoid-ai-writing">avoid-ai-writing</a> (MIT, Conor Bronsdon). Their notices are kept at the top of that file.</li><li>The interview rubric follows the mock interview of <a href="https://github.com/AmruthPillai/Reactive-Resume">Reactive Resume</a> (MIT, Amruth Pillai). The report of the words a job site's filter looks for follows <a href="https://github.com/srbhr/Resume-Matcher">Resume-Matcher</a> (Apache-2.0) and ResumeHQ (MIT). The Workday reader is ported from <a href="https://github.com/kalil0321/ats-scrapers">ats-scrapers</a> (MIT).</li><li>Python and TeX, which makes the PDFs, are installed by <a href="https://github.com/astral-sh/uv">uv</a> (MIT or Apache-2.0) and <a href="https://github.com/rstudio/tinytex-releases">TinyTeX</a> (GPL-2). PyMuPDF (AGPL-3.0) is installed only on a computer with no other PDF reader for it.</li><li>Letters use the Lato and Raleway fonts, both under the SIL Open Font License.</li><li>The install shape, the tiers and the lite starter prompt were shaped by a friend's Job Hunt HQ kit.</li></ul>
+</details>
+</section>
+</main>
+<div id="steptop" class="stepper steptop" hidden>
+  <p class="where" aria-live="polite"></p>
+  <label><input type="checkbox" data-go="all"> Show all steps</label>
+  <p class="tick opened" hidden>Step 2 is done: the kit is in your home folder. No Claude app yet? Press Back to step 1.</p>
+</div>
+<div id="stepper" class="stepper" hidden>
+  <button type="button" data-go="back">Back</button>
+  <button type="button" data-go="next" class="go">Done, next step</button>
+  <p class="last" hidden>That is the last step. Once you press Enter in Claude, Claude leads you from there.</p>
+</div>
+<footer>This page holds the same words as README.md in this folder. It works with no internet connection.</footer>
+</div>
+<script>
+(function () {
+  var body = document.body;
+  var main = document.querySelector("main");
+  var cards = Array.prototype.slice.call(document.querySelectorAll("section.step[data-step]"));
+  var count = cards.length;
+
+  // The system picker: it changes only its own classes, so the stepper's stay.
+  var ua = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || "";
+  var guess = /mac/i.test(ua) ? "mac" : /win/i.test(ua) ? "windows" : /linux|x11/i.test(ua) ? "linux" : "all";
+  function pick(os) {
+    ["os-mac", "os-windows", "os-linux"].forEach(function (c) { body.classList.remove(c); });
+    if (os !== "all") body.classList.add("os-" + os);
+    Array.prototype.forEach.call(document.querySelectorAll("[data-pick]"), function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-pick") === os));
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-pick]"), function (b) {
+    b.addEventListener("click", function () { pick(b.getAttribute("data-pick")); });
+  });
+  pick(guess);
+
+  function card(n) { return document.querySelector('section.step[data-step="' + n + '"]'); }
+  function esc(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+
+  // Where this page sits, from its own path. Only a page opened from a file can tell. tests/test_export_kit.py runs
+  // this one function in node, from "function judge" to "end judge".
+  function judge(pathname, host) {
+    var path = decodeURIComponent(pathname).replace(/\/[^\/]*$/, "");
+    var windows = /^\/[A-Za-z]:\//.test(path);
+    var folder = windows ? path.slice(1).replace(/\//g, "\\") : path;
+    if (host) folder = "\\\\" + host + folder.replace(/\//g, "\\");
+    // Opened from inside the zip: Windows shows it from a temp folder, and a Mac preview from /var/folders.
+    var inTemp = /\\AppData\\Local\\Temp\\|\\Temp\d*_[^\\]*\.zip\\/i.test(folder) ||
+      /^\/(private\/)?var\/folders\//.test(folder) || /^\/tmp\//.test(folder) || /\/\.fr-[^\/]+\//.test(folder);
+    var m = host ? null : (folder.match(/^[A-Za-z]:\\Users\\[^\\]+/i) || folder.match(/^\/Users\/[^\/]+/) ||
+      folder.match(/^\/home\/[^\/]+/));
+    var home = m ? m[0] : "";
+    // Judged below the home folder only, so a user named Box or Dropbox is not read as a synced folder.
+    var rest = (home ? folder.slice(home.length) : folder) + "/";
+    var named = rest.match(/[\\\/](Desktop|Documents|Downloads)[\\\/]/i);
+    var away = "";
+    if (named) away = "the " + named[1].charAt(0).toUpperCase() + named[1].slice(1).toLowerCase() + " folder";
+    else if (/OneDrive|Mobile Documents|iCloud ?Drive|CloudStorage|Dropbox|Google Drive|My Drive|[\\\/]Box[\\\/]/i.test(rest)) {
+      away = "a folder that syncs to the internet";
+    }
+    return { folder: folder, home: home, inTemp: inTemp, away: away, placed: !inTemp && !away && !!home && rest.length > 2 };
+  }
+  // The link of Open in Claude: this very folder in the Claude app, with set me up typed in.
+  function openLink(folder) {
+    return "claude://code/new?folder=" + encodeURIComponent(folder) + "&q=" + encodeURIComponent("set me up");
+  }
+  // The step the page opens on: the one kept in this browser, else step 3 once the kit is in place, else step 1.
+  function startStep(stored, placed, count) {
+    var n = parseInt(stored, 10);
+    if (n >= 1 && n <= count) return n;
+    return placed && count >= 3 ? 3 : 1;
+  }
+  // end judge
+  var isFile = location.protocol === "file:";
+  var here = isFile ? judge(location.pathname, location.host) : { folder: "", home: "", inTemp: false, away: "", placed: false };
+  var folder = here.folder, home = here.home, inTemp = here.inTemp, away = here.away, placed = here.placed;
+
+  // Step 2 tells where the kit is, and writes the real home folder once, where it first says your home folder.
+  var two = card(2);
+  var first = two && home ? two.querySelector(".home") : null;
+  if (first) first.insertAdjacentHTML("afterend", " (<code>" + esc(home) + "</code>)");
+  if (two && isFile) {
+    var line = "";
+    if (placed) {
+      two.classList.add("done");
+      line = '<p class="tick">Done. The kit is in your home folder, at <code>' + esc(folder) + "</code>.</p>";
+    } else if (inTemp) {
+      line = '<p class="note">This page is open from inside the zip. Do this step to unzip it, then open Start here again from the job-search-kit folder.</p>';
+    } else if (away) {
+      line = '<p class="note">The kit is still in ' + away + ". Do this step, then open Start here again from its new place.</p>";
+    }
+    if (line) two.querySelector("h2").insertAdjacentHTML("afterend", line);
+  }
+
+  // The quick way of step 4. The button is live only on a page opened from the kit in its place, so it never opens
+  // Claude on a second copy left in Downloads. Anywhere else the way by hand stays unfolded.
+  var box = document.getElementById("open-claude");
+  var live = false;
+  if (box) {
+    var off = '<span class="btn off" aria-disabled="true">Open in Claude</span>';
+    var html = "";
+    if (!isFile) {
+      document.getElementById("preview-note").hidden = false;
+      html = off + "<p>This is a preview, so the button does nothing here. In the kit folder, it opens Claude on that folder.</p>";
+    } else if (inTemp) {
+      document.getElementById("zip-note").hidden = false;
+      html = '<p class="note">This page is open from inside the zip. Unzip it first, as step 2 says, then open Start here again from the job-search-kit folder.</p>';
+    } else if (away) {
+      html = off + '<p class="note">This page is open from ' + away + ". Put the kit in your home folder, as step 2 says. " +
+        "Then open Start here from the job-search-kit folder in your home folder. The button works there.</p>";
+    } else {
+      live = true;
+      html = '<a class="btn" href="' + openLink(folder).replace(/"/g, "&quot;") + '">Open in Claude</a>' +
+        "<p>If nothing happens, use the way under Nothing opened? below.</p>";
+    }
+    box.innerHTML = html;
+  }
+  var byhand = document.querySelector("details[data-byhand]");
+  if (byhand && live) byhand.open = false;
+
+  // One step at a time. Without this script every step shows, since only the class it sets hides them.
+  if (!count || !main) return;
+  var top = document.getElementById("steptop");
+  var bar = document.getElementById("stepper");
+  var where = top.querySelector(".where");
+  var all = top.querySelector('[data-go="all"]');
+  var opened = top.querySelector(".opened");
+  var back = bar.querySelector('[data-go="back"]');
+  var next = bar.querySelector('[data-go="next"]');
+  var last = bar.querySelector(".last");
+  var parts = Array.prototype.slice.call(document.querySelectorAll("details[data-part]"));
+  var key = "job-search-kit.step:" + folder;
+  function load() { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
+  function save(v) { try { window.localStorage.setItem(key, String(v)); } catch (e) { /* the page works without it */ } }
+
+  var stored = load();
+  var current = startStep(stored, placed, count);
+  var showAll = stored === "all";
+  var folded = null;
+
+  function show(n, scroll) {
+    current = Math.max(1, Math.min(count, n));
+    cards.forEach(function (c) { c.classList.toggle("current", c === card(current)); });
+    main.classList.toggle("one-step", !showAll);
+    // The parts after the steps fold while one step shows, so the step ends the page, and unfold with Show all steps.
+    if (folded !== !showAll) {
+      folded = !showAll;
+      parts.forEach(function (d) { d.open = !folded; });
+    }
+    all.checked = showAll;
+    cards[0].parentNode.insertBefore(top, cards[0]);
+    top.hidden = false;
+    where.textContent = showAll ? "All " + count + " steps" : "Step " + current + " of " + count;
+    bar.hidden = showAll;
+    if (!showAll) {
+      card(current).insertAdjacentElement("afterend", bar);
+      back.hidden = current === 1;
+      next.hidden = current === count;
+      last.hidden = current !== count;
+    }
+    save(showAll ? "all" : current);
+    if (scroll && top.scrollIntoView) top.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+  function move(n) { opened.hidden = true; show(n, true); }
+  back.addEventListener("click", function () { move(current - 1); });
+  next.addEventListener("click", function () { move(current + 1); });
+  all.addEventListener("change", function () { showAll = all.checked; opened.hidden = true; show(current, false); });
+
+  // A link to a step, such as The four steps at the top, opens that step, and a link to a part unfolds it. The address
+  // keeps no #, so the same link works when pressed again and a page opened again keeps its step.
+  function go(id) {
+    var target = id ? document.getElementById(id) : null;
+    if (!target) return false;
+    if (target.hasAttribute("data-step")) {
+      if (showAll) return false;
+      move(parseInt(target.getAttribute("data-step"), 10));
+      return true;
+    }
+    var part = target.querySelector("details[data-part]");
+    if (part) part.open = true;
+    return false;
+  }
+  function drop() {
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* the address keeps it */ }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('a[href^="#"]'), function (a) {
+    a.addEventListener("click", function (e) {
+      if (go(decodeURIComponent(a.getAttribute("href").slice(1)))) e.preventDefault();
+    });
+  });
+  window.addEventListener("hashchange", function () {
+    if (location.hash) { go(decodeURIComponent(location.hash.slice(1))); drop(); }
+  });
+
+  show(current, false);
+  // A # in the address counts only when no step is kept, so an old one never moves a friend back.
+  var hashed = location.hash && stored === null ? go(decodeURIComponent(location.hash.slice(1))) : false;
+  if (location.hash) drop();
+  if (!hashed && !showAll && current !== 1) {
+    // Opened on a later step: say why when the kit's place put it there, and bring the step into view.
+    opened.hidden = !(placed && current === 3);
+    if (top.scrollIntoView) top.scrollIntoView({ block: "start" });
+  }
+})();
+</script>
+</body>
+</html>

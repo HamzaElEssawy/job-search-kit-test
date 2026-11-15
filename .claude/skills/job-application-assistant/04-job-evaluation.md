@@ -11,6 +11,7 @@ The fit table in `/apply` Step 1 uses this file. It labels a role. It never stop
    - `skip`: logged SCOUTED with the reason and not built.
 2. **Language.** A posting that requires a language the candidate does not speak (`01`, Languages) is logged SCOUTED with the language named. A preferred language is no gate.
 3. **Geography and work authorization: none.** Sponsorship never lowers a verdict and is never flagged.
+4. **Companies never wanted.** None yet. /setup writes each company the candidate never wants here. A role at one is logged SCOUTED with the reason and not built, and the company leaves the board lists in `config/boards/`.
 
 ## Lanes
 

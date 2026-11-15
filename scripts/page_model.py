@@ -1,61 +1,81 @@
 #!/usr/bin/env python3
-"""DATA.ui of the control page: the T16 design's view of his records, read from the rest of DATA. And chat.json.
+"""The model's ui: his records as the page's two builders read them, scripts/page_data.py and scripts/page_system.py.
+And chat.json.
 
-A library. scripts/control_page.py imports it. build(data) reads DATA's now, work, prepare, profile, controls,
+A library. scripts/control_page.py imports it. build(data) reads the model's now, work, prepare, profile, controls,
 system and details, with the press ledger in logs/actions/, the batch send lists the 24 and 25 Oct sends left in
 documents/applications/_batch_*/applied.tsv and canon's owner in config/me.toml. It reads and never writes them.
 Every line comes from a record, or says plainly that none is on record. Nothing is an example.
 
-build(data) returns DATA.ui. It also adds the whole record of each row to its detail in data["details"], so
-apps/<chunk>.json carries it beside the fields it carried before, and puts data["pdfs"] beside DATA, which
-control_page.write() copies to pdf/:
+build(data) returns ui. It also adds the whole record of each row to its detail in data["details"], so
+apps/<chunk>.json carries it beside the fields it carried before, and puts data["pdfs"] beside the model, which
+control_page.write_new() copies to pdf/:
   data["pdfs"]     [[served path, file on disk]], the CV and letter PDFs of the roles in play
 
-DATA.ui, in the shape of the design's MOCK, each field only when it holds something:
-  asOf, verdict, routeUrl, preview   the day, one sentence on what waits, his daily training page, and whether
-                                     this build is the preview, where a press is drawn and not saved
+ui, each field only when it holds something. page_data and page_system read it with a default for each field, so a
+field missing here is an empty line on the page and never an error:
   counts       {stage: n, moving, all}. The stages are decide, build, send, sent, replied, interview, rejected,
                noresponse, closed, scouted and stale, and they add up to all. moving is replied and interview
-  countNotes   {stage: one line}
   order        {stage: [row id]}: rooms by next date, replied newest first, to build by verdict, fit and day,
                the rest newest first. all lists every row
-  dateText     DATE_TEXT's pattern: a date in his words, which only the rebuilt page reads into a room's next step
+  dateText     DATE_TEXT's pattern: a date in his words, which the page reads into a room's next step
   timerAt      ["HH:MM"], the times of day the press timer runs presses, or [] when it runs none or its line names none
   chunkOf      {row id: chunk}, the file apps/<chunk>.json that holds its whole record
   apps         {row id: {id, company, role, place, stage, status, listSub, homeSub, verdict, judged, fit, mode,
-               sentShort, gambling, crypto, main, next, quiet}}, the fields a list row or a Home row reads. status is the
-               tracker status of a Pipeline or Archive row, which a press on it sends as saw, and a Radar row has
-               none, its saw being empty. main is the main press of a reply, next the day of a room's next round,
-               quiet a room with no news for the days he set
-  home         {rooms, replied, build, buildMore, send, sendNone, place, setup, working, stopped, noneStopped, agentRuns,
-               mailLast, ruling}.
-               place is Which role is this?: the mails the mail read could not place, each with its likely roles
-  agents       {cap, flow, cards, behind, retired, parts, buttons}. last and used are read from the records
-  controls     the eight controls: titles, titlesNot, places, placesShort, placesOn, remote, noResponse,
-               noResponseDays, pause, paused, presses, pressesOn, find, findOn, diagnose, diagnoseOn, values (its
-               line), and keys, the switch keys each one saves, values holding every switch of [values]
-  setup        [{id, title, sub, need, optional, press or how, copy, copyLabel, link}]
-  system       [[name, line, press, label, action]]
-  insights     {weekCap, findings, improveCap, improvements, replies: {cap, tables}}. An improvement from his words
-               added today has wait, one line, and no act, since its press runs from the next day's page
-  advice       {cap, cards, done, aside, home, chips}: the advice about him (scripts/advice.py). cards are the open
+               sentShort, gambling, crypto, main, next, quiet, off, cancel, cancelRound, cancelAt, cancelKeeps,
+               whatOff}}, the fields a list row or a Home row reads. status is the tracker status of a Pipeline or
+               Archive row, which a press on it sends as saw, and a Radar row has none, its saw being empty. main is the
+               main press of a reply, next the day of a room's next round, quiet a room with no news for the days he
+               set, off a room left with no round on once they cancelled or moved one (read_room), cancelRound the place
+               in the rounds cell of the round the page shows as next, the one the press of They cancelled or moved it
+               names, cancelAt its place in the record's rounds, both kept at 0, cancelKeeps whether a round stays on
+               once it is marked, and cancel whether the tracker would take that answer on that round today
+               (cancel_takes). whatOff lists the answers of What happened its status takes (whatFits) and the row does
+               not, They replied and An interview invite on a role closed before it went out (answers_off), and is left
+               out when there are none
+  home         {rooms, replied, build, send, place, held, setup, ruling}: rooms are the rooms open, replied the replies
+               that wait on him, build the first HOME_BUILD roles to build, send the roles to send, setup the Setup cards
+               he needs and ruling the first card he has not ruled on. place is Which role is this?: the mails the mail
+               read could not place, each with its likely roles. held are the roles they talk with him about with a
+               mail the mail read logs and never writes, a cancel, a move or what may be a no, and the roles he ended
+               after they went out with an invite, a cancel or a note that may bring them back, {id, day, line, kind},
+               kind the mail's, with pick CANCELLED on a cancel the tracker would take on a room and pick INTERVIEW on
+               an invite on a role he ended (_held)
+  rules        [{path, t, s, part}]: Settings, Your rules, the rule files and the part whose box changes each
+  controls     the lines of the 29 controls of [controls] in config/page_words.toml: findRun, titles, titlesNot,
+               places, placesShort, placesOn, remote, placesNote, usOnly, noResponse, noResponseDays, pause, paused,
+               presses, pressesOn, pressesEvery, find, findOn, diagnose, diagnoseOn, sweep, sweepWhat, replies, repliesWhat, apply,
+               applyWhat, values and readOnly, under each timer <key>Missed, <key>Keep and <key>Uses (the days it
+               missed and what keeps it running, both said once under The press timer, and what it uses of his plan),
+               usesOnce and usesIdle (the lines said once on the timers card), and keys, the switch keys each one
+               saves, values holding every switch of [values]
+  setup        [{id, title, sub, need, optional, press or how, copy and copyLabel or switch, link}]
+  insights     {findings, replies: {tables}}: the open findings of the last diagnosis, each {id, area, title, shows,
+               todo, act} with act its own press, and the tables of what got replies, each {title, col, note, rows}
+  advice       {cards, done, aside, home, chips}: the advice about him (scripts/advice.py). cards are the open
                ones, each {id, topic, title, evidence, source, rests, act}, act its press as the page draws it or null
                once its role moved on. done is what came of a pressed card, {id, topic, title, on, line, status}, aside
                the cards he set aside, home the ids of the ADVICE_HOME cards Home shows, a room within ADVICE_SOON days
                first. Empty when no advice was written yet
-  interviews   {rooms, quiet, routeLine, past}
-  names, qtext the words the Working list shows for a press
-  pdfNote      one line when PDFs of roles in play are left off the page, else empty
+  interviews   {rooms, quiet, past}
+  pdfNote      one line when PDFs of roles in play are left off the page, else empty. control_page.py prints it
   whatFits     {status: [what]}: the answers of What happened the runner takes from a row at that status, with ""
                for an open Radar row, in the order of tracker.OUTCOMES
-A press names p, the design's press, and action, the action of config/actions.toml it saves, with args. A press
+A press names p, the page's press, and action, the action of config/actions.toml it saves, with args. A press
 on a row leaves the row, his words and the day to the page, which saves saw as the row's status.
 
 The record of a row, in apps/<chunk>.json beside its detail: gap, turn, found, how {mode, why, flipped, sent
-{line, receipt}, receipt, after}, files [{t, s, text or lines, copy, download, gap, more, priv, find, shared, gone}],
-filesNote, pdfLeft, checks {panel, reviewer}, posting {text, url, host, saved}, timeline [{d, w, mail}], rounds [{at, said,
-by}], prep, roomNext, roomMore, chatChips and coachChips. A room whose step a press would change carries roomAfter
-{roomNext, roomMore}: the step the rebuilt page gives once a press on it ran, with no date in his words.
+{line, receipt}, receipt, after}, files [{t, s, text or lines, copy, download, gap, more, priv, find, shared, gone,
+inNotes}], filesNote, pdfLeft, checks {panel, reviewer}, posting {text, url, host, saved}, timeline [{d, w, mail}], rounds
+[{at, said, by, cancelled}], prep, roomNext, roomMore, chatChips and coachChips. A room whose step a press would change carries
+roomAfter {roomNext, roomMore}: the step the rebuilt page gives once a press on it ran, with no date in his words.
+A round they cancelled or moved has cancelled {at, said}, the day he said so on What happened and his words. It is
+history: the room offers no Prepare me, no Debrief and no next day from it, and its timeline shows it on that day
+with his words (C2 of T27). Every round not marked stays a round wherever it was written, so a later round he added
+before the cancel is the next one, and a room with none on is off until a round comes after it.
+A role whose message file lies in network/, his notes on people, has one entry in files in place of its messages:
+{t: the file's name in plain words (notes_name), s: PEOPLE_LINE, inNotes: true}, with no text and no copy. No word
+of that file is on the page.
 
 chat() gives chat.json: {role: {instructions}, coach: {instructions}, search: {instructions}}, each under CHAT_MAX
 characters, from canon's guardrails and the repo files the build contract names. The guardrails part of canon is always
@@ -67,7 +87,7 @@ import re
 import subprocess
 import sys
 import tomllib
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -75,6 +95,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ats  # noqa: E402
 import controls  # noqa: E402
 import map_work  # noqa: E402
+import page_words  # noqa: E402
 
 SKILL = ROOT / ".claude" / "skills" / "job-application-assistant"
 CANON = SKILL / "01-candidate-profile.md"
@@ -105,7 +126,6 @@ COACH_PRESSES = ("prep", "debrief", "round-add", "outcome")
 SEARCH_PRESSES = ("judge", "judge-row", "build", "build-part", "send-chrome", "prep", "debrief", "replies-read", "advise")
 RESERVE = 2 * 1024 * 1024  # bytes kept for the page itself and chat.json when PDFs are counted
 HOME_BUILD = 4  # judged roles Home shows to build
-WORKING = 6  # lines of what Claude did lately
 PREP_MAX = 12000  # characters of a prep pack a record carries
 VERDICT_RANK = {"clean": 0, "honest stretch": 1, "stretch": 2, "pass": 3}
 FIT_RANK = {"high": 0, "medium": 1, "low": 2}
@@ -312,6 +332,15 @@ RULE_END = re.compile(r"(?:\n\s*(?:-{3,}|\*{3,}|_{3,})\s*)+$")
 FIELD = re.compile(r"^\s*[-*]\s+\*\*(.+?)\*\*:?\s*(.*)$")
 NOTE_VALUE = re.compile(r"\byours?\b|answer bank|canon|\bpick\b|leave (?:it )?empty|not on record", re.I)
 PEOPLE_SEARCH = re.compile(r"https://www\.linkedin\.com/search/results/people/\?[^\s)>\]]+")
+PEOPLE_LINE = "This message is in your people notes."  # in place of a message file that lies in network/ (map_work.in_people)
+
+
+def notes_name(path):
+    """The name of a file in his people notes in plain words, as the record names it: no folder, no ending and no
+    underscore, so the page's word rule never reads it as a file. ada_example.md reads Ada Example. The path is all
+    it reads, never the file."""
+    got = [w[:1].upper() + w[1:] for w in re.split(r"[\W_]+", PurePosixPath(str(path or "")).stem) if w]
+    return " ".join(got) or "Your people notes"
 
 
 def _sections(md):
@@ -556,25 +585,43 @@ CAREERS_HOST = re.compile(r"https?://(?:[\w-]+\.)*(?:careers?|jobs?|apply|recrui
                           r"/(?:careers?|jobs?|join(?:-us)?|vacanc\w*|openings?|positions?|work-with-us)\b", re.I)
 
 
+def _link_of(f):
+    """The link a row goes in by: the apply link, else the posting link, or ''."""
+    apply = str(f.get("apply_url") or "").strip()
+    link = apply if apply.startswith("http") else ""
+    return link or (str(f.get("posting_url") or "").strip() if str(f.get("posting_url") or "").startswith("http") else "")
+
+
+def site_of(f):
+    """The job site a row's fields go in on, the one rule mode_of reads it by: None when the record names an address
+    to write to, else the ats cell when it names a site the model knows, else the name ats.classify gives the apply
+    link or the posting link, else ''. The name is ats's own key (greenhouse, linkedin), which ats_name says as he
+    reads it. A mode he set is not read, since it does not change where the role goes in."""
+    channel = str(f.get("channel") or "")
+    apply = str(f.get("apply_url") or "").strip()
+    url = _link_of(f)
+    if apply.startswith("mailto:") or (not apply.startswith("http") and re.search(r"@[\w-]+\.\w", apply)) or (
+            not url and re.search(r"\bemail\b", channel, re.I)):
+        return None
+    name = str(f.get("ats") or "").strip().lower()
+    if name not in _ats_tiers() and name not in STEP_ATS:
+        name = ""
+    if not name and url:
+        _, name, _ = ats.classify(url)
+    return name
+
+
 def mode_of(f):
-    """(mode, why, flipped) for a row's fields: a mode he set in send_mode wins, then the ats column, then the
-    apply or posting link by ats.classify on the link alone, by the tiers of 08-submit.md."""
+    """(mode, why, flipped) for a row's fields: a mode he set in send_mode wins, then the site site_of names (the ats
+    column, then the apply or posting link by ats.classify on the link alone), by the tiers of 08-submit.md."""
     tiers = _ats_tiers()
     set_mode = str(f.get("send_mode") or "").strip().lower()
     if set_mode in MODES:
         return set_mode, "You set how this one goes in.", True
-    channel = str(f.get("channel") or "")
-    apply = str(f.get("apply_url") or "").strip()
-    link = apply if apply.startswith("http") else ""
-    url = link or (str(f.get("posting_url") or "").strip() if str(f.get("posting_url") or "").startswith("http") else "")
-    if apply.startswith("mailto:") or (not link and re.search(r"@[\w-]+\.\w", apply)) or (not url and re.search(r"\bemail\b", channel, re.I)):
+    url = _link_of(f)
+    name = site_of(f)
+    if name is None:
         return "email", "The record names an address to write to.", False
-    name = str(f.get("ats") or "").strip().lower()
-    if name not in tiers and name not in STEP_ATS:
-        name = ""
-    if not name and url:
-        _, got, _ = ats.classify(url)
-        name = got
     if name in STEP_ATS:
         return "chrome-step", f"The application site is {ats_name(name)}. {STEP_ATS[name]}", False
     tier = tiers.get(name)
@@ -685,19 +732,30 @@ def room_dates(text, base, today):
 
 
 def _rounds(f, by_owner_text):
-    """The rounds of the rounds column, a list of {at, said, by}, oldest first. by is kept as stored: record for the
+    """The rounds of the rounds column, a list of {at, said, by, n}, oldest first. by is kept as stored: record for the
     booked round the tracker carried in from next_action, you for his words, and by_owner_text when a round has none.
-    A cell that does not read is none."""
+    n is its place in the cell, in the order written, which the record drops (_shown). A round they cancelled or moved
+    also has cancelled {at, said}: the day he said so on What happened and his words (tracker.CANCEL_KEY). A cell
+    that does not read is none."""
+    import tracker
     try:
         got = json.loads(f.get("rounds") or "[]")
     except ValueError:
         return []
     out = []
-    for r in got if isinstance(got, list) else []:
+    for n, r in enumerate(got if isinstance(got, list) else []):
         if isinstance(r, dict) and str(r.get("said") or "").strip():
             by = r.get("by") if r.get("by") in ("record", "you") else by_owner_text
-            out.append({"at": str(r.get("at") or "")[:10], "said": str(r["said"]).strip()[:6000], "by": by})
+            out.append({"at": str(r.get("at") or "")[:10], "said": str(r["said"]).strip()[:6000], "by": by, "n": n})
+            mark = r.get(tracker.CANCEL_KEY)
+            if isinstance(mark, dict):
+                out[-1][tracker.CANCEL_KEY] = {"at": str(mark.get("at") or "")[:10], "said": str(mark.get("said") or "").strip()[:6000]}
     return sorted(out, key=lambda r: r["at"])
+
+
+def _shown(rounds):
+    """The rounds as the record carries them, without the place each was written in."""
+    return [{k: v for k, v in r.items() if k != "n"} for r in rounds]
 
 
 def his_lines(said):
@@ -748,8 +806,139 @@ HOLD_LINE = re.compile(r"\bon hold\b", re.I)  # a sent role whose news is that i
 THEIR_MOVE = re.compile(r"^\s*(?:none\b|nothing (?:to do|waits)|wait(?:s|ing)? (?:on|for)\b|awaiting\b|on hold\b)", re.I)
 
 
-class Rows:
-    """Every row of the page, with the stage, the short row and the whole record, from DATA."""
+class Room:
+    """How the page reads the rounds of one room on today: the days they name (days_of), the round it shows as the
+    room's next one and whether the room is off (read_room), whether a round stays on once They cancelled or moved it
+    marks one (keeps), and the day and line of a cancel (cancel_day, cancel_said). Rows reads every room with it, and
+    next_round gives the tracker the same round, so a cancel that names no place marks the round the page shows."""
+
+    def __init__(self, today):
+        self.today = today
+
+    def days_of(self, f, booked, mine, movers=None):
+        """(his, dates, gone): the days a room's rounds name, by the room rules of 4 Nov. booked is [(its words, the day
+        it was on record, its place in the rounds cell or None)] of the booked rounds, mine his rounds. his is {day today
+        or later: his newest round naming it}, dates [(day, its sentence, the booked words, the day on record, the place)]
+        of every date the booked rounds name, and gone the booked days a move took: when his round says the round
+        moved, the soonest booked date still ahead on the day he wrote it is gone. movers are the rounds of his whose
+        moves count, mine when None: a round they cancelled or moved names no day, but the move it names still takes
+        the booked day it moved from (C2 of T27)."""
+        last = iso(f.get("last_update"))
+        his, moves = {}, []  # {day ahead: his newest round naming it}, the days he wrote that a round moved
+        for r in mine:
+            at = iso(r["at"]) or last
+            for ln in his_lines(r["said"]):
+                for d, s in room_dates(ln, at, self.today):
+                    if d >= self.today:
+                        his[d] = r
+        for r in mine if movers is None else movers:
+            at = iso(r["at"]) or last
+            for ln in his_lines(r["said"]):
+                for d, s in room_dates(ln, at, self.today):
+                    if d >= self.today and MOVED_TO.search(s) and at:
+                        moves.append(at)
+        dates = [(d, s, b[0], b[1] or last, b[2] if len(b) > 2 else None)
+                 for b in booked for d, s in room_dates(b[0], b[1] or last, self.today)]
+        gone = set()
+        for m in sorted(moves):  # each move takes the soonest booked round still ahead on the day he wrote it
+            left = [d for d, _, _, on, _ in dates if d >= m and on and on <= m and d not in gone]
+            if left:
+                gone.add(min(left))
+        return his, dates, gone
+
+    def read_room(self, f):
+        """How the build reads a room's rounds, as {rounds, booked, mine, movers, live, said, off, pick}.
+
+        The booked round on record is the room's next_action (rules of 4 Nov). The tracker carries it into an empty
+        rounds cell, by record, at place 0, before a press adds his first round, so it keeps its own day. A cell that
+        holds his rounds and no round on record came to a room by his press, so its next_action is an older to-do and
+        no round. A to-do, such as a message never sent, is no round either. said is that line in plain words and live
+        whether it is a round.
+
+        A round they cancelled or moved (C2 of T27) is history: it gives no Prepare me, no Debrief and no day. A round
+        not marked stays a round wherever it was written, and a move his marked round names still takes the booked day
+        it moved from, so movers are all his rounds, marked or not. Once a round is marked the line on record is no
+        round, since the cancel cleared the line that named it and a new day goes on as a round. off is the Home line
+        of a room that has a marked round, no round that is not marked written after the last marked one, and no round
+        that is not marked naming a day today or later the room reads, else None.
+
+        rounds are the rounds the page shows, oldest first, each with n, its place in the cell, or None for a line on
+        record the cell does not hold. booked [(words, day on record, n)] are the booked rounds not marked, mine his
+        rounds not marked. pick is the round They cancelled or moved it marks, the one the page shows as the room's
+        next: among the rounds not marked, the one naming the soonest day today or later the room reads (a booked day
+        no move took, before his round naming the same day, or his newest round naming it), else the last one written,
+        else with an empty cell the line on record at place 0. None on a room that is off or has no such round."""
+        import tracker
+        last = iso(f.get("last_update"))
+        is_round = lambda t: bool(t) and bool(ROUND_WORD.search(t) or room_dates(t, last, self.today))  # noqa: E731
+        said = plain(f.get("next_action"))
+        rounds = _rounds(f, "you")
+        marked = [r for r in rounds if r.get("cancelled")]
+        live = not marked and is_round(said) and (not rounds or any(r["by"] == "record" for r in rounds))
+        try:
+            empty = not tracker.parse_rounds(f.get("rounds"))  # the tracker carries the line on record in at place 0
+        except ValueError:
+            empty = False
+        rounds = [dict(r, said=plain(r["said"])) if r["by"] == "record" else r for r in rounds]
+        rounds = [r for r in rounds if r["by"] == "you" or r.get("cancelled") or is_round(r["said"])]
+        on = [r for r in rounds if not r.get("cancelled")]
+        booked = [(r["said"], iso(r["at"]), r["n"]) for r in on if r["by"] == "record"]
+        if live and not any(plain(r["said"]) == said for r in rounds):
+            booked.append((said, last, 0 if empty else None))  # the line on record, or a newer one a session wrote
+        if live and not rounds:
+            rounds = on = [{"at": str(last or ""), "said": said, "by": "record", "n": 0 if empty else None}]  # as the page draws it
+        mine = [r for r in on if r["by"] == "you"]
+        movers = [r for r in rounds if r["by"] == "you"]
+        his, dates, gone = self.days_of(f, booked, mine, movers)
+        # (day, booked first, the booked line's order, place): every day today or later a round not marked names
+        soon = sorted([(d, 0, k, n) for k, (d, _, _, _, n) in enumerate(dates) if d >= self.today and d not in gone]
+                      + [(d, 1, 0, r["n"]) for d, r in his.items()])
+        cut = max((r["n"] for r in marked), default=None)
+        off = None
+        if marked and not soon and not any(r["n"] is not None and r["n"] > cut for r in on):
+            off = self.cancel_said(rounds)
+        pick = None
+        if off is None:
+            placed = [n for _, _, _, n in soon if n is not None]
+            written = [r["n"] for r in on if r["n"] is not None]
+            pick = placed[0] if placed else max(written) if written else None
+        return {"rounds": rounds, "booked": booked, "mine": mine, "movers": movers, "live": live, "said": said,
+                "off": off, "pick": pick}
+
+    def keeps(self, f, pick):
+        """Whether a round of the room stays on once They cancelled or moved it marks the round at place pick: the mark
+        applied to a copy of the row as the tracker writes it (its line on record cleared, its last update today) and
+        the room read again (read_room)."""
+        import tracker
+        text, _, why = tracker.cancel_round(f, self.today.isoformat(), at=pick)
+        if why:
+            return False
+        after = dict(f, rounds=text, next_action="", last_update=self.today.isoformat())
+        return self.read_room(after)["off"] is None
+
+    def cancel_day(self, rounds):
+        """The latest day he said a round of the room was cancelled or moved, as he reads it, or ''. A cancel marks the
+        round the page showed as next, which need not be the last one written, so the day is the latest mark's."""
+        r = max((r for r in rounds if r.get("cancelled")), key=lambda r: (r["cancelled"]["at"], r["n"]), default=None)
+        return dm(r["cancelled"]["at"], self.today) if r else ""
+
+    def cancel_said(self, rounds):
+        """The Home line of a room left with no round on once they cancelled or moved one (read_room): the day he said
+        so and where the new day goes, the line of [cancelled] in config/page_words.toml. The page writes the same line
+        the moment he saves the answer, so it holds no words of his, which only the build reads (his_line). They show
+        under the round it marks."""
+        return page_words.cancel_line("line", self.cancel_day(rounds))
+
+
+def next_round(f, today):
+    """The place in a room's rounds cell of the round the page shows as its next one on today (Room.read_room, pick),
+    or None when the page reads no round on. f is the row's fields. tracker.cancel_round marks it when a cancel names
+    no place, as a chat runs it, so every cancel marks the round the page shows (the recheck of T27 session 3)."""
+    return Room(today).read_room(f)["pick"]
+
+
+class Rows(Room):
+    """Every row of the page, with the stage, the short row and the whole record, from the model."""
 
     def __init__(self, data, today):
         self.data, self.today = data, today
@@ -885,7 +1074,11 @@ class Rows:
         if gone:
             note.append(PDF_GONE[tuple(gone)])
         o = det.get("outreach") or {}
-        if o.get("text"):
+        if map_work.in_people(o.get("path")):
+            # The message is in his notes on a person, which never ride with the page. One entry names the file,
+            # with the line under it and no Copy. A text an older record still holds is not read.
+            out.append({"t": notes_name(o["path"]), "s": PEOPLE_LINE, "inNotes": True})
+        elif o.get("text"):
             out += messages(o["text"])
             others = [x for x in self.shared.get(o.get("path"), []) if x != i]
             if others:
@@ -895,7 +1088,7 @@ class Rows:
                 for e in out:
                     if e.get("t") not in ("CV", "Letter"):
                         e["shared"] = True
-        got = self.reply_elsewhere(i, f, o.get("path"))
+        got = self.reply_elsewhere(i, f, o.get("path"), det)
         if got:
             other, answers = got
             at = len([e for e in out if e.get("t") in ("CV", "Letter")])
@@ -910,10 +1103,12 @@ class Rows:
                 note.append("No files on record for this role.")
         return out, " ".join(note)
 
-    def reply_elsewhere(self, i, f, own):
+    def reply_elsewhere(self, i, f, own, det=None):
         """(the other role's company, its reply entries) when this row's next action names the message file of
-        another row, as in a draft that sits in that file, or None."""
-        m = re.search(r"\b(outreach_[\w-]+\.md)\b", str(f.get("next_action") or ""))
+        another row, as in a draft that sits in that file, or None. A closed row's next action leaves its fields for
+        its history line (map_work.closed_todo, under map_work.CLOSED_KEY), so that line is read too."""
+        said = f"{f.get('next_action') or ''} {(det or {}).get(map_work.CLOSED_KEY) or ''}"
+        m = re.search(r"\b(outreach_[\w-]+\.md)\b", said)
         if not m:
             return None
         path = f"cover_letters/{m.group(1)}"
@@ -980,6 +1175,9 @@ class Rows:
         for r in rounds:
             if r.get("by") == "you":
                 add(iso(r.get("at")), f"Round, in your words: {his_line(r['said'], 200) or one(r['said'], 200)}")
+            if r.get("cancelled"):  # on the day he said so, with his words
+                mark = r["cancelled"]
+                add(iso(mark.get("at")), map_work.cancel_line(his_line(r["said"], 200) or r["said"], one(mark.get("said"), 300)))
         for e in self.ledger:
             if i not in [str(x) for x in e.get("rows") or []] or e.get("status") not in ("done", "refused", "failed"):
                 continue
@@ -1003,32 +1201,24 @@ class Rows:
         # date and what are the fields the record carried before, kept beside d and w for what reads them
         return [dict(x, d=dm(x["d"], self.today), date=x["d"].isoformat(), what=x["w"]) for x in t]
 
-    def room(self, i, f, booked, mine, booked_line=""):
+    def room(self, i, f, booked, mine, booked_line="", off=None, movers=None):
         """(roomNext, roomMore, the next date, quiet, its Home line) of a room, by the room rules of 4 Nov. booked is
-        [(its words, the day it was on record)] of the booked round, mine his rounds. Each date the booked round names
-        counts as before: ahead it is the next round, and past it offers its Debrief when it names a round. A date in his
-        round counts only when it is today or later, and then it can be the next round. A past date in his words, such
-        as the Sent line of an invite, makes nothing. When his round says the round moved, the soonest booked date
-        still ahead on the day he wrote it is gone. The Home line is the line of the soonest round ahead, else booked_line, else
-        his newest round's line."""
+        [(its words, the day it was on record, its place in the cell)] of the booked rounds, mine his rounds, movers
+        his rounds whose moves count (days_of). Each date the booked round names counts as before: ahead it is the next
+        round, and past it offers its Debrief when it names a round. A date in his round counts only when it is today or
+        later, and then it can be the next round. A past date in his words, such as the Sent line of an invite, makes
+        nothing. When his round says the round moved, the soonest booked date still ahead on the day he wrote it is
+        gone. The Home line is the line of the soonest round ahead, else booked_line, else his newest round's line. A
+        round they cancelled or moved is in neither list, so it gives no step (C2 of T27). off, the line of a room left
+        with no round on (read_room), makes What happened the step, with no Prepare me, no Debrief and no next day until
+        a round comes after it, and off is the Home line."""
         last = iso(f.get("last_update"))
-        his, moves = {}, []  # {day ahead: his newest round naming it}, the days he wrote that a round moved
-        for r in mine:
-            at = iso(r["at"]) or last
-            for ln in his_lines(r["said"]):
-                for d, s in room_dates(ln, at, self.today):
-                    if d >= self.today:
-                        his[d] = r
-                        if MOVED_TO.search(s) and at:
-                            moves.append(at)
-        dates = [(d, s, text, at or last) for text, at in booked for d, s in room_dates(text, at or last, self.today)]
-        gone = set()
-        for m in sorted(moves):  # each move takes the soonest booked round still ahead on the day he wrote it
-            left = [d for d, _, _, on in dates if d >= m and on and on <= m and d not in gone]
-            if left:
-                gone.add(min(left))
+        if off is not None:
+            quiet = last is None or (self.today - last).days > self.no_response_days
+            return {"p": "what-open", "label": "What happened", "action": "outcome"}, [], None, quiet, off
+        his, dates, gone = self.days_of(f, booked, mine, movers)
         days, lines = {}, {}  # {day: whether it is a round}, one entry a day, and {day: the booked line naming it}
-        for d, s, text, _ in dates:
+        for d, s, text, _, _ in dates:
             if d not in gone:
                 days[d] = days.get(d, False) or bool(ROUND_WORD.search(s))
                 lines.setdefault(d, plain(text))
@@ -1109,6 +1299,9 @@ class Rows:
                      "build": f"To build since {dm(last or day_found, self.today)}."}
             status = str(f.get("status") or "").strip()
             short["status"] = status.upper()  # what a press on this row sends as saw, as run_action.py checks it
+            off_answers = answers_off(status, f)
+            if off_answers:
+                short["whatOff"] = off_answers  # the answers its status takes and this row does not (answers_off)
             listsub = words.get(st, f"{status.capitalize() or 'No status'} {dm(last, self.today)}.".replace(" .", "."))
             answered = [iso(d) for d in re.findall(r"(\d{4}-\d{2}-\d{2}):? What happened, Answered\b", str(f.get("notes") or ""))]
             if st == "replied" and answered and answered[-1] and (last is None or answered[-1] >= last):
@@ -1143,26 +1336,16 @@ class Rows:
         rec["how"] = how
         rec["turn"] = self.turn(det, f)
         if st == "interview":
-            # The booked round on record is the room's next_action (rules of 4 Nov). The tracker carries it into an
-            # empty rounds cell, by record, before a press adds his first round, so it keeps its own day. A cell that
-            # holds his rounds and no round on record came to a room by his press, so its next_action is an older
-            # to-do and no round. A to-do, such as a message never sent, is no round either.
-            is_round = lambda t: bool(t) and bool(ROUND_WORD.search(t) or room_dates(t, last, self.today))
-            said = plain(f.get("next_action"))
-            live = is_round(said) and (not rounds or any(r["by"] == "record" for r in rounds))
-            rounds = [dict(r, said=plain(r["said"])) if r["by"] == "record" else r for r in rounds]
-            rounds = [r for r in rounds if r["by"] == "you" or is_round(r["said"])]
-            booked = [(r["said"], iso(r["at"])) for r in rounds if r["by"] == "record"]
-            if live and not any(plain(r["said"]) == said for r in rounds):
-                booked.append((said, last))  # the line on record, or a newer one a session wrote after the round on record
-            if live and not rounds:
-                rounds = [{"at": str(last or ""), "said": said, "by": "record"}]  # as the page draws it at once
-            mine = [r for r in rounds if r["by"] == "you"]
-            nxt, more, ahead, quiet, said = self.room(i, f, booked, mine, said if live else "")
+            # The rounds as the build reads them (read_room): the booked round on record and his rounds, a round they
+            # cancelled or moved as history and every round not marked still a round wherever it was written (C2 of
+            # T27), the off line of a room left with no round on, and the round the page shows as next.
+            got = self.read_room(f)
+            rounds, booked, mine, movers, off, pick = (got[k] for k in ("rounds", "booked", "mine", "movers", "off", "pick"))
+            nxt, more, ahead, quiet, said = self.room(i, f, booked, mine, got["said"] if got["live"] else "", off, movers)
             rec["roomNext"], rec["roomMore"] = nxt, more
             # A press on the room moves last_update to today and keeps its round on record, so the rebuilt page gives
             # this step unless his words name a date. The page shows it the moment he presses.
-            after = self.room(i, dict(f, last_update=self.today.isoformat()), booked, mine)[:2]
+            after = self.room(i, dict(f, last_update=self.today.isoformat()), booked, mine, "", off, movers)[:2]
             if after != (nxt, more):
                 rec["roomAfter"] = {"roomNext": after[0], "roomMore": after[1]}
             rec["prep"] = self.prep_text(i)
@@ -1172,10 +1355,23 @@ class Rows:
                 listsub = f"Next round {dm(ahead, self.today, True)}."
             elif quiet:
                 listsub = f"Quiet since {dm(last, self.today)}."
+            elif off is not None:
+                listsub = page_words.cancel_line("short", self.cancel_day(rounds))
             else:
                 listsub = f"Last news {dm(last, self.today)}."
             short["homeSub"] = said or listsub
-            rec["coachChips"] = self.coach_chips(company, gap, ahead)
+            # the room is off when the build reads it so, and the page reads this flag, never the order of its rounds.
+            # The round They cancelled or moved it marks is the one the page shows as next (pick): its press names
+            # cancelRound, its place in the cell, the card marks the round at cancelAt, its place in rec["rounds"], and
+            # cancelKeeps says whether a round stays on once it is marked, so the page keeps the room on until the
+            # build (the breaker of the check of T27 session 3). cancel: whether the tracker would take the answer on
+            # that round today (cancel_takes). Home's held cancel mail reads this same flag (_held).
+            short["off"] = off is not None
+            short["cancelRound"] = pick
+            short["cancelAt"] = next((k for k, r in enumerate(rounds) if r["n"] == pick), None) if pick is not None else None
+            short["cancel"] = pick is not None and cancel_takes(company, f.get("status"), f, pick, self.today)
+            short["cancelKeeps"] = bool(short["cancel"]) and self.keeps(f, pick)
+            rec["coachChips"] = self.coach_chips(company, gap, ahead, off is not None)
         if st == "replied":
             said = plain(f.get("next_action"))
             short["homeSub"] = said if said and not re.fullmatch(r"(?i)none\.?", said) else listsub
@@ -1183,7 +1379,7 @@ class Rows:
                 short["theirs"] = True  # it waits on them, so it stays in Moving and off what waits on him
         if st in ("replied", "interview"):
             short["sentShort"] = sent_short
-        rec["rounds"] = rounds
+        rec["rounds"] = _shown(rounds)
         short["listSub"] = listsub
         if st == "build":
             short["homeSub"] = one(f"{listsub} Gap: {to_you(gap)} {MODE_WORDS[mode]}" if gap and gap != "Not judged yet." else f"{listsub} {MODE_WORDS[mode]}")
@@ -1199,7 +1395,8 @@ class Rows:
     def turn(self, det, f):
         """How the files turn the gap, from the honest read: its line on what answers the gap, else what follows
         the gap's first sentence on its gap line, or none."""
-        o = (det.get("outreach") or {}).get("text", "")
+        o = det.get("outreach") or {}
+        o = "" if map_work.in_people(o.get("path")) else o.get("text", "")  # his notes on a person are never read here
         lines = [x for e in (messages(o) if o else []) if e.get("priv") for x in e.get("lines", [])]
         line = next((x for x in lines if TURN_LINE.search(x)), "")
         if line:
@@ -1232,10 +1429,12 @@ class Rows:
             out.append(f"Reword the {first.lower() if first.istitle() else first}{' ' + rest if rest else ''}")
         return out[:3]
 
-    def coach_chips(self, company, gap, ahead):
+    def coach_chips(self, company, gap, ahead, off=False):
+        """The coach's starter questions. A room left with no round on once they cancelled or moved one (off) has no
+        last round to ask about."""
         out = ["What will they probe from the gap?" if gap else "What will they probe?", f"Which story answers why {company}?",
                "Run a 2 minute drill from the posting"]
-        return out + (["Run a timed case"] if ahead else ["How did the last round go?"])
+        return out + (["Run a timed case"] if ahead else [] if off else ["How did the last round go?"])
 
 
 # ---------- the parts of ui ----------
@@ -1263,59 +1462,23 @@ def _n(n, one_word, many=None):
     return f"{n} {one_word if n == 1 else (many or one_word + 's')}"
 
 
-def _count_notes(views, order, rows, today):
-    c = {s: len(order[s]) for s in order}
-    v = lambda s: [views[i] for i in order[s]]
-    notes = {}
-    unjudged = sum(1 for x in v("decide") if not x["short"].get("judged"))
-    notes["decide"] = (f"{_n(c['decide'], 'role')}: {unjudged} not judged yet and {c['decide'] - unjudged} the judge says pass. "
-                       "Pass takes them off your list.") if c["decide"] else "None waits to be decided."
-    by_v = {w: sum(1 for x in v("build") if x["short"].get("verdict") == w) for w in ("clean", "honest stretch", "stretch")}
-    notes["build"] = (f"{_n(c['build'], 'role')} judged to build: {by_v['clean']} clean, {by_v['honest stretch']} honest stretch, "
-                      f"{by_v['stretch']} stretch.") if c["build"] else "None waits to be built."
-    if c["send"]:
-        notes["send"] = f"{_n(c['send'], 'role')} built and not sent yet."
-    else:
-        notes["send"] = "None today." + (f" {_last_sent(views, today)}" if _last_sent(views, today) else "")
-    held = sum(1 for x in v("sent") if HOLD_LINE.search(str(x.get("next") or "")))
-    notes["sent"] = (f"{_n(c['sent'] - held, 'role')} sent with no news yet" + (f", and {held} on hold." if held else "."))
-    theirs = sum(1 for x in v("replied") if x["short"].get("theirs"))
-    notes["replied"] = (f"{_n(c['replied'], 'role')} that replied: {c['replied'] - theirs} {'waits' if c['replied'] - theirs == 1 else 'wait'} "
-                        f"on you and {theirs} on them." if theirs else f"{_n(c['replied'], 'role')} that replied and wait on you.")
-    quiet = sum(1 for x in v("interview") if x["short"].get("quiet"))
-    notes["interview"] = f"{_n(c['interview'] - quiet, 'room')} open" + (f" and {quiet} quiet." if quiet else ".")
-    notes["moving"] = f"{_n(c['moving'], 'role')}: {_n(c['interview'], 'room')} and {_n(c['replied'], 'reply', 'replies')}."
-    notes["rejected"] = f"{_n(c['rejected'], 'role')} rejected."
-    notes["noresponse"] = f"{_n(c['noresponse'], 'role')} sent with no news for {rows.no_response_days} days."
-    notes["closed"] = f"{_n(c['closed'], 'role')} closed, parked or withdrawn."
-    days = sorted(x["day"] for x in v("scouted") if x["day"])
-    notes["scouted"] = (f"{_n(c['scouted'], 'role')} set aside before a build, found from {dm(days[0], today)} to {dm(days[-1], today)}."
-                        if days else f"{_n(c['scouted'], 'role')} set aside before a build.")
-    days = sorted(x["day"] for x in v("stale") if x["day"])
-    notes["stale"] = (f"{_n(c['stale'], 'role')} found from {dm(days[0], today)} to {dm(days[-1], today)}, no longer offered after "
-                      f"{rows.stale_days} days with no decision." if days else f"{_n(c['stale'], 'role')} older than {rows.stale_days} days.")
-    notes["all"] = f"Every record. The stages above add up to these {c['all']}."
-    return c, notes
-
-
-def _last_sent(views, today):
-    sent = [(x["sent"], x["short"]["company"]) for x in views.values() if x.get("sent")]
-    if not sent:
-        return ""
-    day = max(d for d, _ in sent)
-    names = sorted({c for d, c in sent if d == day})
-    return f"The last went in on {dm(day, today)}: {', '.join(names[:4])}{' and more' if len(names) > 4 else ''}."
+# The switch a press of a Setup card needs before it can run, drawn on the card as its box: the address the mail read
+# looks for (map_work.mail_waits), so the card that links Gmail asks it on the page and no chat asks it (K5 of T27 session 5)
+PRESS_BOX = {"replies-read": "replies.mailbox"}
+TIMER_LABEL = "Set it up for me"  # the one label of the press that makes a timer, as Settings and Home say it (piece 4 of T27 session 5)
 
 
 def _setup(data):
-    """The Setup cards: a step a session can do is one press, a step only he can do keeps its words."""
+    """The Setup cards: a step a session can do is one press, a step only he can do keeps its words. A card that names
+    a press (press of config/setup.toml) gets that action by its own label, with the box of the switch it needs."""
     out = []
+    labels = {a.get("id"): a.get("label") for a in (data.get("work") or {}).get("actions", []) if isinstance(a, dict)}
     for c in (data.get("controls") or {}).get("setup", []):
         card = {"id": c.get("id"), "title": c.get("title", ""), "sub": c.get("gives", ""), "need": c.get("need", "")}
         if c.get("need") == "optional":
             card["optional"] = True
         if c.get("job"):
-            card["press"] = {"p": "make-timer", "id": c["id"], "label": "Make the timer", "action": "make-timer",
+            card["press"] = {"p": "make-timer", "id": c["id"], "label": TIMER_LABEL, "action": "make-timer",
                              "args": {"job": c["job"]}}
             if c.get("note"):  # a timer card has no step to show, so its note (when it runs) joins the line under its title
                 card["sub"] = one(f"{card['sub']} {plain(str(c['note']))}")
@@ -1325,7 +1488,14 @@ def _setup(data):
             how = plain(re.sub(r"\s*The page:\s*https://\S+", "", note).replace(link.group(0), "") if link else note)
             card["how"] = one(f"In {c.get('where', '')}: {how}" if c.get("where") else how)
             text = str(c.get("text") or "").strip()
-            if text.startswith("https://") and not re.search(r"\s", text) and not link:
+            act = str(c.get("press") or "").strip()
+            if act:  # an action pressed on the card, by its own label, never a line to type
+                card["press"] = {"p": act, "id": c["id"], "label": labels.get(act) or act, "action": act, "args": {}}
+                if act in PRESS_BOX:
+                    card["box"] = PRESS_BOX[act]
+            if str(c.get("switch") or "").strip():  # a switch of the app is turned on, never pasted, so its name shows
+                card["switch"] = str(c["switch"]).strip()
+            elif text.startswith("https://") and not re.search(r"\s", text) and not link:
                 link = re.match(r"\S+", text)  # a link is opened, never copied to paste
             elif text:
                 card["copy"] = text
@@ -1342,29 +1512,21 @@ def _live_case():
     return own if own.exists() else ROOT / "archive" / "skills" / "live-case" / "SKILL.md"
 
 
-def _mail_last(a):
-    """Home's mail line: the last read, then the morning timer once it is made. Never "Last read Never ran"."""
-    last = str(a.get("last") or "")
-    line = f"Last read {last}." if last and not last.startswith(("Never", "Its record")) else "Not read yet."
-    return line + (f" It reads again {a['when'].replace('daily ', 'each morning ')}." if a.get("timer") and a.get("when") else "")
-
-
 def _agent_by(data, aid):
     return next((a for a in (data.get("now") or {}).get("agents", []) if a.get("id") == aid), {})
 
 
 def _log_runs(job):
-    """(runs, the last run's day and time) from the start lines of a job's logs."""
-    d = map_work.run_job.LOGS / job
-    runs, last = 0, None
-    for f in sorted(d.glob("????-??-??.log")) if d.is_dir() else []:
-        try:
-            found = re.findall(rf"^== (\d{{4}}-\d{{2}}-\d{{2}} \d{{2}}:\d{{2}}):\d{{2}} {re.escape(job)} (?!done|failed)", f.read_text(encoding="utf-8"), re.M)
-        except OSError:
-            continue
-        runs += len(found)
-        last = found[-1] if found else last
-    return runs, last
+    """(runs, the last run's day and time) from the start lines of a job's logs. A run skipped for a held lease ran
+    nothing, as the press timer's runs of 13 and 14 Nov at 11:09 did, so it is left out (S1 of T27 session 5)."""
+    found = [t for t, word, tail in map_work._log_lines(job) if word == "start" and not re.search(r"^skipped:", tail, re.M)]
+    return len(found), found[-1].strftime("%Y-%m-%d %H:%M") if found else None
+
+
+def _cap_line(s):
+    """A line as a sentence: its first letter in capitals and a stop at its end, or ''."""
+    s = str(s or "").strip()
+    return "" if not s else s[:1].upper() + s[1:] + ("" if s[-1] in ".!?" else ".")
 
 
 def _when(s, today):
@@ -1373,100 +1535,13 @@ def _when(s, today):
     return f"{dm(m.group(1), today)} {m.group(2)}" if m else dm(s, today)
 
 
-def _presses(ledger, action):
-    got = [e for e in ledger if e.get("action") == action]
-    done = [e for e in got if e.get("status") == "done"]
-    return got, done
-
-
-AGENT_CARDS = (  # the agents the design keeps on Settings, as audit.md section 4 decided and he said yes to on card e43.
-    # The third field is the audit's word (Kept, Changed, New), a record of the redesign: the page no longer shows it.
-    ("find", "Find on the boards", "Kept", "Reads public company job sites each morning and puts new roles on To decide.",
-     "A daily timer.", "To decide.", "No.", "It runs on the smallest model."),
-    ("judge", "Judge", "Kept", "Scores a role against your profile and writes the verdict and the gap.",
-     "Your Judge press, or links you paste.", "To build.", "Yes, inside Ask about this role.", ""),
-    ("build", "Build", "Changed", "Writes the CV, the letter and the messages, then runs the panel and the reviewer.",
-     "Build on the record, or Judge and build.", "The record's files, then the send.", "Yes, Ask about this role.",
-     "The record then lists the files it made and how the role goes in."),
-    ("submit", "Send in Chrome", "Changed", "Fills and sends forms in your Chrome, then logs the send. It stops for a sign-in, a code, a CAPTCHA or an upload.",
-     "A line you paste into a session. The record gives it behind More.", "Each role's record, and you for sign-ins.", "No.",
-     "Each role says how it goes in."),
-    ("replies", "Read my mail", "Kept", "Reads your hiring mail, read only, and logs replies, invites and rejections.",
-     "Your press on Home, or a session.", "Each role's record, and an invite to its room.", "No.", ""),
-    ("interview", "Interview coach", "Changed", "The prep pack, the debrief, a case and a drill.",
-     "Prepare me and Debrief on a room.", "The room, its record and your daily training page.", "Yes, Ask the coach.",
-     "Each room has its own coach chat."),
-    ("role-chat", "Ask about this role", "New", "Why the verdict, reword a line, a form answer, or your answer to a recruiter.",
-     "You, on any record.", "You, and the presses it offers.", "It is the chat.", "It answers on the page. Nothing of it is saved."),
-    ("coach-chat", "Ask the coach", "New", "What they will probe, which story answers which question, a drill from the posting, a timed case.",
-     "You, on a room.", "You, Prepare me and Debrief.", "It is the chat.", "It answers on the page. Nothing of it is saved."),
-    ("diagnose", "Weekly diagnosis", "Kept", "Reads the week and writes 3 to 7 findings on the work, the writing and the personal touch.",
-     "A session, until its timer is made.", "Insights.", "No.", ""),
-    ("improve", "Improvement worker", "Kept", "Builds one improvement at a time and tests it before it is kept.",
-     "Do them in order on Insights.", "The system, then the done list.", "No.", ""),
-)
-AGENT_BEHIND = (
-    ("sweep", "Sweep", "Kept", "Moves sent roles with no news to No response.", "Every session start.", "No response.", "No.",
-     "It leaves your tabs as they are."),
-    ("pickup", "Run your presses", "Changed", "Runs what you press.", "A session you open, and its timer once its setup step is done.",
-     "Each role's record and each press's result.", "No.", "Runs your presses at the session you open, and on its timer once that is made."),
-    ("rules", "Your rules and profile", "Kept", "The facts, rules and stories every agent reads. They become the chats' instructions.",
-     "Read by every agent.", "Every agent.", "No.", ""),
-    ("probe", "Probe", "Kept", "Tests whether a press can start a run at once through the Claude app.", "An optional setup step.",
-     "Run your presses.", "No.", ""),
-)
-RETIRED = (
-    ("Apply what you saved, hourly", "Retired as a timer. Each session you open applies your saves first."),
-    ("Your presses", "Retired as an agent card. Each press now shows its own state."),
-    ("Reply mode", "Folded into Ask about this role, as Draft my answer. Its rules go with it."),
-    ("Reviewer", "Folded into Build. It shows as one line on the record."),
-    ("Judge panel", "Folded into Build. It shows as one score line on the record."),
-    ("LinkedIn and Lenny's search", "Folded into Find as the press Look in my LinkedIn saved list. It needs Chrome and a session."),
-    ("The sweep's own daily timer", "Retired once its Desktop task is gone. The sweep at every session start does the work."),
-    ("Live case", "Your skill stays. The coach chat carries it as its case mode."),
-)
-STATUS_WORD = {"SCOUTED": "Set aside", "TO BUILD": "To build", "BUILT": "To send", "SENT": "Sent", "REPLIED": "Replied",
-               "INTERVIEW": "Interview", "OFFER": "Offer", "REJECTED": "Rejected", "NO RESPONSE": "No response"}
-
-
-def _press_stages(a):
-    """Where a press works, in the page's stage words: To decide for a found role, then the statuses its from allows."""
-    words = ["To decide"] if "radar_id" in (a.get("args") or {}) else []
-    words += [STATUS_WORD.get(s, s.title()) for s in a.get("from") or []]
-    return ", ".join(words) if words else ("Any role." if a.get("rows") else "Not tied to a role.")
-
-
-def _press_list(data):
-    """Every press of the closed list, in its order, for Settings, Every press: what it does, where its button sits,
-    the stages it works on, its part and whether it needs Chrome. When it runs is drawn live by the page."""
-    names = {p.get("id"): p.get("name") for p in (data.get("work") or {}).get("parts", [])}
-    return [{"id": a["id"], "label": BTN_WORDS.get(a["id"], a.get("label", "")), "does": a.get("does", ""), "sits": a.get("sits", ""),
-             "stages": _press_stages(a), "part": names.get(a.get("part"), a.get("part", "")), "chrome": bool(a.get("chrome"))}
-            for a in (data.get("work") or {}).get("actions", [])]
-
-
 def _base(f):
     return f.rsplit("/", 1)[-1]
 
 
-def _part_uses(data):
-    """{part id: one line} of the presses, files and skills each part uses, from config/parts.toml."""
-    labels = {a.get("id"): BTN_WORDS.get(a.get("id"), a.get("label", "")) for a in (data.get("work") or {}).get("actions", [])}
-    out = {}
-    for p in (data.get("work") or {}).get("parts", []):
-        bits = []
-        for key, word, show in (("actions", "Presses", lambda x: labels.get(x, x)), ("files", "Files", _base), ("skills", "Skills", str)):
-            got = [show(x) for x in p.get(key) or []]
-            if got:
-                bits.append(f"{word}: {', '.join(got)}.")
-        if bits:
-            out[p.get("id")] = " ".join(bits)
-    return out
-
-
-RULE_WORDS = {"05-cv-templates.md": ("Your CV template", "How every CV is laid out: the page, the profile for each lane and the fixes."),
+RULE_WORDS = {"05-cv-templates.md": ("Your CV template", "How every CV is laid out: the page, the profile line for each kind of role you aim at and the fixes."),
               "06-cover-letter-templates.md": ("Your letter template", "How every letter is built: its shape, its length and its fixes."),
-              "03-writing-style.md": ("Your writing rules", "The style law every CV, letter, message and form answer keeps."),
+              "03-writing-style.md": ("Your writing rules", "The writing rules every CV, letter, message and form answer keeps."),
               "09-voice.md": ("Your voice", "How a message or a letter is made to sound like you.")}
 
 
@@ -1482,19 +1557,6 @@ def _rules(data):
         t, s = RULE_WORDS[_base(path)]
         out.append({"path": path, "t": t, "s": s, "part": part.get("id", "")})
     return out
-
-
-BTN_WORDS = {"add-judge": "Just judge", "replies-read": "Read my mail", "prep": "Prepare me", "debrief": "Debrief",
-             "make-timer": "Make the timer", "judge-row": "Judge again", "pass-row": "Pass"}  # the template's BTN, the words on the button
-FLOW = (
-    ("Found", (("Find on the boards", "find"), ("Look in my LinkedIn saved list", "find"), ("Links you paste", None))),
-    ("Judged", (("Judge", "judge"),)),
-    ("Built", (("Build", "build"), ("with the panel and the reviewer inside", "build"))),
-    ("Sent", (("Send in Chrome", "submit"), ("or you", None))),
-    ("Replied", (("Read my mail", "replies"), ("Ask about this role", "role-chat"))),
-    ("Interview", (("Interview coach", "interview"), ("Ask the coach", "coach-chat"))),
-    ("Outcome", (("What happened", None), ("the sweep after the quiet days", "sweep"), ("the weekly diagnosis learns from it", "diagnose"))),
-)
 
 
 def _press_timer(data):
@@ -1518,134 +1580,6 @@ def _timer_at(data):
         return []
     start, end = int(m[2]) * 60 + int(m[3]), int(m[4]) * 60 + int(m[5])
     return [f"{t // 60:02d}:{t % 60:02d}" for t in range(start, end + 1, int(m[1]) * 60)]
-
-
-def run_label(data, action):
-    """The label of a press that runs an agent: the next timer run when the press timer would run it, else the
-    session he opens, as the line beside it says once he presses."""
-    a = next((x for x in (data.get("work") or {}).get("actions", []) if x.get("id") == action), {})
-    return "Run on the next timer" if a.get("timer_ok") and _press_timer(data) is not None else "Run at my next session"
-
-
-def _agents(data, rows, views, today):
-    led = rows.ledger
-    find_runs, find_last = _log_runs("find")
-    radar_all = data.get("radar_all")
-    if radar_all is None:  # a build with no Radar sheet beside it counts the open rows it holds
-        radar_all = [d.get("fields") or {} for d in rows.details.values() if d.get("sheet") == "Radar"]
-    found = [r for r in radar_all if str(r.get("found_via") or "").lower().startswith("boards")]
-    taken = sum(1 for r in found if r.get("pipeline_id"))
-    passed = sum(1 for r in found if str(r.get("decision") or "").lower().startswith("pass"))
-    judged_p, judged_done = _presses(led, "judge")
-    built = [d for d in rows.details.values() if d.get("sheet") != "Radar" and (d.get("cv") or d.get("outreach") or d.get("letter"))]
-    built_days = sorted({iso((d.get("fields") or {}).get("date_added")) for d in built} - {None})
-    last_built = built_days[-1] if built_days else None
-    last_built_names = sorted({one((d.get("fields") or {}).get("company"), 40) for d in built
-                               if iso((d.get("fields") or {}).get("date_added")) == last_built})
-    build_p, _ = _presses(led, "build")
-    senders = {"you": 0, "claude": 0}
-    claude_days = []
-    for i, d in rows.details.items():
-        f = d.get("fields") or {}
-        if d.get("sheet") != "Radar" and f.get("sent_date"):
-            who = rows.sender(i, f)
-            if who in senders:
-                senders[who] += 1
-                if who == "claude":
-                    claude_days.append(iso(f.get("sent_date")))
-    claude_days = sorted(x for x in claude_days if x)
-    reads, _ = _presses(led, "replies-read")
-    preps, _ = _presses(led, "prep")
-    debriefs, _ = _presses(led, "debrief")
-    diag = (data.get("system") or {}).get("diagnosis") or {}
-    diag_runs = len(list((map_work.run_job.LOGS / "diagnose").glob("????-??-??.json"))) if (map_work.run_job.LOGS / "diagnose").is_dir() else 0
-    done_imps = _done_improvements()
-    sweep = _agent_by(data, "sweep")
-    noresp = sum(1 for v in views.values() if v["short"]["stage"] == "noresponse")
-    all_led = [e for e in led if e.get("status") in ("done", "refused", "failed")]
-    probe_card = next((c for c in (data.get("controls") or {}).get("setup", []) if c.get("id") == "host-probe"), None)
-    last_of = lambda es: _when(max((str(e.get("finished") or "") for e in es), default=""), today)
-    stats = {
-        "find": (_agent_by(data, "find").get("last") or (f"{_when(find_last, today)}" if find_last else "Never ran."),
-                 f"{_n(find_runs, 'run')} on record, {_n(len(found), 'role')} found: {passed} passed, {taken} taken."),
-        "judge": (last_of(judged_done) or "Never ran.", f"{_n(len(judged_p), 'press', 'presses')}, {len(judged_done)} done."),
-        "build": (f"{dm(last_built, today)}: {', '.join(last_built_names[:4])}." if last_built else "Never ran.",
-                  f"{_n(len(built), 'role')} built in all. The Build press ran {_n(len(build_p), 'time')}."),
-        "submit": (f"{dm(claude_days[-1], today)}." if claude_days else "Never ran.",
-                   f"{_n(senders['claude'], 'send')} by Claude in Chrome and {senders['you']} by you on record."),
-        "replies": (_agent_by(data, "replies").get("last") or "Never ran.", f"{_n(len(reads), 'press', 'presses')} on record."),
-        "interview": (last_of(preps + debriefs) or "Prepare me and Debrief have not run yet.",
-                      f"Prepare me pressed {_n(len(preps), 'time')}, Debrief {_n(len(debriefs), 'time')}."),
-        "role-chat": ("", "It lives on the page."),
-        "coach-chat": ("", "It lives on the page."),
-        "diagnose": (f"{_when(diag.get('made'), today)}, {_n(len(diag.get('findings') or []), 'finding')}." if diag else "Never ran.",
-                     f"{_n(diag_runs, 'run')} on record."),
-        "improve": (f"{dm(done_imps[-1], today)}." if done_imps else "Never ran.",
-                    f"{len(done_imps)} done from {dm(done_imps[0], today)} to {dm(done_imps[-1], today)}." if done_imps else "None done yet."),
-        "sweep": (sweep.get("last") or "Never ran.", f"{_n(noresp, 'role')} in No response now."),
-        "pickup": (_when(_log_runs("pickup")[1], today) or last_of(all_led) or "Never ran.",
-                   f"{_n(len(all_led), 'press', 'presses')} run so far."
-                   + (f" The last one ran {last_of(all_led)}." if _log_runs("pickup")[1] and all_led else "")),
-        "rules": ("Read in every judge and build.", "Always."),
-        "probe": ("Not run yet." if probe_card else "Its setup step is done.",
-                  f"Its setup step is open since {dm(probe_card.get('added'), today)}." if probe_card else "Done."),
-    }
-    buttons = {
-        "find": [{"p": "run-agent", "label": run_label(data, "find-now"), "action": "find-now"},
-                 {"p": "linkedin-saved", "label": "Look in my LinkedIn saved list", "action": "scrape-saved"}],
-        "replies": [{"p": "read-mail", "label": "Read my mail", "action": "replies-read"}],
-        "diagnose": [{"p": "run-agent", "label": run_label(data, "diagnose"), "action": "diagnose"}],
-    }
-
-    def card(c):
-        aid, name, _audit, what, starts, hands, chat, why = c
-        last, used = stats.get(aid, ("", ""))
-        out = {"id": aid, "name": name, "what": what, "starts": starts, "hands": hands, "last": last,
-               "used": used, "chat": chat, "why": why}
-        if aid in buttons:
-            out["buttons"] = buttons[aid]
-        a = _agent_by(data, aid)
-        if aid == "find" and a.get("when"):
-            out["starts"] = f"A daily timer, {a['when'].replace('daily ', '')}."
-        if aid == "sweep" and _sweep_timer(data):
-            out["starts"] = f"Every session start, and its own timer, {_sweep_timer(data)}."
-        if aid == "diagnose":
-            job = next((j for j in (data.get("now") or {}).get("jobs", []) if j.get("job") == "diagnose"), {})
-            out["starts"] = (f"Its timer, {job['timer'].split(', ', 1)[-1]}, or a session." if str(job.get("timer", "")).startswith("Desktop")
-                             else "A session, until its timer is made.")
-        if aid == "pickup":
-            when = _press_timer(data)
-            job = next((j for j in (data.get("now") or {}).get("jobs", []) if j.get("job") == "pickup"), {})
-            if when is not None:
-                out["starts"] = f"A session you open, and its timer, {when}." if when else "A session you open, and its timer."
-                out["why"] = "Runs your presses at the session you open, and on its timer each press whose line says the next timer run."
-            elif str(job.get("timer", "")).startswith("Desktop"):
-                out["starts"] = "A session you open. Its timer is made and switched off, so it runs nothing now."
-                out["why"] = "Runs your presses at the session you open."
-        return out
-
-    return {"cap": "From a found role to an outcome, with the agent at each step. Then the ones that work behind your tabs, "
-                   "and the ones retired or folded in.",
-            "flow": [{"n": n, "a": [list(x) for x in a]} for n, a in FLOW],
-            "cards": [card(c) for c in AGENT_CARDS], "behind": [card(c) for c in AGENT_BEHIND],
-            "retired": [list(x) for x in RETIRED if not (x[0].startswith("The sweep's own") and _sweep_timer(data))],
-            "presses": _press_list(data), "uses": _part_uses(data)}
-
-
-def _sweep_timer(data):
-    """When the sweep's own Desktop task still runs, its time, such as daily at 08:30, else ''. While it runs, the sweep
-    shows it in Behind the scenes and it is not listed as retired, since a Setup card still tunes it."""
-    job = next((j for j in (data.get("now") or {}).get("jobs", []) if j.get("job") == "sweep"), {})
-    return job["timer"].split(", ", 1)[-1] if str(job.get("timer", "")).startswith("Desktop") else ""
-
-
-def _done_improvements():
-    """The days of the improvements done, from archive/improvements.md, oldest first."""
-    try:
-        text = (ROOT / "archive" / "improvements.md").read_text(encoding="utf-8")
-    except OSError:
-        return []
-    return sorted(d for d in (iso(m.group(1)) for m in re.finditer(r"\|\s*done\s*\|\s*(\d{4}-\d{2}-\d{2})", text)) if d)
 
 
 def corpus(cells):
@@ -1707,6 +1641,7 @@ WORD_PART = map_work.WORDS_PART  # the part those two boxes save his words on
 
 
 def _controls(data, rows, today):
+    import usage_facts  # what a press or a timer uses of his Claude plan, read here, as map_work reads it
     sw = {}
     for p in (data.get("controls") or {}).get("parts", []):
         for s in p.get("switches", []):
@@ -1723,11 +1658,42 @@ def _controls(data, rows, today):
     places = [_pattern_words(x, place_words) for x in raw("find.locations", []) or []]
     setup = {c.get("id"): c.get("title", "") for c in (data.get("controls") or {}).get("setup", [])}
 
+    timed = {t.get("job"): t for t in (data.get("work") or {}).get("timers", []) if isinstance(t, dict)}
+    press_on = on("schedule.pickup.enabled") and str((jobs.get("pickup") or {}).get("timer", "")).startswith("Desktop")
+
+    def rides(job):
+        j = jobs.get(job) or {}
+        return (j.get("ride") or (map_work.run_job.JOBS.get(job) or {}).get("ride")) == map_work.RIDE
+
+    def ride_line(job):
+        """The line of a job that rides on the press timer (T27 session 2): that it runs with the press timer, when, and
+        its own last run as map_work.timers reads it, never a timer or a setup step of its own. Pause, its own switch
+        or a press timer that is off says so first, since it runs nothing then. A late or waiting job says why."""
+        j, t = jobs.get(job) or {}, timed.get(job) or {}
+        when = str(j.get("when") or (map_work.run_job.JOBS.get(job) or {}).get("when") or "")
+        when = re.sub(r",?\s*with the press timer's (first run)", r", at its \1", when)
+        when = re.sub(r"^\s*with each run of the press timer\s*$", "at each of its runs", when)
+        when = re.sub(r",?\s*with the press timer\b", "", when).strip(" ,")
+        last = str(t.get("last") or "")
+        last = f"Last run {dm(last, today) if last.endswith(' 00:00') else _when(last, today)}." if last else "It has not run yet."
+        if "schedule.enabled" in sw and not on("schedule.enabled"):
+            return one(f"Paused, so it runs nothing. {last}")
+        if f"schedule.{job}.enabled" in sw and not on(f"schedule.{job}.enabled"):
+            return one(f"Off, so it runs nothing. {last}")
+        if not press_on:
+            made = str((jobs.get("pickup") or {}).get("timer", "")).startswith("Desktop")
+            return one(f"Runs with the press timer, which is {'off' if made else 'not made yet'}, so it runs nothing now. {last}")
+        why = "Late: the press timer ran after it was due." if t.get("late") else (_cap_line(t.get("line")) if t.get("waits") else "")
+        return one(f"Runs with the press timer{', ' + when if when else ''}. {last} {why}")
+
     def timer_line(job, ran):
         """The control's line: its timer and when the work last ran, ran being one time with no state word, or ''. A
-        timer that Pause or its own switch keeps off says so first, since it runs nothing then."""
+        timer that Pause or its own switch keeps off says so first, since it runs nothing then. A job that rides on the
+        press timer reads ride_line. running, a timed run that still runs (F1 of T27 session 5), leaves as done does."""
+        if rides(job):
+            return ride_line(job)
         j = jobs.get(job) or {}
-        ran = re.sub(r",\s*(?:on|off|done|failed|refused|skipped)$", "", str(ran or "").strip())
+        ran = re.sub(r",\s*(?:on|off|done|failed|refused|skipped|running)$", "", str(ran or "").strip())
         ran = "" if ran.lower() in ("never ran", "never", "not run yet.") else ran
         if str(j.get("timer", "")).startswith("Desktop"):
             when = j["timer"].split(", ", 1)[-1]
@@ -1741,46 +1707,179 @@ def _controls(data, rows, today):
         line = "No timer exists yet, so it waits for a session you open."
         if card:
             line += f" The setup step {card} makes it."
-        return line + (f" Last run {ran}." if ran else "")
+        # with no timer, a run came from a chat, so the line says so (G6 of the check before the merge of T27 session 2)
+        return line + (f" Last run {ran}, from a chat." if ran else "")
+
+    def model_line():
+        """The model the press timer's last run logged (run_job.last_model, carried on its job row), or Not known yet."""
+        m = (jobs.get("pickup") or {}).get("model")
+        if isinstance(m, dict) and str(m.get("model") or "").strip():
+            at = _when(m.get("at"), today)
+            return f"The model of its last run: {one(m['model'], 60)}{', logged ' + at if at else ''}."
+        return "The model of its last run: Not known yet."
+
+    def apply_line():
+        """Apply what you saved (schedule.apply.enabled), with the press timer since T27 session 2: when a save applies,
+        and what still waits for his yes in a chat, as card e39 ruled."""
+        chat = "A change to your facts or to a part still waits for your yes in a chat."
+        if "schedule.enabled" in sw and not on("schedule.enabled"):
+            return f"Paused, so what you save waits for a chat. {chat}"
+        if not on("schedule.apply.enabled"):
+            return f"Off, so what you save waits for a chat. {chat}"
+        if not press_on:
+            return f"The press timer is off, so what you save waits for a chat. {chat}"
+        times = _timer_at(data)
+        gap = re.match(r"every (\d+) hours?", _press_timer(data) or "")
+        at = f", at {', '.join(times[:-1])} or {times[-1]}" if len(times) > 1 else f", at {times[0]}" if times else ""
+        within = f" within {gap.group(1)} hours" if gap else ""
+        return f"A switch, a decision or a setup tick you save applies{within}, at the press timer's next run{at}. {chat}"
+
+    def every_line():
+        """How often the press timer runs, its switch schedule.pickup.every (interface 3 of T27 session 5). The app holds
+        the time its task was made with, which the timer's row says, so a new time reaches the timer only when Set it up
+        for me runs again in a chat in the Claude app, and until then the line says the time it still runs on."""
+        how = ("Set it up for me runs again in a chat in the Claude app, which changes the timer's time when the app's tool "
+               "can and says so when it cannot.")
+        timer = str((jobs.get("pickup") or {}).get("timer", ""))
+        if not timer.startswith("Desktop"):
+            return "When the press timer runs. Set it up for me makes it with this time, in a chat in the Claude app."
+        runs, want = (timer.split(", ", 1)[1] if ", " in timer else ""), str(raw("schedule.pickup.every") or "").strip()
+        if runs and want and want != runs:
+            return f"When the press timer runs. It still runs {runs}, the time it was made with, until {how}"
+        return f"When the press timer runs. A new time reaches the timer when {how}"
+
+    def days_line(days):
+        """Days as he reads them: 9 Nov, 8 Nov and 9 Nov, or 7 Nov, 8 Nov and 9 Nov."""
+        said = [dm(d, today) for d in days]
+        return said[0] if len(said) == 1 else f"{', '.join(said[:-1])} and {said[-1]}"
+
+    # the optional card Keep computer awake (config/setup.toml keep-awake) while it is still on Setup: a missed day points to it
+    keep_card = any(isinstance(c, dict) and c.get("id") == "keep-awake" for c in (data.get("controls") or {}).get("setup") or [])
+
+    def missed_line(job):
+        """The days of the last map_work.MISSED_DAYS a timer did not run, under its row (A5 of T27 session 4), from its
+        row of map_work.timers. Every job rides on the press timer, so its days are said once, under The press timer, and
+        a job that rides keeps only its own line: for the weekly read this week's read (A5 again, 14 Nov). A job with a
+        timer of its own, none today, says its own days. Nothing while it runs nothing, being off or waiting on the press
+        timer, and nothing for a model with no missed days on record. A missed day points to the card Keep computer awake
+        while it waits on Setup, and no longer once he ticked it and a chat removed it."""
+        t = timed.get(job) or {}
+        if "missed" not in t or not t.get("on") or t.get("waits") or not (t.get("timer") or t.get("ride")):
+            return ""
+        if t.get("ride") and not press_on:
+            return ""
+        days = [d for d in t.get("missed") or [] if isinstance(d, str)]
+        n = map_work.MISSED_DAYS
+        line = "" if t.get("ride") else (f"Missed in the last {n} days: {days_line(days)}."
+                                         + (" Keep computer awake, on Setup, may help." if keep_card else "") if days
+                                         else f"No day missed in the last {n}.")
+        week = t.get("week") if isinstance(t.get("week"), dict) else None
+        if job == "diagnose":
+            at = str((week or {}).get("at") or "")
+            line = (f"This week's read is under way since {_when(at, today)}. " if week and week.get("how") == "under way" else
+                    f"This week's read: {dm(at[:10], today)}. " if week else "No read yet this week. ") + line
+        return line.strip()
+
+    def keep_line(job):
+        """What keeps a timer running (map_work.KEEP_LINE), under the press timer always, and under a job with a timer of its
+        own. A job that rides on the press timer runs when it runs, so it never says the line again (A5 again, 14 Nov)."""
+        t = timed.get(job) or {}
+        return map_work.KEEP_LINE if job == map_work.RIDE or (t.get("timer") and not t.get("ride")) else ""
+
+    def find_run_line():
+        """When Find roles runs on its own, for the Finding roles group, and that the saved list (B4 of T27 session 4) and
+        Look on every channel (improvement i25, 14 Nov) run only when he presses them. From the find's switch, Pause all
+        and the press timer it rides on."""
+        saved = "Your LinkedIn saved list and Look on every channel run only when you press them, with Chrome open."
+        if "schedule.enabled" in sw and not on("schedule.enabled"):
+            why = "Pause all is on, so Find roles runs only when you press it."
+        elif "schedule.find.enabled" in sw and not on("schedule.find.enabled"):
+            why = "Find roles is off, so it runs only when you press it."
+        elif rides("find") and not press_on:
+            made = str((jobs.get("pickup") or {}).get("timer", "")).startswith("Desktop")
+            why = f"Find roles runs only when you press it, since the press timer is {'off' if made else 'not made yet'}."
+        else:
+            why = "Find roles runs on its own each day, at the press timer's first run."
+        return f"{why} {saved}"
 
     diag_made = ((data.get("system") or {}).get("diagnosis") or {}).get("made")
+    sweep, mail = _agent_by(data, "sweep"), _agent_by(data, "replies")
+    timer_jobs = {"presses": "pickup", "find": "find", "sweep": "sweep", "replies": "replies", "diagnose": "diagnose", "apply": "apply"}
     return {
+        "findRun": find_run_line(),
         "titles": [_pattern_words(x, role_words) for x in raw("find.title_patterns", []) or []],
         "titlesNot": [_pattern_words(x, role_words) for x in raw("find.title_exclude", []) or []],
         "places": places,
-        "placesShort": f"{', '.join(places[:6])} and {len(places) - 6} more." if len(places) > 6 else ", ".join(places),
+        # an empty list lets every place through (scripts/find.py rx, scripts/ats.py), as a friend's kit starts
+        "placesShort": (f"{', '.join(places[:6])} and {len(places) - 6} more." if len(places) > 6 else ", ".join(places)) if places
+                       else "No place is listed, so Find roles keeps a role in any place.",
         "placesOn": on("find.board_location_filter"),
-        "remote": _remote_line(data, us, today),
+        "remote": _remote_line(data, us, today, raw("find.remote_outside", []) or []),
         "placesNote": _places_note(imps),
         "usOnly": [_pattern_words(x, place_words) for x in raw("find.remote_outside", []) or []],
         "noResponse": "Days after a role is sent, with no news, before it moves to No response.",
         "noResponseDays": rows.no_response_days,
         "pause": "Stops what runs on its own timer. What you press still runs in your sessions.",
         "paused": not on("schedule.enabled") if "schedule.enabled" in sw else False,
-        "presses": timer_line("pickup", _when(_log_runs("pickup")[1] if str((jobs.get("pickup") or {}).get("timer", "")).startswith("Desktop")
-                                              else max((str(e.get("finished") or "") for e in rows.ledger
-                                                        if e.get("status") in ("done", "refused", "failed")), default=""), today)),
+        "presses": one(timer_line("pickup", _when(_log_runs("pickup")[1] if str((jobs.get("pickup") or {}).get("timer", "")).startswith("Desktop")
+                                                  else max((str(e.get("finished") or "") for e in rows.ledger
+                                                            if e.get("status") in ("done", "refused", "failed")), default=""), today))
+                       + " " + model_line()),
         "pressesOn": on("schedule.pickup.enabled"),
+        "pressesEvery": every_line(),
         "find": timer_line("find", find.get("last")),
         "findOn": on("schedule.find.enabled"),
-        "diagnose": timer_line("diagnose", diag.get("last")) + (f" A session ran it on {_when(diag_made, today)}." if diag_made else ""),
+        "diagnose": timer_line("diagnose", diag.get("last")) + (f" A session ran it on {_when(diag_made, today)}." if diag_made and not rides("diagnose") else ""),
         "diagnoseOn": on("schedule.diagnose.enabled"),
+        "sweep": timer_line("sweep", sweep.get("last")),
+        "sweepWhat": "Moves a role you sent to No response when no news came for the days you set.",
+        "replies": timer_line("replies", mail.get("last")),
+        "repliesWhat": "Reads your hiring mail, read only, and logs replies, interviews and rejections on your roles.",
+        "apply": apply_line(),
+        "applyWhat": "Applies what you save on this page with the press timer.",
         "values": "What the judge and the find do with a role in each of these sectors. Ask me first waits for your "
-                  "yes or no before a build. Go ahead but tell me builds it with the flag stated. Never builds nothing.",
-        "keys": {"titles": list(WORD_KEYS["Titles"]), "places": list(WORD_KEYS["Places"]),
+                  "yes or no before a build. Go ahead builds it. Go ahead but tell me builds it with the flag stated. "
+                  "Never means the role is not built.",
+        "readOnly": "Claude reads your hiring mail and never sends, drafts or labels it. These three stay as they are, whatever you set.",
+        # under each timer: the days it missed, and the line on what keeps it running, both said once under The press
+        # timer, since every job rides on it (A5 of T27 session 4, settled again on 14 Nov)
+        **{f"{key}Missed": missed_line(job) for key, job in timer_jobs.items()},
+        **{f"{key}Keep": keep_line(job) for key, job in timer_jobs.items()},
+        # what each timer's job uses of his Claude plan, by what it does, and the lines said once on the timers card: the
+        # facts of config/usage_facts.toml with their days, what the daily cap counts, and the press timer's runs that found
+        # nothing to run (T27 session 4, from scripts/usage_facts.py)
+        **{f"{key}Uses": usage_facts.timer_line(job, today) for key, job in timer_jobs.items()},
+        "usesOnce": usage_facts.once_lines(raw("actions.daily_cap"), today) if raw("actions.daily_cap") is not None else [],
+        "usesIdle": usage_facts.idle_line(),
+        # the controls of T27 session 4 (B3, B4): every switch but the pattern lists, and the Finding roles presses
+        "keys": {"findRun": [], "titles": list(WORD_KEYS["Titles"]), "places": list(WORD_KEYS["Places"]),
+                 "findDays": ["find.posted_within_days"], "findCap": ["find.cap_per_run"], "findStale": ["find.radar_stale_days"],
+                 "workday": ["find.workday_live"], "channels": ["find.channels"],
                  "noResponse": ["replies.no_response_days"], "pause": ["schedule.enabled"],
-                 "presses": ["schedule.pickup.enabled"], "find": ["schedule.find.enabled"],
-                 "diagnose": ["schedule.diagnose.enabled"], "values": [k for k in sw if str(k).startswith("values.")]},
+                 "presses": ["schedule.pickup.enabled"], "pressesEvery": ["schedule.pickup.every"], "find": ["schedule.find.enabled"],
+                 "diagnose": ["schedule.diagnose.enabled"], "sweep": ["schedule.sweep.enabled"],
+                 "replies": ["schedule.replies.enabled"], "apply": ["schedule.apply.enabled"],
+                 "values": [k for k in sw if str(k).startswith("values.")],
+                 "mailbox": ["replies.mailbox"], "mailDays": ["replies.window_days"],
+                 "readOnly": ["replies.mode", "replies.send", "replies.draft"],
+                 "cvPages": ["build.cv_pages"], "easyCap": ["submit.easy_apply_daily_cap"], "rowsChat": ["submit.rows_per_session"],
+                 "tries": ["submit.max_failed_submits"], "linkedinPause": ["submit.linkedin_fetch_pause_ms"],
+                 "buttonsRun": ["actions.enabled"], "dailyCap": ["actions.daily_cap"], "staleHours": ["actions.stale_hours"]},
     }
 
 
-def _remote_line(data, us, today):
-    """The Places card's line on US-only remote roles: his word on it, what the find does today, and the improvement
-    that changes it."""
+def _remote_line(data, us, today, outside):
+    """The Places card's line on US-only remote roles: his word on it, what the find does today with the places of
+    find.remote_outside (outside), and the improvement that changes it. With none, as a friend's kit has it, the find
+    keeps every remote role (scripts/find.py), so the line says so (13 Nov, the check before the merge of session 1 of T27).
+    A role listed only in US places that lands comes in as Medium (improvement i12, 14 Nov), and the line says that too."""
     r = next((x for x in (data.get("now") or {}).get("rulings", []) if re.search(r"\bUS remote\b", str(x.get("title") or ""))
               and x.get("ruled_on")), None)
     said = (f"Remote roles stay unless the posting clearly requires the US, your word of {dm(r['ruled_on'], today)}. " if r else "")
+    if not outside:
+        return one(said + "Today the find keeps every remote role, whatever places it lists.")
     return one(said + "Today the find drops a remote role listed only in US places only when its posting says you must be in the US."
+               + " One that lands comes in as Medium, since High is for a role in your places."
                + (f" The improvement {us['title']} changes that." if us else ""))
 
 
@@ -1796,7 +1895,105 @@ def _places_note(imps):
 
 PLACE_MAX = 3  # mails Home asks Which role is this? about, newest first. The next waits until one is placed
 PLACE_DAYS = 30  # and only a mail of the last 30 days
-PLACE_KIND = {"rejection": "A rejection", "invite": "An invite", "receipt": "A receipt", "recruiter note": "A note"}
+PLACE_KIND = {"rejection": "A rejection", "invite": "An invite", "receipt": "A receipt", "recruiter note": "A note",
+              "cancel": "A cancel or a move"}
+# A mail step's line is its plain clause, which Home shows in display type, and the mail's subject comes apart under it in body
+# type with no mail address, each capped short (finding day-2 of the check of T27 session 4: a raw subject ran six lines)
+HEAD_MAX, SUBJECT_MAX = 100, 120
+MAIL_ADDRESS = re.compile(r"\s*[<(\[]?\s*[\w.+%-]+@[\w-]+(?:\.[\w-]+)+\s*[>)\]]?")
+
+
+def no_address(text, limit=SUBJECT_MAX):
+    """A mail's words with every mail address taken out, with the bracket around it, on one line cut before limit."""
+    s = re.sub(r"\(\s*\)|<\s*>|\[\s*\]", "", MAIL_ADDRESS.sub(" ", str(text or "")))
+    return one(s, limit).strip(" ,;:")
+
+
+def sender_of(text):
+    """Who a mail is from, as he reads it: the name its From line gives, else the site of its address, never the address."""
+    name = no_address(text, 60).strip(" \"'()[]")
+    m = re.search(r"@([\w-]+(?:\.[\w-]+)+)", str(text or ""))
+    return name or (m.group(1) if m else "someone")
+
+
+TALKING = {"REPLIED", "INTERVIEW", "OFFER"}  # the roles they talk with him about, as scripts/replies.py TALKING
+# A role he ended after it went out, as scripts/replies.py ENDED: CLOSED with a sent_date (tracker.went_out). The mail read
+# writes nothing on it, so Home names a mail that may bring it back, of the kinds ENDED_HELD (_held).
+ENDED = "CLOSED"
+ENDED_HELD = ("invite", "cancel", "recruiter note")
+WHAT_HAPPENED = re.compile(r"(\d{4}-\d{2}-\d{2}):? What happened, ")  # his answer's dated line in notes, tracker.py outcome
+
+
+def answers_off(status, fields):
+    """The answers of What happened a row's status takes (whatFits, which holds no row) and this row does not, by the
+    tracker's own check with the row (tracker.outcome_problem): They replied and An interview invite on a role closed
+    before it went out, a CLOSED row with no sent_date (T27 session 3). They cancelled or moved it is left to the
+    room's own flag (cancel). [] for every other row."""
+    import tracker
+    s = str(status or "").strip().upper()
+    return [w for w in tracker.OUTCOMES if w != "CANCELLED" and not tracker.outcome_problem("", s, w)
+            and tracker.outcome_problem("", s, w, row=fields or {})]
+
+
+def cancel_takes(company, status, fields, at=None, today=None):
+    """Whether the tracker would take They cancelled or moved it on this row on today (the build's day), on the round
+    at place at of its rounds cell, by its own check (tracker.outcome_problem with the row), so the page offers the
+    answer only where the runner takes it on the round its press names."""
+    import tracker
+    try:
+        return not tracker.outcome_problem(company, str(status or "").upper(), "CANCELLED", row=fields or {}, at=at,
+                                           day=today.isoformat() if today else None)
+    except ValueError:  # a day on the row that is no day
+        return False
+
+
+def _held(rows, views, today):
+    """Home's line on a mail the mail read held on a role they talk with him about: [{id, day, line, kind}], one for each
+    role at Heard back, Interview or Offer whose mails of the last PLACE_DAYS days hold a cancel, a rejection or, on an
+    offer, an invite that wrote nothing, its newest, newest first. kind is that mail's kind. scripts/replies.py writes
+    none of them on such a role (TALKING), whatever its words, so the timer's read leaves no other trace. His What
+    happened on or after the mail's day answers it, and it leaves Home (reviewer finding 5 of T27 session 2, and the
+    recheck's doubter of 13 Nov). A cancel on a room whose cancel flag is on (the tracker would take They cancelled or
+    moved it on the round the page shows as next) also has pick CANCELLED, the answer its button opens What happened with, so
+    one Save logs it. The mail read never writes it, since
+    a cancel written from mail words can take Prepare me off a real interview (C3 of T27, settled again 13 Nov).
+    A role he ended after it went out (ENDED) is named the same way for its newest invite, cancel or note (ENDED_HELD)
+    by the same answered rule, since the mail read writes nothing on it and the company may want it back, as when it
+    asks to book again the call he ended the role over (T27 session 3). An invite there has pick
+    INTERVIEW, so its button opens What happened with An interview invite picked. A rejection or a receipt there asks
+    nothing, and a role closed before it went out is no role a mail is about."""
+    import tracker
+    out = []
+    for i, det in rows.details.items():
+        status = str(views[i]["short"].get("status") or "").upper() if i in views else ""
+        fields = det.get("fields") or {}
+        ended = status == ENDED and tracker.went_out(fields)
+        if status not in TALKING and not ended:
+            continue
+        answered = [d for d in (iso(x) for x in WHAT_HAPPENED.findall(str(fields.get("notes") or ""))) if d]
+        held = (lambda k: k in ENDED_HELD) if ended else (lambda k: k in ("cancel", "rejection") or (k == "invite" and status == "OFFER"))
+        days = [(iso(m.get("date")), m) for m in det.get("mails") or [] if isinstance(m, dict) and m.get("wrote") is None
+                and held(m.get("kind"))]
+        days = [(d, m) for d, m in days if d and 0 <= (today - d).days <= PLACE_DAYS and not any(a >= d for a in answered)]
+        if not days:
+            continue
+        day, m = max(days, key=lambda x: x[0])
+        company = views[i]["short"].get("company") or ""
+        if ended:
+            line = f"{company} wrote about the role you ended, and it may come back."
+        elif m["kind"] == "cancel":
+            line = f"They wrote about cancelling or moving {'your interview' if status == 'INTERVIEW' else 'a call'} with {company}."
+        elif m["kind"] == "rejection":
+            line = f"{company} wrote, and it may be a no. The role stays open until you say what happened."
+        else:
+            line = f"{company} wrote about a call, and your offer stays as it is."
+        out.append({"id": i, "day": day.isoformat(), "line": one(line, HEAD_MAX), "subject": no_address(m.get("subject")),
+                    "kind": m["kind"]})
+        if m["kind"] == "cancel" and status == "INTERVIEW" and views[i]["short"].get("cancel"):
+            out[-1]["pick"] = "CANCELLED"  # the room's own flag, so Home and the room offer the cancel on the same rooms
+        elif ended and m["kind"] == "invite":
+            out[-1]["pick"] = "INTERVIEW"  # the tracker takes An interview invite on a role he ended after it went out
+    return sorted(out, key=lambda c: c["day"], reverse=True)
 
 
 def _place(data, views, today):
@@ -1813,41 +2010,14 @@ def _place(data, views, today):
                 if r in views and views[r]["short"].get("status") in fits]
         if not rows or not day or (today - day).days > PLACE_DAYS:
             continue
-        sender = re.sub(r"\s*<[^>]*>\s*$", "", m["from"]).strip(' "') or m["from"]
-        out.append({"id": m["id"], "rows": rows,
-                    "line": one(f"{PLACE_KIND.get(m['kind'], 'A mail')} from {sender}, {dm(day, today)}: {m['subject']}", 160)})
+        out.append({"id": m["id"], "rows": rows, "subject": no_address(m["subject"]),
+                    "line": one(f"{PLACE_KIND.get(m['kind'], 'A mail')} from {sender_of(m['from'])}, {dm(day, today)}.", HEAD_MAX)})
         if len(out) == PLACE_MAX:
             break
     return out
 
 
-def _system(data, rows, views, today):
-    checks = (data.get("system") or {}).get("checks") or []
-    passed = sum(c.get("result") == "pass" for c in checks)
-    failing = [c.get("check", "") for c in checks if c.get("result") != "pass"]
-    ran = _when(checks[0].get("ran_at"), today) if checks else ""
-    line = (f"{passed} of {len(checks)} pass." + (f" Failing: {', '.join(failing)}." if failing else "") + f" Last run {ran}."
-            if checks else "No check has run yet.")
-    parts = {p.get("id"): p for p in (data.get("work") or {}).get("parts", [])}
-    timers = [j for j in (data.get("now") or {}).get("jobs", []) if str(j.get("timer", "")).startswith("Desktop")]
-    timer_line = " ".join(f"{AGENT_NAME.get(j['job'], j['job'])}: {j['timer'].split(', ', 1)[-1]}." for j in timers) or "No timer made yet."
-    led = [e for e in rows.ledger if e.get("status") in ("done", "refused", "failed")]
-    sweep = _agent_by(data, "sweep")
-    noresp = sum(1 for v in views.values() if v["short"]["stage"] == "noresponse")
-    return [
-        ["Checks", line, "run-checks", "Run checks", "checks"],
-        ["Your records", f"Every role you see in Applications, {len(views)} in all.", "", "", ""],
-        ["This page", f"Built {_when(data.get('as_of'), today) or 'now'}.", "", "", ""],
-        ["Run your presses", f"{_n(len(led), 'press', 'presses')} run so far." if led else "No press has run yet.", "", "", ""],
-        ["The timers", timer_line, "", "", ""],
-        ["The sweep", f"Runs at every session start. Last run {sweep.get('last', 'never')}. {_n(noresp, 'role')} in No response.", "", "", ""],
-        ["The starter kit", first_sentence((parts.get("kit") or {}).get("does", "")) or "Not on record.", "run-agent", "Make a kit", "make-kit"],
-    ]
-
-
-AGENT_NAME = {"sweep": "The sweep", "find": "The morning find", "apply": "Apply what you saved", "pickup": "Run your presses",
-              "diagnose": "The Monday diagnosis", "replies": "The morning mail read"}
-TABLE_TITLES = {"Lane": ("By lane", "Lane"), "CV preset": ("By the CV preset", "The CV's contact block"),
+TABLE_TITLES = {"Lane": ("By kind of role", "Kind of role"), "CV preset": ("By CV header", "The CV's contact block"),
                 "ATS tier": ("By how it went in", "The application site"), "Route": ("By route", "Where you applied")}
 TIER_WORDS = {"green": "Claude can send", "amber": "One step from you", "red": "Needs your account", "unknown": "Not known",
               "no link": "No link on record", "not recorded": "Not on record"}
@@ -1890,16 +2060,11 @@ def system_plain(text):
     return one(words_plain(days_plain(s)))
 
 
-def _insights(data, today, views=None, order=None):
+def _insights(data, views=None, order=None):
+    """ui.insights: the findings of the last diagnosis still open, each with its own press, and the tables of what got
+    replies. page_system writes the week's line and the improvements itself."""
     sysd = data.get("system") or {}
     diag = sysd.get("diagnosis") or {}
-    facts = diag.get("facts") or {}
-    week = re.sub(r"^\d{4}-W", "Week ", str(diag.get("week") or ""))
-    cap = ""
-    if diag:
-        moved = ", ".join(f"{facts[k]} to {k.rsplit(', ', 1)[-1]}" for k in facts if k.startswith("rows moved this week") and facts[k])
-        cap = one(f"{week}, made {_when(diag.get('made'), today)}. {_n(int(facts.get('sends') or 0), 'send')} and "
-                  f"{_n(int(facts.get('builds') or 0), 'build')}" + (f". Roles moved: {moved}." if moved else "."))
     findings = []
     for f in diag.get("findings") or []:
         if f.get("promoted"):
@@ -1907,10 +2072,6 @@ def _insights(data, today, views=None, order=None):
         findings.append({"id": f.get("id"), "area": f.get("area", ""), "title": system_plain(f.get("title", "")),
                          "shows": system_plain(f.get("evidence", "")), "todo": system_plain(f.get("proposal", "")),
                          "act": _finding_act(f, views, order)})
-    imps = (data.get("work") or {}).get("improvements", [])
-    done = _done_improvements()
-    improve_cap = (f"{_n(len(done), 'improvement')} done from {dm(done[0], today)} to {dm(done[-1], today)}. "
-                   if done else "") + (f"These {len(imps)} remain, in order." if imps else "None remains.")
     out_t = sysd.get("outcomes") or {}
     tables = []
     for t in out_t.get("tables") or []:
@@ -1924,35 +2085,7 @@ def _insights(data, today, views=None, order=None):
                 got[k] += int(r[k] or 0) if len(r) > k and str(r[k]).isdigit() else 0
         note = TIER_NOTE if t.get("title") == "ATS tier" else system_plain(t.get("note", ""))
         tables.append({"title": title, "col": col, "note": note, "rows": list(merged.values())})
-    total = out_t.get("total") or [0, 0, 0]
-
-    def improvement(m):
-        out = {"id": m.get("id"), "title": m.get("title", ""), "gains": system_plain(m.get("gains", "")),
-               "test": stop(system_plain(m.get("test", "")))}
-        if map_work.too_new(m, data.get("as_of")):  # run_action.py refuses its press today, so the page offers none
-            out["wait"] = "It is new today, so press it on tomorrow's page."
-        else:
-            out["act"] = {"p": "do-one", "label": "Do this one", "action": "improve", "args": {"improvement": m.get("id")}}
-        return out
-
-    return {"weekCap": cap, "findings": findings, "improveCap": improve_cap,
-            "improvements": [improvement(m) for m in imps],
-            "replies": {"cap": one(f"{_n(total[0], 'send')}, {total[1]} positive, {total[2]} rejected. {out_t.get('note', '')}")
-                        if out_t else "", "tables": tables}}
-
-
-def _run_sum(summaries):
-    """One line for many runs that each said, say, 12 judged: 2 clean, 5 honest stretch: the counts added up, or ''
-    when the runs do not all say it the same way."""
-    total, parts, head = 0, {}, None
-    for s in summaries:
-        m = re.match(r"(\d+) (\w+): ([^.]*)\.", s)
-        if not m or (head and m.group(2) != head):
-            return ""
-        head, total = m.group(2), total + int(m.group(1))
-        for n, w in re.findall(r"(\d+) ([a-z][a-z ]*?)(?= \(|,|$)", m.group(3)):
-            parts[w] = parts.get(w, 0) + int(n)
-    return f"{total} {head}: {', '.join(f'{n} {w}' for w, n in parts.items())}." if head else ""
+    return {"findings": findings, "replies": {"tables": tables}}
 
 
 def _finding_act(f, views=None, order=None):
@@ -1965,7 +2098,7 @@ def _finding_act(f, views=None, order=None):
     if views and order and re.match(r"(?i)build\b", todo):
         text = f"{f.get('evidence', '')} {todo}"
         def names(i):
-            """The finding names this row: its company, and the place after it when it gives one, as in Amazon Dubai."""
+            """The finding names this row: its company, and the place after it when it gives one, as in Acme Dubai."""
             sh = views[i]["short"]
             m = re.search(rf"(?<!\w){re.escape(sh['company'].split(' (')[0])}(?!\w)(?:\s+([A-Z][a-z]+))?", text)
             return bool(m) and (not m.group(1) or m.group(1) in f"{sh.get('place', '')} {sh.get('role', '')}")
@@ -1980,72 +2113,6 @@ def _finding_act(f, views=None, order=None):
     return {"p": "do-finding", "label": "Do this", "action": "do-finding", "args": {"finding": f.get("id")}}
 
 
-PROMOTED = re.compile(r"\bd\d{8}-\d+ is now improvement i\d+:\s*")  # what promote says, with its codes
-
-
-def _working(rows, today):
-    """What Claude did lately, one line per kind of press, result and day, newest first. A group of many runs adds up
-    their results, a group of one press says its own. A refused press whose rows were all decided since is left out,
-    since nothing waits on it."""
-    groups = {}
-    for e in rows.ledger:
-        if e.get("status") not in ("done", "refused", "failed"):
-            continue
-        if e.get("status") != "done" and e.get("rows") and not any(str(r) in rows.details for r in e["rows"]):
-            continue
-        key = (e.get("action"), e.get("status"), str(e.get("finished") or "")[:10])
-        groups.setdefault(key, []).append(e)
-    ranked = sorted(groups.items(), key=lambda kv: max(str(e.get("finished") or "") for e in kv[1]), reverse=True)
-    out = []
-    for (action, status, _), es in ranked[:WORKING]:
-        label = rows.labels.get(action, action)
-        names = sorted({one((rows.details.get(str(r), {}).get("fields") or {}).get("company"), 40)
-                        for e in es for r in (e.get("rows") or []) if str(r) in rows.details} - {""})
-        what = f"{label}, {status}" + (f" for {', '.join(names)}" if 0 < len(names) <= 3 else "") + "."
-        runs = {}
-        for e in es:  # the judge presses one run took share its line, or its summary and its end. Every other press is its own run
-            key = (e.get("line") or (e.get("summary") or "", str(e.get("finished") or ""))) if action == "judge" else e.get("id")
-            runs.setdefault(key, e)
-        said = [plain(PROMOTED.sub("The finding is now an improvement: ", str(e.get("summary") or "")), 240) for e in runs.values()]
-        if len(es) == 1 or len(set(said)) == 1:
-            summary = said[0] if said else ""
-        else:
-            summary = _run_sum(said) or ""
-        when = _when(max(str(e.get("finished") or "") for e in es), today)
-        count = _n(len(es), "press", "presses") + (f", in {_n(len(runs), 'run')}" if 1 < len(runs) < len(es) else "")
-        out.append({"what": what, "when": one(f"{when}. {count}. {summary}" if summary else f"{when}. {count}.")})
-    return out
-
-
-def _stopped(data, today):
-    for a in (data.get("now") or {}).get("agents", []):
-        if a.get("late"):
-            action = a.get("action") or ""
-            label = run_label(data, action)
-            return {"id": a.get("id"), "name": a.get("name", ""), "line": one(f"{a.get('line', '').capitalize()}. Its last run: {a.get('last', 'never')}."),
-                    "hint": f"{label} catches up the missed run." if action else "A session looks at why.",
-                    "press": {"p": "run-agent", "label": label, "action": action} if action else None}
-    return None
-
-
-def _none_stopped(data):
-    """The line Home shows when no agent stopped: the last runs of the timed agents."""
-    if _stopped(data, None):
-        return ""
-    return "No agent has stopped."
-
-
-def _agent_runs(data):
-    """Home, Your agents: each timed agent with its last run, one line each. A run that ended done, or a timer that
-    handed on to its session (on), says its time alone; any other end keeps its word."""
-    out = []
-    for a in (data.get("now") or {}).get("agents", []):
-        last = str(a.get("last") or "")
-        if a.get("timer") and last and last.lower() != "never ran":
-            out.append({"name": a.get("name", a.get("id")), "last": re.sub(r", (done|on)$", "", last)})
-    return out
-
-
 def _ruling(data):
     for r in (data.get("now") or {}).get("rulings", []):
         if not r.get("ruled_on") and r.get("title"):
@@ -2057,7 +2124,10 @@ def _ruling(data):
 def _what_fits(data):
     """{the status a press sends as saw: [the answers of What happened the runner takes from it]}, with "" for an
     open Radar row. Read from the outcome action's from list and tracker.outcome_problem, the checks run_action.py
-    makes, so the page offers no answer that would be refused."""
+    makes, so the page offers no answer that the row's stage would refuse. The table holds no row, so They cancelled
+    or moved it shows on every room, and on a room with no round to mark the runner refuses it with the tracker's line.
+    The answers a row's status takes and the row does not, on a role closed before it went out, ride on the row as
+    whatOff (answers_off)."""
     import tracker
     action = next((a for a in (data.get("work") or {}).get("actions", []) if a.get("id") == "outcome"), None)
     if not action:
@@ -2111,7 +2181,7 @@ def _advice_act(c, views):
 
 def _advice(data, views, order, today):
     """ui.advice: the open cards with their press, what came of the ones he pressed, the ones he set aside, the
-    three Home leads with, the chat's suggestions and one caption. Empty when no advice was written yet."""
+    three Home leads with and the chat's suggestions. Empty when no advice was written yet."""
     import advice
     try:
         d = advice.read_latest() or {}
@@ -2139,17 +2209,14 @@ def _advice(data, views, order, today):
     home = [c["id"] for c in sorted((c for c in open_ if c["act"]), key=rank)[:ADVICE_HOME]]
     gone = [{"id": k, "title": v.get("title") or "A card no longer on record", "on": dm(v["on"], today) if v.get("on") else ""}
             for k, v in sorted(aside.items(), key=lambda kv: str(kv[1].get("on") or ""), reverse=True)][:20]
-    made = str(d.get("made") or "")
-    cap = one(f"Made {dm(made[:10], today)}. {_n(len(open_), 'card')} open, each with the numbers it rests on.") if made else ""
-    return {"cap": cap, "cards": open_, "done": came, "aside": gone, "home": home,
+    return {"cards": open_, "done": came, "aside": gone, "home": home,
             "chips": ["What should I do first this week", "Why do my rooms end where they end", "Which places answer me most"]}
 
 
 def _interviews(data, views, order, today):
     rooms = [i for i in order["interview"] if not views[i]["short"].get("quiet")]
     quiet = [i for i in order["interview"] if views[i]["short"].get("quiet")]
-    parts = {p.get("id"): p for p in (data.get("work") or {}).get("parts", [])}
-    past = []
+    past, keyed = [], []
     open_now = {views[i]["short"]["company"].split(" (")[0].lower() for i in order["interview"]}
     for r in (data.get("prepare") or {}).get("past", []):
         who = str(r.get("who") or "")
@@ -2164,24 +2231,32 @@ def _interviews(data, views, order, today):
         when = days_plain(str(r.get("date") or ""), today)
         when = re.sub(r"\b(\d{2})-(\d{2})\b", lambda m: dm(f"{today.year}-{m.group(1)}-{m.group(2)}", today) or m.group(0), when)
         past.append({"date": when, "who": one(r.get("who"), 160), "outcome": outcome or "Not on record."})
-    return {"rooms": rooms, "quiet": quiet,
-            "routeLine": one((parts.get("route") or {}).get("does", "Your daily training page.")), "past": past}
+        keyed.append((str(r.get("date") or "")[:10], past[-1]))
+    # a role that ended with rounds on record is a past interview too (T27 session 4: such a role, ended with one round on
+    # record, showed nowhere), unless the retro table has its company on the day of one of its rounds, as the retro row says more
+    retro = {(_company_key(r.get("who")), str(r.get("date") or "")[:10]) for r in (data.get("prepare") or {}).get("past", [])}
+    for i, v in views.items():
+        rounds, short = v["record"].get("rounds") or [], v["short"]
+        if short.get("stage") not in ENDED_WORDS or not rounds or i in order["interview"]:
+            continue
+        company = str(short.get("company") or "")
+        key = _company_key(company)
+        if key in open_now or any((key, r.get("at")) in retro for r in rounds):
+            continue
+        last = max(str(r.get("at") or "") for r in rounds)
+        n = len(rounds)
+        keyed.append((last, {"date": dm(last, today) or last, "who": one(f"{company}, {short['role']}" if short.get("role") else company, 160),
+                             "outcome": f"{ENDED_WORDS[short['stage']]} after {n} round{'' if n == 1 else 's'} on record."}))
+    keyed.sort(key=lambda x: x[0], reverse=True)  # newest first, as the retro table reads. A day that does not read goes last
+    return {"rooms": rooms, "quiet": quiet, "past": [p for _, p in keyed]}
 
 
-def _verdict_line(views, order, today):
-    bits = []
-    nxt = next((i for i in order["interview"] if views[i]["short"].get("next")), None)
-    if nxt:
-        s = views[nxt]["short"]
-        bits.append(f"{s['company']} is on {dm(s['next'], today, True)}.")
-    mine = [i for i in order["replied"] if not views[i]["short"].get("theirs")]
-    if mine:
-        bits.append(f"{_n(len(mine), 'reply', 'replies')} {'waits' if len(mine) == 1 else 'wait'} on you.")
-    if order["send"]:
-        bits.append(f"{_n(len(order['send']), 'built role')} {'waits' if len(order['send']) == 1 else 'wait'} to go in.")
-    if order["build"]:
-        bits.append(f"{_n(len(order['build']), 'judged role')} {'waits' if len(order['build']) == 1 else 'wait'} to be built.")
-    return " ".join(bits) or "Nothing waits on you."
+ENDED_WORDS = {"rejected": "Rejected", "noresponse": "No response", "closed": "Closed"}  # an ended role, as Past interviews says it
+
+
+def _company_key(who):
+    """The company a past interview names, in small letters, before its role in brackets or after a comma."""
+    return str(who or "").split(" (")[0].split(",")[0].strip().lower()
 
 
 CV_LEFT = "The CV on record is a PDF this page does not carry."
@@ -2226,13 +2301,14 @@ def _id_order(i):
 
 
 def build(data, today=None):
-    """DATA.ui. It also adds each row's record to its detail and puts data["pdfs"] beside it, as the docstring says."""
+    """ui, in the shape the docstring gives. It also adds each row's record to its detail and puts data["pdfs"] beside
+    it."""
     today = today or dt.date.today()
     rows = Rows(data, today)
     views = rows.view
     order = _order(views, today)
-    counts, notes = _count_notes(views, order, rows, today)
-    served = 1 + len(data.get("details") or {}) + 3  # the page, the chunks, profile.json, files.json and chat.json
+    counts = {s: len(order[s]) for s in order}  # each stage, moving and all, as long as its list
+    served = 1 + len(data.get("details") or {}) + 4  # the page, the chunks, profile.json, files.json, chat.json and roles_old.json
     weight = len(json.dumps([data.get("details"), [v["record"] for v in views.values()], data.get("work"),
                              data.get("profile")], default=str)) + RESERVE
     keep, pdf_note = _pdfs(rows, views, served, weight)
@@ -2279,29 +2355,15 @@ def build(data, today=None):
         short = dict(views[i]["short"])
         if i not in on_home:
             short.pop("homeSub", None)  # only a row Home shows carries its Home line
-        s = {k: v for k, v in short.items() if v not in (None, "", False) or (k == "judged" and i.startswith("R"))}
+        # a place is a number even at 0, the first round of a cell, which a test of holding something would drop
+        s = {k: v for k, v in short.items() if v not in (None, "", False) or (k == "judged" and i.startswith("R"))
+             or (k in ("cancelRound", "cancelAt") and type(v) is int)}
         if s["stage"] != "interview":
             s.pop("quiet", None)
         apps[i] = s
     setup = _setup(data)
-    insights = _insights(data, today, views, order)
-    advice_view = _advice(data, views, order, today)
-    agents = _agents(data, rows, views, today)
-    names = {c["id"]: c["name"] for c in agents["cards"] + agents["behind"]}
-    names.update({f["id"]: f["title"] for f in insights["findings"]})
-    names.update({m["id"]: m["title"] for m in insights["improvements"]})
-    names.update({c["id"]: c["title"] for c in setup})
-    qtext = {f"make-timer:{c['id']}": c["title"] for c in setup if c.get("press")}
-    qtext.update({f"do-finding:{f['id']}": f"Do this: {f['title']}" for f in insights["findings"] if f["act"]["p"] == "do-finding"})
-    home_setup = [c for c in setup if c.get("need") == "needed"]
-    replies_agent = _agent_by(data, "replies")
     return {
-        "asOf": dm(today, today),
-        "verdict": _verdict_line(views, order, today),
-        "routeUrl": (data.get("prepare") or {}).get("route", ""),
-        "preview": bool(data.get("preview")),
         "counts": counts,
-        "countNotes": notes,
         "order": order,
         "dateText": DATE_TEXT.pattern,
         "timerAt": _timer_at(data),
@@ -2310,26 +2372,18 @@ def build(data, today=None):
         "home": {"rooms": [i for i in order["interview"] if not views[i]["short"].get("quiet")],
                  "replied": [i for i in order["replied"] if not views[i]["short"].get("theirs")],
                  "build": order["build"][:HOME_BUILD],
-                 "buildMore": max(0, len(order["build"]) - HOME_BUILD),
                  "send": order["send"],
                  "place": _place(data, views, today),
-                 "sendNone": "" if order["send"] else _last_sent(views, today),
-                 "setup": home_setup,
-                 "working": _working(rows, today),
-                 "stopped": _stopped(data, today),
-                 "noneStopped": _none_stopped(data), "agentRuns": _agent_runs(data),
-                 "mailLast": _mail_last(replies_agent),
+                 "held": _held(rows, views, today),
+                 # the steps needed now, by the one flag of page_system: its card says needed, or an agent that is on waits on it
+                 "setup": [c for ps in [__import__("page_system")] for now in [ps._needed_now(data, ps.agents_file())] for c in setup if c.get("need") == "needed" or c.get("id") in now],
                  "ruling": _ruling(data)},
-        "agents": agents,
         "rules": _rules(data),
         "controls": _controls(data, rows, today),
         "setup": setup,
-        "system": _system(data, rows, views, today),
-        "insights": insights,
-        "advice": advice_view,
+        "insights": _insights(data, views, order),
+        "advice": _advice(data, views, order, today),
         "interviews": _interviews(data, views, order, today),
-        "names": names,
-        "qtext": qtext,
         "pdfNote": pdf_note,
         "whatFits": _what_fits(data),
     }
@@ -2353,7 +2407,7 @@ When you and {owner} agree what a judge, a build, one part, a change or Prepare 
 
 The rules below were written for sessions in {owner}'s repo. A command, a script or a file path in them is a session's, never theirs: never tell them to run one, and never say a thing is logged or changed. When a reply, a round or a send should go on their record, call offer_press with outcome, round-add or mark-sent, and {owner} presses it. Send in Chrome (send-chrome) is the press that has Claude send a built role, and only {owner} presses it.
 """
-COACH_FRAME = """You are Ask the coach, a chat on {owner}'s private control page, on one interview room. The person you talk with is {owner}: when you write to them, call them you. The room's record comes with each turn as JSON: the role, the gap the judge named, their rounds in their own words, the prep pack, the saved posting and the timeline.
+COACH_FRAME = """You are Ask the coach, a chat on {owner}'s private control page, on one interview room. The person you talk with is {owner}: when you write to them, call them you. The room's record comes with each turn as JSON: the role, the gap the judge named, their rounds in their own words, the prep pack, the saved posting and the timeline. A round marked cancelled was called off or moved by the company: it is history, never the round to prepare or debrief. Every round not marked is still a round, whenever it was written.
 
 What you do: say what the interviewers will probe from the gap, which of their stories answers which question, run a short drill from the posting, or run a timed case by the live case method below. Score an answer only against the rubric below. Every story you name comes from their stories and canon below, in that wording. Never invent a fact.
 

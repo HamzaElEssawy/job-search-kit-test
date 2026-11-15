@@ -1,0 +1,348 @@
+# The words of the new control page. scripts/page_words.py reads this file, and reword() applies it to every
+# sentence the model wrote. The model still writes the engine's old words, and the page shows the new ones.
+# Eight tables: [words], [files], [values], [outcomes], [cancelled], [flags], [regions] and [controls], and one list,
+# never_say. The reader stops on any other.
+# Nothing in this file is about one person. It holds words of the page and names of places. The one exception is
+# a block that opens on the comment Kept home: it names the owner's own work outside the engine, and the starter
+# kit leaves it out, up to the next blank line (scripts/export_kit.py drop_kept_home).
+
+# ---------------------------------------------------------------- never_say
+# The words a friend's page never says, as the kit's setup says to a new person in its rule on what they hear
+# (kit/commands/setup.md, tests/test_page_words.py holds the two equal). Each line the page writes says what the word
+# means instead, at its source, never by a pair: lane reads kind of role, canon your facts or your profile. A test over a
+# fresh kit's page finds none of them (tests/test_kit_words.py).
+never_say = ["lane", "canon", "repository", "connector", "artifact", "session"]
+
+# ---------------------------------------------------------------- [words]
+# Pairs of old and new, "old" = "new". Each old word is swapped as a whole word, exactly as it is written here,
+# capitals too, and the longest old word that fits wins. Text inside double quotes is never changed, and a
+# company, a role or a place of a row is never changed.
+# A pair stands here when the swap is right in the lines the page writes itself. A word that changes by where it
+# stands on the page is not a pair, and the screens say it themselves: the stage Sent reads Waiting for news, the
+# stage Moving reads Heard back, Stopped reads Late or Off, Say it in your words reads Correct this, Answer or Add
+# a note, and Build anyway on a role nobody judged reads Judge and build.
+# The gap of a role is written in the tracker in free words and goes through this list too. There a few pairs can
+# be wrong: room, session, Radar, Do this and Not now may mean something else, as in no room to show it or a fraud
+# tool named Radar. No gap on record held one on 11 Nov.
+[words]
+# interviews
+"Rooms open now" = "Open now"
+"Quiet rooms" = "Gone quiet"
+"Past rooms" = "Past interviews"
+"Prep this room" = "Prepare me"
+"Debrief this room" = "Debrief"
+"a room" = "an interview"
+"A room" = "An interview"
+"rooms" = "interviews"
+"Rooms" = "Interviews"
+"room" = "interview"
+"Room" = "Interview"
+"Passed to" = "Went through to"
+"Passed." = "Went through."
+# a press and a save
+"Queued" = "Waiting for Claude"
+"queued" = "pressed"
+"Take it back" = "Undo"
+"Saved, waits for a session" = "Saved, waiting for Claude"
+"Run on the next timer" = "Run it"
+"Tick all" = "Select all"
+"Show it here" = "Open"
+"Where it goes in" = "Open the form"
+"The whole record" = "Open the record"
+# advice, findings and improvements
+"What I see" = "Advice"
+"Not now" = "Hide for good"
+"Read it again" = "Write new advice"
+"Do this improvement" = "Build this"
+"Do this one" = "Build this"
+"Do this" = "Build this"
+"Do them in order" = "Build all in order"
+"Build one part" = "Build only one file"
+# the lists
+"Older than 30 days" = "Found over 30 days ago"
+"The judge says pass" = "Claude would pass"
+"Not judged yet" = "Not judged"
+"Radar rows" = "found roles"
+"Radar row" = "found role"
+"Radar" = "To decide"
+# the profile
+"Open facts" = "Facts to fill in"
+"open facts" = "facts to fill in"
+"Our top work" = "Applications that got answers"
+# the agents and what they are called
+"Your agents" = "Agents"
+"Every press" = "Every button"
+"Change this part" = "Teach it"
+"Find on the boards" = "Find roles"
+"Sweep" = "Mark no response"
+"Weekly diagnosis" = "Weekly read"
+"the weekly diagnosis" = "the weekly read"
+"Monday diagnosis" = "Monday read"
+"the diagnosis" = "the weekly read"
+"The diagnosis" = "The weekly read"
+"Improvement worker" = "Improve the system"
+"Read replies" = "Read my mail"
+"Run your presses" = "Run what you pressed"
+"Session start" = "Chat start"
+"The session rules" = "The rules at the start of a chat"
+"Your next steps" = "Waiting on you"
+# a chat was a session
+"A session you open" = "A new chat"
+"a session you open" = "a new chat"
+"the session you open" = "your next chat"
+"A session checks" = "Claude checks"
+"A session looks" = "Claude looks"
+"A session reads" = "Claude reads"
+"A session makes" = "Claude makes"
+"A session ran" = "Claude ran"
+"A session runs" = "Claude runs"
+"A session applies" = "Claude applies"
+"A session opens" = "Claude opens"
+"A session may" = "Claude may"
+"A session" = "A chat"
+"a session" = "a chat"
+"The session" = "The chat"
+"the session" = "the chat"
+"sessions" = "chats"
+"session" = "chat"
+# timers and setup
+"Desktop scheduled task" = "timer"
+"Desktop tasks" = "timers"
+"Desktop task" = "timer"
+"Only these places" = "Only my places"
+
+# ---------------------------------------------------------------- [files]
+# The plain name of a file, by its path or by its name alone. A sentence that names one of these files reads
+# the plain name. A file that is not here reads a file, and a bracket that only points at one leaves.
+# The two digit names 01 to 09 are read only inside code marks.
+[files]
+".claude/skills/job-application-assistant/SKILL.md" = "the index of the job files"
+".claude/skills/job-scraper/SKILL.md" = "the search instructions"
+"01-candidate-profile.md" = "your facts"
+"02-behavioral-profile.md" = "how you work"
+"03-writing-style.md" = "your writing rules"
+"04-job-evaluation.md" = "the gates, kinds of role and scores"
+"05-cv-templates.md" = "your CV template"
+"06-cover-letter-templates.md" = "your letter template"
+"07-interview-prep.md" = "the interview guide"
+"08-submit.md" = "the form rules"
+"09-voice.md" = "your voice"
+"01" = "your facts"
+"02" = "how you work"
+"03" = "your writing rules"
+"04" = "the gates, kinds of role and scores"
+"05" = "your CV template"
+"06" = "your letter template"
+"07" = "the interview guide"
+"08" = "the form rules"
+"09" = "your voice"
+"SKILL.md" = "the index of the job files"
+"apply.md" = "the apply instructions"
+"interview.md" = "the interview instructions"
+"replies.md" = "the mail instructions"
+"reviewer.md" = "the reviewer's instructions"
+"judge-panel.js" = "the judge panel's instructions"
+"search-queries.md" = "the search queries"
+"profile/README.md" = "the index of your profile"
+"tasks/README.md" = "the task list"
+"README.md" = "its notes"
+"CLAUDE.md" = "the project instructions"
+"stories.md" = "your stories"
+"rules.md" = "your standing rules"
+"own_words.md" = "your real words"
+"sessions_pass.md" = "the pass over past chats"
+"claims.toml" = "the evidence check"
+"presence.toml" = "the read of your LinkedIn and site"
+"page_changes.toml" = "the changes to your profile"
+"history.md" = "your history"
+"open_facts.toml" = "the facts to fill in"
+"me.toml" = "your name and contacts"
+"find.py" = "the find script"
+"ats.py" = "the job site reader"
+"build_cv.py" = "the CV builder"
+"panel.py" = "the panel recorder"
+"judge_panel_harness.mjs" = "the panel's test"
+"replies.py" = "the mail matcher"
+"tracker.py" = "the tracker script"
+"job_search_tracker.xlsx" = "the tracker"
+"personal_page.py" = "the profile reader"
+"history.py" = "the history page script"
+"control_page.py" = "the page builder"
+"control_page.html" = "the old page's copy"
+"map_now.py" = "the decisions reader"
+"map_work.py" = "the parts reader"
+"page_model.py" = "the page model"
+"page_data.py" = "the page data"
+"page_system.py" = "the page data"
+"page_words.py" = "the word list"
+"page_words.toml" = "the word list"
+"map_controls.py" = "the controls reader"
+"system_view.py" = "the checks runner"
+"parts.toml" = "the parts catalogue"
+"eyes.toml" = "your decisions"
+"setup.toml" = "the setup steps"
+"told.toml" = "what you were told"
+"map_handled.json" = "the applied switches"
+"part_changes.toml" = "the applied teachings"
+"run_action.py" = "the press runner"
+"actions.toml" = "the list of buttons"
+"session_start.py" = "the start step"
+"controls.toml" = "your switches"
+"controls.py" = "the switch setter"
+"run_job.py" = "the job runner"
+"portable.py" = "the script for any computer"
+"improvements.toml" = "the improvements list"
+"improvements.md" = "the finished improvements"
+"diagnose.py" = "the weekly read script"
+"advice.py" = "the advice writer"
+"export_kit.py" = "the kit maker"
+"export.toml" = "the kit's list of files"
+"ashby.txt" = "the Ashby company list"
+"greenhouse.txt" = "the Greenhouse company list"
+"lever.txt" = "the Lever company list"
+"personio.txt" = "the Personio company list"
+"recruitee.txt" = "the Recruitee company list"
+"smartrecruiters.txt" = "the SmartRecruiters company list"
+"teamtailor.txt" = "the Teamtailor company list"
+"workable.txt" = "the Workable company list"
+"workday.txt" = "the Workday company list"
+# A folder in code marks reads as its plain name here, and one with none reads a folder.
+"archive/" = "the archive"
+
+# ---------------------------------------------------------------- [values]
+# The four modes a sector of the values takes, with what the candidate reads for each.
+[values]
+ask = "Ask me first"
+flag = "Go ahead but tell me"
+build = "Go ahead"
+skip = "Never"
+
+# ---------------------------------------------------------------- [outcomes]
+# The nine answers of What happened, by the value the press sends.
+[outcomes]
+REPLIED = "They replied"
+INTERVIEW = "An interview invite"
+NEXT = "A next round"
+OFFER = "An offer"
+REJECTED = "A rejection"
+WITHDRAWN = "I withdrew"
+ENDED = "It ended"
+ANSWERED = "I answered"
+CANCELLED = "They cancelled or moved it"
+
+# ---------------------------------------------------------------- [cancelled]
+# The lines of an interview left with no round on once they cancelled or moved one (They cancelled or moved it,
+# above). The build writes them and the page writes the same ones the moment the candidate saves that answer, so both read
+# alike. {day} is the day the candidate said so. line is the room's line on Home and Interviews, short its line on Applications,
+# and mark the word under the round it marks.
+[cancelled]
+line = "Round cancelled or moved on {day}. Add an interview when they give a new day."
+short = "Round cancelled or moved {day}."
+mark = "Cancelled or moved on {day}."
+
+# ---------------------------------------------------------------- [flags]
+# The tag on a role that a sector of the values marks.
+[flags]
+gambling = "Gambling"
+crypto = "Crypto"
+investing = "Investing"
+
+# ---------------------------------------------------------------- [controls]
+# The controls of Settings, by the key the model gives each in ui.controls.keys, with the name the candidate reads, in the order
+# the page lists them. What each does and which switches it holds come from the model. A key group.<name> names the
+# group of the controls after it, up to the next group: the page folds each group on a phone, and on a laptop the
+# groups page_system.GROUPS_OPEN names stand open. Since T27 session 4 every switch shows here with its plain name, but
+# the pattern lists left to Every switch (map_controls.EVERY_SWITCH_ONLY), and each job goes by one name: its agent's,
+# with The press timer for the switch of the press timer, since that switch stops the timer and a chat still runs what
+# you pressed. A control of one switch reads as Every switch names it (map_controls.LABELS).
+[controls]
+"group.finding" = "Finding roles"
+findRun = "Look for roles now"
+titles = "Titles"
+places = "Places"
+findDays = "Posted within, in days"
+findCap = "New roles one find adds"
+findStale = "Days a found role is offered"
+workday = "Workday boards"
+channels = "Where Find roles looks"
+"group.timers" = "What runs on its own"
+pause = "Pause all"
+find = "Find roles"
+sweep = "Mark no response"
+replies = "Read my mail"
+diagnose = "Weekly read"
+apply = "Apply what you saved"
+presses = "The press timer"
+pressesEvery = "How often the press timer runs"
+"group.values" = "Your values"
+values = "Values"
+"group.mail" = "After you send"
+noResponse = "Days before No response"
+mailbox = "Your application address"
+mailDays = "Days the first read of your mail looks back"
+readOnly = "Read only"
+"group.sending" = "Building and sending"
+cvPages = "CV pages"
+easyCap = "Easy Apply sends a day"
+rowsChat = "Roles one Send in Chrome chat takes"
+tries = "Failed tries before a role waits on you"
+linkedinPause = "Pause between LinkedIn reads, in ms"
+"group.buttons" = "Your presses"
+buttonsRun = "Your presses run"
+dailyCap = "Claude runs a day"
+staleHours = "Hours a press with no role waits"
+
+# ---------------------------------------------------------------- [regions]
+# The region of a role, read from its place. Words are plain lower case letters with no accent, and each is read
+# as a whole word, so krakow fits the city as the Poles write it and us never fits Brussels. The first city or country a place names gives
+# the region (places). With none, the first wide word does (wide). With none, the last table does (last). A place
+# that no line fits is the region named in other. order is the order the page lists them in.
+[regions]
+order = ["Europe", "Gulf", "Egypt", "Asia Pacific", "Americas", "Remote", "Other"]
+other = "Other"
+
+[regions.places]
+Gulf = [
+  "riyadh", "saudi", "ksa", "dubai", "abu dhabi", "uae", "doha", "qatar", "jeddah", "oman", "muscat", "kuwait",
+  "bahrain", "sharjah", "khobar", "dhahran",
+]
+Egypt = ["cairo", "egypt", "giza", "eg", "sheikh zayed"]
+"Asia Pacific" = [
+  "kuala lumpur", "malaysia", "selangor", "petaling", "penang", "puchong", "cyberjaya", "shah alam", "damansara",
+  "bangsar", "singapore", "jakarta", "indonesia", "vietnam", "ho chi minh", "bangalore", "india", "thailand",
+  "tokyo", "japan", "hk", "hong kong", "kl", "australia", "sydney", "melbourne", "new zealand", "auckland",
+]
+Americas = [
+  "san francisco", "new york", "nyc", "usa", "us", "united states", "california", "seattle", "sunnyvale",
+  "mountain view", "brooklyn", "canada", "north america",
+]
+Europe = [
+  "belgium", "brussels", "antwerp", "ghent", "leuven", "namur", "mechelen", "wavre", "zaventem", "diegem",
+  "kortrijk", "waregem", "avelgem", "wallonia", "flemish", "flanders",
+  "netherlands", "amsterdam", "rotterdam", "utrecht", "eindhoven", "hague", "leiden", "hoofddorp", "amstelveen",
+  "groenlo", "apeldoorn", "heerlen", "vaassen", "boxmeer", "brabant", "amersfoort", "luxembourg",
+  "germany", "berlin", "munich", "hamburg", "frankfurt", "heidelberg", "darmstadt", "mannheim", "hannover",
+  "ratingen", "heilbronn", "karlsruhe", "cologne",
+  "france", "paris", "bordeaux", "grenoble", "spain", "barcelona", "madrid", "valencia", "girona",
+  "portugal", "lisbon", "porto", "italy", "milan", "vercelli",
+  "ireland", "dublin", "galway", "limerick", "nenagh", "cork",
+  "uk", "united kingdom", "england", "scotland", "london", "staines", "sheffield", "birmingham", "chester",
+  "norwich", "nottingham", "bournemouth", "belfast", "hertfordshire", "manchester", "winchester",
+  "denmark", "copenhagen", "aarhus", "billund", "herlev", "sweden", "stockholm", "solna", "huskvarna",
+  "norrkoping", "norway", "oslo", "lysaker", "finland", "helsinki", "espoo", "oulu", "turku", "raisio",
+  "estonia", "tallinn", "latvia", "riga", "lithuania", "vilnius",
+  "poland", "warsaw", "krakow", "gdansk", "poznan", "czech", "czechia", "prague", "brno",
+  "slovakia", "bratislava", "kosice", "austria", "vienna", "linz", "lebring",
+  "switzerland", "zurich", "zug", "lausanne", "liechtenstein", "schaan", "hungary", "budapest",
+  "romania", "bucharest", "bulgaria", "sofia", "serbia", "belgrade", "nis", "croatia", "zagreb", "vodnjan",
+  "slovenia", "ljubljana", "bosnia", "sarajevo", "greece", "athens", "thessaloniki", "ukraine", "odesa",
+]
+
+[regions.wide]
+Gulf = ["gulf", "gcc"]
+Egypt = ["mena"]
+"Asia Pacific" = ["sea", "apac", "southeast asia", "south east asia", "asia"]
+Europe = ["eu", "europe", "european", "emea", "benelux", "dach", "nordic", "nordics"]
+
+[regions.last]
+Remote = ["remote", "anywhere", "global", "worldwide", "home based"]

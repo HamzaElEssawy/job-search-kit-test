@@ -5,7 +5,7 @@ Usage
   python3 scripts/map_work.py record <id> <at> <sha> <note>          log one change to a part as applied, sha "none" when no file changed
   python3 scripts/map_work.py record <id> <at> <sha> <note> --gone   log one whose part left the catalogue
 
-A library as well. scripts/control_page.py imports it. build() is DATA.work, read from config/parts.toml,
+A library as well. scripts/control_page.py imports it. build() is the model's work, read from config/parts.toml,
 config/actions.toml, config/improvements.toml, config/part_changes.toml, config/boards/, the tracker and
 logs/actions/. parts(), actions() and improvements() stop with one line on a field that is unknown or wrong.
 apps() is the one list of every Pipeline, Archive and open Radar row, small enough to ride in the page, and
@@ -13,7 +13,13 @@ details() is the full record of each, written beside the page in chunk files the
 scripts/page_model.py adds the rest of each record to the same files. A record reads its links on the read side
 only: a CV in an old batch folder or in ~/Downloads reads as the build's own cv/main_<build_slug>.pdf when there
 is one, and a row with no saved posting of its own gets the saved posting file whose top names its link.
-timers() says which job that is on has not run on time.
+A row whose message file lies in network/, his notes on people, keeps the path of it and no text: no word of a
+people file rides in a record (in_people(), and tests/test_real_page.py holds it on his real records).
+A row at a status that ends a role carries no next step in its record. Its old next_action rides only as history,
+under before_it_closed as "Its last to-do, before it closed: <the line>" (closed_todo()), so the role chat and the
+page never read it as a to-do. The tracker keeps its cell, since no old row is rewritten.
+timers() says which job that is on has not run on time, and which waits since nothing runs it on its own.
+mail_waits() says what the mail read needs before it can run, or nothing.
 
 The page never gets a command or a prompt: page_actions() leaves them out, so a press can only name an action.
 Radar rows carry only the named fields, so no posting text and no next_action reaches the page. Only his
@@ -45,6 +51,7 @@ import controls  # noqa: E402
 import map_controls  # noqa: E402
 import portable  # noqa: E402
 import run_job  # noqa: E402
+import usage_facts  # noqa: E402
 
 PARTS_FILE = ROOT / "config" / "parts.toml"
 ACTIONS_FILE = ROOT / "config" / "actions.toml"
@@ -69,9 +76,10 @@ PART_TEXT = ("id", "name", "stage", "does", "in", "out", "view", "edit")
 PART_LISTS = ("switches", "files", "skills", "actions")
 PART_OPTIONAL = ("state", "link")
 ACTION_FIELDS = {"id", "label", "part", "kind", "needs_claude", "command", "prompt", "line", "args", "rows", "from",
-                 "limit_s", "writes_tracker", "refuse_held", "says", "timer_ok", "does", "sits", "chrome"}
+                 "limit_s", "writes_tracker", "refuse_held", "says", "timer_ok", "does", "chrome", "uses", "why_chat"}
 ACTION_TEXT = {"run": "command", "claude": "prompt", "copy": "line"}
-PAGE_ACTION = ("id", "label", "part", "kind", "needs_claude", "args", "from", "line", "rows", "timer_ok", "does", "sits", "chrome")  # never command or prompt
+PAGE_ACTION = ("id", "label", "part", "kind", "needs_claude", "args", "from", "line", "rows", "timer_ok", "does", "chrome",
+               "uses", "why_chat")  # never command or prompt
 IMPROVEMENT_FIELDS = ("id", "part", "title", "gains", "test", "source", "added")
 RECENT = 20  # ledger entries the page gets, a day's at actions.daily_cap. Older results reach it live from actions_done
 RADAR_SHOWN = 60  # open Radar rows Home gets in full, judged first, then best fit and newest. Applications lists every one
@@ -80,6 +88,7 @@ SKILL_DIR = ".claude/skills/job-application-assistant/"
 RULE_FILES = tuple(SKILL_DIR + f for f in ("05-cv-templates.md", "06-cover-letter-templates.md", "03-writing-style.md", "09-voice.md"))
 # the files Settings, Your rules, shows read only: they ride whole in files.json, which loads only when one opens
 CUT_S = 3 * 3600  # a ledger entry still running after this reads as cut off
+LIVE_CUT_S = 24 * 3600  # a claude line whose chat's process still lives reads as cut off after this
 CUT_OFF = "Cut off, press again."
 REVIEWER = re.compile(r"[^.|]*\breviewer\b(?!-)[^.|]*", re.I)  # not "reviewer-cited", which is a source
 HEADER = """# Changes he asked for in his own words on a part of the control page, each applied and committed by a session he
@@ -105,9 +114,11 @@ def parts():
     out, seen, stages = [], set(), {s for s, _ in STAGES}
     for n, r in enumerate(items, 1):
         where = f"{controls.rel(PARTS_FILE)} part {n}"
-        extra = set(r) - set(PART_TEXT) - set(PART_LISTS) - set(PART_OPTIONAL)
+        extra = set(r) - set(PART_TEXT) - set(PART_LISTS) - set(PART_OPTIONAL) - {PART_UNPROVEN}
         if extra:
             raise SystemExit(f"{where}: unknown field {', '.join(sorted(extra))}")
+        if PART_UNPROVEN in r:  # what no test or run has shown about it yet, and who can show it (B2 of T27)
+            r = dict(r, **{PART_UNPROVEN: _unproven(r[PART_UNPROVEN], where)})
         for k in PART_TEXT:
             if not isinstance(r.get(k), str) or not r[k].strip():
                 raise SystemExit(f"{where}: {k} is missing")
@@ -137,7 +148,7 @@ def actions():
         extra = set(a) - ACTION_FIELDS
         if extra:
             raise SystemExit(f"{where}: unknown field {', '.join(sorted(extra))}")
-        for k in ("id", "label", "part", "kind", "does", "sits"):  # does and sits draw Settings, Every press
+        for k in ("id", "label", "part", "kind", "does"):  # does is the line under each button in Settings, Agents
             if not isinstance(a.get(k), str) or not a[k].strip():
                 raise SystemExit(f"{where}: {k} is missing")
         if not isinstance(a.get("chrome", False), bool):
@@ -171,6 +182,19 @@ def actions():
                 raise SystemExit(f"{where}: the pattern of {name} does not compile: {e}")
         if "rows" in a and a["rows"] not in args:
             raise SystemExit(f"{where}: rows names {a['rows']!r}, which is not one of its args")
+        uses = a.get("uses")  # what a press uses of the Claude plan, by what it does (usage_facts.USES)
+        if not isinstance(uses, str) or not uses.strip():
+            raise SystemExit(f"{where}: uses is missing")
+        if uses not in usage_facts.USES:
+            raise SystemExit(f"{where}: uses is {uses!r}, it must be one of {', '.join(usage_facts.USES)}")
+        if a["kind"] == "claude" and uses == "none":
+            raise SystemExit(f"{where}: kind claude uses short, long or heaviest, since each starts Claude")
+        if a["kind"] != "claude" and uses != "none":
+            raise SystemExit(f"{where}: kind {a['kind']} uses none, since it starts no Claude")
+        why = a.get("why_chat")  # why a chat runs it and no timer, for a press that changes the system's files
+        if "why_chat" in a and (not isinstance(why, str) or not why.strip() or "\n" in why or a["timer_ok"]
+                                or a["kind"] != "claude"):
+            raise SystemExit(f"{where}: why_chat is one line, on a claude action no timer runs")
         out.append(dict(a))
     return out
 
@@ -187,10 +211,10 @@ def improvements():
     out, seen = [], set()
     for n, r in enumerate(items, 1):
         where = f"{controls.rel(IMPROVEMENTS_FILE)} improvement {n}"
-        extra = set(r) - set(IMPROVEMENT_FIELDS)
+        extra = set(r) - set(IMPROVEMENT_FIELDS) - set(IMPROVEMENT_OPTIONAL)
         if extra:
             raise SystemExit(f"{where}: unknown field {', '.join(sorted(extra))}")
-        for k in IMPROVEMENT_FIELDS:
+        for k in IMPROVEMENT_FIELDS + tuple(k for k in IMPROVEMENT_OPTIONAL if k in r):
             if not isinstance(r.get(k), str) or not r[k].strip():
                 raise SystemExit(f"{where}: {k} is missing")
         if not IMPROVEMENT_ID.match(r["id"]) or r["id"] in seen:
@@ -204,7 +228,7 @@ def improvements():
 
 def too_new(improvement, built):
     """True when an improvement from his words was added on the day of a page built at built, so its press waits
-    for the next day's page. run_action.py refuses such a press and page_model.py offers none."""
+    for the next day's page. run_action.py refuses such a press and page_system.py offers none."""
     return (str(improvement.get("source") or "").lower().startswith("his words")
             and str(built or "")[:10] <= str(improvement.get("added") or ""))
 
@@ -353,7 +377,11 @@ def ledger_dir():
 
 
 def is_cut(entry, now=None):
-    """A ledger entry that never closed: over 3 hours old, or a run action whose process is gone."""
+    """A ledger entry that never closed. A claude line that recorded the Claude session that claimed it ("session",
+    {"pid", "started"}) is cut when that session's process is gone, so a task chat of nine hours is not offered again
+    while it works. In the Claude app one process may hold many chats, so a live process does not prove the chat
+    lives: such a line is also cut after LIVE_CUT_S, a day. Any other entry is cut when over 3 hours old, and a run
+    action when its process is gone."""
     if entry.get("status") != "running":
         return False
     now = time.time() if now is None else now
@@ -361,10 +389,20 @@ def is_cut(entry, now=None):
         started = dt.datetime.strptime(str(entry.get("started")), "%Y-%m-%d %H:%M:%S").timestamp()
     except ValueError:
         return True
+    s = entry.get("session")
+    if entry.get("kind") == "claude" and isinstance(s, dict) and isinstance(s.get("pid"), int) and s["pid"] > 0:
+        return now - started > LIVE_CUT_S or not run_job._same_process(s["pid"], s.get("started"))
     if now - started > CUT_S:
         return True
     pid = entry.get("pid")  # an entry with no pid is judged by its age only, as os.kill(0, 0) left it on the Mac
     return entry.get("kind") == "run" and isinstance(pid, int) and pid > 0 and not portable.pid_alive(pid)
+
+
+def local_day():
+    """Today on the Mac's clock. radar_rows, not_pressed_again, press_reads, record and the cap count of
+    scripts/run_action.py (used_today) read it when they are given no day. Tests pin it, so a test that reads its day
+    after them holds when a run crosses midnight (F1 of the check of T27 session 5)."""
+    return dt.date.today()
 
 
 def ledger():
@@ -382,14 +420,27 @@ def ledger():
 
 
 def recent():
-    """The last entries of the ledger as the page reads them, newest first, with only the fields it reads."""
+    """The last entries of the ledger as the page reads them, newest first, with only the fields it reads. due says
+    what a due line ran (due_of), so the page names it Read my mail or The weekly read (DUE_NAMES)."""
     out = []
     for e in reversed(ledger()[-RECENT:]):
         cut = is_cut(e)
         out.append({"id": e["id"], "action": e.get("action", ""), "args": e.get("args") or {}, "at": e.get("at", ""),
                     "status": "cut" if cut else e.get("status", ""), "summary": CUT_OFF if cut else e.get("summary", ""),
-                    "finished": e.get("finished", "")})
+                    "finished": e.get("finished", ""), "due": due_of(e)})
     return out
+
+
+# What a due line of scripts/run_action.py was due for, by the one name of its job (T27 session 4, B3): the morning read
+# of his mail and the read of each week. A due line is no press of his, so the page names it by this and says the press
+# timer ran it. store.js DUE_WORDS holds the same two names, and a test holds them equal.
+DUE_NAMES = {"mail": "Read my mail", "diag": "The weekly read"}
+
+
+def due_of(entry):
+    """What a ledger entry was due for, mail or diag, when a due line made it and no press of his, else ''."""
+    d = entry.get("due")
+    return d if isinstance(d, str) and d in DUE_NAMES else ""
 
 
 def part_changes():
@@ -444,7 +495,7 @@ def radar_rows(wb, today=None):
     """(open rows, how many are stale). Only the named fields: the rule of find.py radar, undecided
     and not past find.radar_stale_days. build() cuts them to RADAR_SHOWN for the page."""
     import tracker
-    today = today or dt.date.today()
+    today = today or local_day()
     stale_days = controls.get("find.radar_stale_days", int)
     fresh, stale = [], 0
     for d in tracker.rows(wb["Radar"]):
@@ -478,17 +529,6 @@ def judged(d):
     """{on, verdict, line} when a judge wrote its verdict on the Radar row (tracker.py radar-verdict), or None."""
     m = JUDGED.match(" ".join(str(d.get("why_it_fits") or "").split()))
     return {"on": m.group(1), "verdict": m.group(2).lower(), "line": _one(m.group(3), 200)} if m else None
-
-
-def counts():
-    """The tracker's numbers for the tiles: ready, held, Radar open and not held, Radar held, new today, stale."""
-    import tracker
-    wb = tracker.load()
-    ready, _, no_url = tracker.queue_rows(wb)
-    radar, stale = radar_rows(wb)
-    today = dt.date.today().isoformat()
-    return {"ready": len(ready), "held": sum(held(r) for r in no_url), "radar": sum(not r["held"] for r in radar),
-            "radar_held": sum(r["held"] for r in radar), "new_today": sum(r["date"] == today for r in radar), "stale": stale}
 
 
 def _reviewer(notes):
@@ -553,6 +593,8 @@ def _lean(r):
 
 APP_ROW = ("id", "company", "role", "status", "day", "chunk", "fit")  # the order of one row of apps(), so the page stays small
 CHUNK = 60  # rows in one detail file
+CLOSED_KEY = "before_it_closed"  # the key of a closed row's record that holds its old next step, as history
+CLOSED_TODO = "Its last to-do, before it closed"  # the words that line opens with
 POSTING_MAX = 15000  # characters of a saved posting a detail carries
 PANEL_MAX = 8000  # characters of a panel file a detail carries
 TEXT_MAX = 40000  # characters of one outreach or letter file, enough for any of them
@@ -621,7 +663,11 @@ def mails():
 
 def unplaced():
     """The mails of logs/replies/mails.jsonl that the read could not place on one row and kept likely rows for,
-    newest first: [{id, date, kind, from, subject, maybe}]. Home asks Which role is this? about them."""
+    newest first: [{id, date, kind, from, subject, maybe, said}]. Home asks Which role is this? about them. said is the
+    sentence of the mail that decides it, on one line, as the read saved it (replies.said_of), or '' when it saved none,
+    so the page can show it once under the mail's title, which names the kind, the sender and the subject. A mail he
+    said is about none of his roles (replies.NO_ROLE, his None of these) is left out, so Home asks no more about it."""
+    import replies
     p = run_job.LOGS / "replies" / "mails.jsonl"
     try:
         lines = p.read_text(encoding="utf-8").splitlines()
@@ -637,10 +683,106 @@ def unplaced():
             continue
         seen.add(m.get("id"))
         maybe = [str(r) for r in m.get("maybe") or [] if isinstance(r, (int, str))] if isinstance(m.get("maybe"), list) else []
-        if m.get("row") in (None, "") and maybe:
+        if m.get("row") in (None, "") and maybe and not m.get(replies.NO_ROLE):
             out.append({"id": str(m["id"]), "date": _day(m.get("date")), "kind": _one(m.get("kind"), 30),
-                        "from": _one(m.get("from"), 120), "subject": _one(m.get("subject"), 200), "maybe": maybe})
+                        "from": _one(m.get("from"), 120), "subject": _one(m.get("subject"), 200), "maybe": maybe,
+                        "said": _one(m.get("said") if isinstance(m.get("said"), str) else "", replies.SAID_MAX)})
     return sorted(out, key=lambda m: m["date"], reverse=True)
+
+
+# ---------- what is not done yet and what is not proven yet (B2 of T27, session 4), each read from its one home ----------
+
+PART_UNPROVEN = "unproven"  # the optional field of a part: [{what, by, home, timer}], what no test or run has shown about it yet
+UNPROVEN_FIELDS = ("what", "by", "home", "timer")
+UNPROVEN_REF = re.compile(r"^[A-Za-z0-9-]{1,20}$")  # the card or the task a by names after card: or task:
+# Who can show an unproven line, the closed list of by. page_system.PROVES words each one for the page, in this order,
+# and a test holds the two equal. card and task name one, as card:<id> or task:<id>.
+UNPROVEN_BY = ("app-chat", "timer-run", "you", "friend", "nobody", "card", "task")
+IMPROVEMENT_OPTIONAL = ("waits",)  # what an improvement waits on, one plain sentence: config/improvements.toml says it
+AGAIN_DAYS = 14  # the days a press that failed or was cut stays not done yet, as long as the page reads a press
+
+
+def _unproven(v, where):
+    """A part's unproven lines, checked: a list of {what, by, home, timer}, each what plain text, said once on the part,
+    by a kind of UNPROVEN_BY, card:<id> or task:<id>, and home and timer true or false (false when left out). home
+    keeps the line out of the starter kit, since only his own records hold it. timer says the line is about a timer
+    already made, so the page holds it back while none is made (page_system.not_proven). It stops with one line on
+    anything else."""
+    if not isinstance(v, list):
+        raise SystemExit(f"{where}: unproven must be a list of {{what, by}} tables")
+    out = []
+    for n, u in enumerate(v, 1):
+        at = f"{where}: unproven line {n}"
+        if not isinstance(u, dict):
+            raise SystemExit(f"{at} is not a {{what, by}} table")
+        extra = sorted(set(u) - set(UNPROVEN_FIELDS))
+        if extra:
+            raise SystemExit(f"{at} holds {', '.join(extra)}, and unproven takes what, by, home and timer")
+        what, by = u.get("what"), u.get("by")
+        if not isinstance(what, str) or not what.strip():
+            raise SystemExit(f"{at}: unproven what must be text that is not empty")
+        kind, sep, ref = str(by if isinstance(by, str) else "").partition(":")
+        named = kind in ("card", "task")
+        if kind not in UNPROVEN_BY or named != bool(sep) or (named and not UNPROVEN_REF.match(ref)):
+            raise SystemExit(f"{at}: unproven by is {by!r}, and it is one of {', '.join(k for k in UNPROVEN_BY if k not in ('card', 'task'))}, "
+                             "card:<id> or task:<id>")
+        for flag in ("home", "timer"):
+            if not isinstance(u.get(flag, False), bool):
+                raise SystemExit(f"{at}: unproven {flag} must be true or false")
+        if any(x["what"] == what.strip() for x in out):
+            raise SystemExit(f"{at}: unproven says {what.strip()!r} twice on this part")
+        out.append({"what": what.strip(), "by": str(by), "home": u.get("home", False), "timer": u.get("timer", False)})
+    return out
+
+
+# What he wrote or chose as an answer, by the args of config/actions.toml, left out of the key of a press in Not done yet:
+# on any action his day, his notes, his words, the way it goes in and his yes to a gambling role, and also the answer of
+# What happened and the role he picked for a mail. What names the thing a press acts on stays in the key. A test holds
+# every arg of the file to one side or the other.
+AGAIN_ANSWERS = {"": ("date", "notes", "words", "mode", "gambling_ok"), "outcome": ("what",), "mail-row": ("row",)}
+AGAIN_ROUND = re.compile(r"^Round of ([^.]{1,30})\.")  # the round at the head of the notes, as roundOf of store.js reads it
+
+
+def not_pressed_again(today=None, now=None):
+    """Each press that failed or was cut in the last AGAIN_DAYS days and that no later press overtook, newest first:
+    the newest ledger entry of each key, whose status is failed or which still runs past its time (is_cut). The key is
+    the action and what the press acts on: its row, its round, its part, its job, its task, its improvement, its finding,
+    its link or its mail. What he wrote or chose as an answer is left out (AGAIN_ANSWERS), so a later answer of What
+    happened on the same row, or the same cancel in other words, overtakes a failed one. A build of one part keeps its
+    part, since a failed CV build is not done by a letter build. An empty arg counts as left out, as run_action reads it.
+    The page's own key, actKey of store.js, tells two presses apart for the state of their buttons. It too leaves out
+    date and notes and keeps the round at the head of the notes, so the two agree there, and a test holds them so. It
+    keeps his other words and answers, since the button of each answer draws its own press. A due line is left out,
+    since the press timer runs it again by itself, and so is a Make this timer press for a job that rides on the press
+    timer now, which is no longer needed (page_data.GONE). page_system.not_done checks each one against its rows as
+    they stand now. [{id, action, args, status: failed or cut, day, at, summary}]"""
+    today = today or local_day()
+    since, until = (today - dt.timedelta(days=AGAIN_DAYS)).isoformat(), today.isoformat()
+    newest = {}
+    for e in ledger():  # oldest press first, so the last of each press stays
+        if due_of(e):
+            continue
+        args = e.get("args") if isinstance(e.get("args"), dict) else {}
+        action = str(e.get("action") or "")
+        answers = AGAIN_ANSWERS[""] + AGAIN_ANSWERS.get(action, ())
+        key = {k: v for k, v in args.items() if k not in answers and v not in ("", None)}
+        rd = AGAIN_ROUND.match(str(args.get("notes") or ""))
+        if rd:
+            key["round"] = rd.group(1)
+        newest[(action, json.dumps(key, sort_keys=True))] = e
+    out = []
+    for e in newest.values():
+        cut = is_cut(e, now)
+        status = "cut" if cut else str(e.get("status") or "")
+        args = dict(e.get("args") or {}) if isinstance(e.get("args"), dict) else {}
+        day = str(e.get("finished") or (e.get("started") if cut else "") or e.get("at") or "")[:10]
+        if status not in ("failed", "cut") or not since <= day <= until:
+            continue
+        if e.get("action") == "make-timer" and run_job.rides(str(args.get("job") or "")):
+            continue
+        out.append({"id": str(e.get("id")), "action": str(e.get("action") or ""), "args": args, "status": status, "day": day,
+                    "at": str(e.get("at") or ""), "summary": CUT_OFF if cut else _one(e.get("summary"), 240)})
+    return sorted(out, key=lambda x: (x["day"], x["at"]), reverse=True)
 
 
 def _inside(path):
@@ -747,12 +889,80 @@ def _cell(v):
     return d.isoformat() if isinstance(d, dt.date) and re.match(r"^\d{4}-\d{2}-\d{2}( 00:00:00)?$", s) else s
 
 
+def _rel(p):
+    """A file of a row as the record names it, by its place in the repo. _inside() gives the file where it really
+    is, so a repo folder reached through a link, such as a Mac temp folder under /var, is matched where it really
+    is too, and the record never holds a whole path for a file inside the repo."""
+    try:
+        return p.relative_to(ROOT).as_posix()
+    except ValueError:
+        pass
+    try:
+        return p.resolve().relative_to(ROOT.resolve()).as_posix()
+    except (OSError, ValueError):
+        return controls.rel(p)
+
+
 def _file(path, text, **extra):
-    return dict({"path": controls.rel(path), "text": text}, **extra)
+    return dict({"path": _rel(path), "text": text}, **extra)
+
+
+PEOPLE = "network"  # the folder of his notes on people. No word of a file in it rides with the page.
+
+
+def in_people(path):
+    """Whether a repo path lies in network/, his notes on people. Case is ignored, since a Mac folder ignores it."""
+    parts = PurePosixPath(str(path or "")).parts
+    return bool(parts) and parts[0].casefold() == PEOPLE
+
+
+def _people_file(p):
+    """Whether a file _inside() found lies in network/, read from where it really is, so a .. or a link on the
+    way does not hide it."""
+    try:
+        return in_people(p.resolve().relative_to(ROOT.resolve()).as_posix())
+    except (OSError, ValueError):
+        return False
+
+
+def closed_todo(d, fields):
+    """The history line of a closed row's old next step, "Its last to-do, before it closed: <the line>", or "". A row at
+    a status that ends a role (tracker.FINAL_STATUSES) is no one's to-do, so its next_action leaves fields here, in the
+    record only, and the tracker keeps its cell. A line that says the row waits on them goes with no history, as
+    tracker.end_next_step drops it when a write ends a role. Changes fields in place."""
+    import tracker
+    old = fields.get("next_action") or ""
+    if _status(d) not in tracker.FINAL_STATUSES or not old:
+        return ""
+    fields["next_action"] = ""
+    return "" if tracker.THEIR_MOVE.match(old) else f"{CLOSED_TODO}: {_one(old)}"
+
+
+CANCEL_LINE = "Round cancelled or moved"  # how a record's timeline opens the line of a round they cancelled or moved
+
+
+def cancel_line(said, words=""):
+    """The timeline line of a round marked cancelled or moved (tracker.CANCEL_KEY), "Round cancelled or moved: <the
+    round>.", then "In your words: <his words>" when he wrote any. said and words are read as one line each."""
+    said, words = _one(said, 200).rstrip(" ."), _one(words, 300)
+    return f"{CANCEL_LINE}: {said}." + (f" In your words: {words}" if words else "")
+
+
+def cancelled_rounds(cell):
+    """[(the round, its mark {at, said})] of each round of a rounds cell marked cancelled or moved, in the order they
+    were written. A cell that does not read has none."""
+    import tracker
+    try:
+        rounds = tracker.parse_rounds(cell)
+    except ValueError:
+        return []
+    return [(r, r[tracker.CANCEL_KEY]) for r in rounds if tracker.is_cancelled(r)]
 
 
 def detail(sheet, d, sent_mails=()):
-    """The full record of one row: every tracker field, the links, the timeline, its texts and its mails."""
+    """The full record of one row: every tracker field, the links, the timeline, its texts and its mails. A closed
+    row's old next step rides only as history, under CLOSED_KEY (closed_todo). A round they cancelled or moved shows
+    in the timeline on the day he said so, as cancelled, with his words (cancel_line)."""
     import tracker
     if sheet == "Radar":
         fields = {k: _cell(d.get(k)) for k in tracker.RADAR_COLS}
@@ -765,8 +975,11 @@ def detail(sheet, d, sent_mails=()):
         _saved_posting(out, d)
         return out
     fields = {k: _cell(d.get(k)) for k in tracker.PIPELINE_COLS}
+    history = closed_todo(d, fields)
     out = {"sheet": sheet, "fields": fields, "posting_url": str(d.get("posting_url") or ""),
            "apply_url": str(d.get("apply_url") or ""), "reviewer": _reviewer(d.get("notes"))}
+    if history:
+        out[CLOSED_KEY] = history
     timeline = [{"date": _day(d.get("date_added")), "what": "Added to the tracker"}]
     if d.get("sent_date"):
         timeline.append({"date": _day(d.get("sent_date")), "what": f"Sent{(' through ' + fields['channel']) if fields.get('channel') else ''}"})
@@ -775,21 +988,27 @@ def detail(sheet, d, sent_mails=()):
         timeline.append({"date": c[:10] if re.match(r"\d{4}-\d{2}-\d{2}", c) else _day(d.get("sent_date")), "what": f"Confirmation: {_one(c, 200)}"})
     for m in sent_mails:
         timeline.append({"date": m["date"], "what": f"Mail, {m['kind'] or 'reply'}: {m['subject']}" + (f" from {m['from']}" if m["from"] else "")})
+    for r, mark in cancelled_rounds(d.get("rounds")):
+        timeline.append({"date": mark["at"], "what": cancel_line(r["said"], mark["said"])})
     if d.get("last_update"):
         timeline.append({"date": _day(d.get("last_update")), "what": f"Last update, status {_status(d) or 'none'}"})
     out["timeline"] = sorted((t for t in timeline if t["date"]), key=lambda t: t["date"])
     out["mails"] = list(sent_mails)
     o = _inside(d.get("outreach_file"))
+    named = ""  # the text of the outreach file, read here for the folder it names and stored only below
     if o and o.is_file():
-        out["outreach"] = _file(o, _text(o, TEXT_MAX))
+        named = _text(o, TEXT_MAX)
+        # A message file in his notes on people keeps its path and no text: the record says where the message is,
+        # and page_model shows one line in its place.
+        out["outreach"] = {"path": _rel(o)} if _people_file(o) else _file(o, named)
     letter = _tex_of(_inside(d.get("cover_letter_file")))
     if letter:
         out["letter"] = _file(letter, letter_text(_text(letter, 200000)))
     cv = _cv_path(d)
     cv_tex = _tex_of(cv)
     if cv_tex:
-        out["cv"] = _file(cv_tex, cv_summary(_text(cv_tex, 200000)), pdf=controls.rel(cv))
-    folder = _folder(d, out.get("outreach", {}).get("text", ""))
+        out["cv"] = _file(cv_tex, cv_summary(_text(cv_tex, 200000)), pdf=_rel(cv))
+    folder = _folder(d, named)
     if folder:
         posting = next((f for f in sorted(folder.glob("job_posting*")) if f.is_file()), None)
         if posting:
@@ -887,12 +1106,28 @@ def details(wb):
 # ---------- timers ----------
 
 LATE_GRACE_H = 2  # a job is late when its last run is older than its cadence and this
+RIDE = "pickup"  # the job a riding job runs inside: the press timer (interface 1 of T27 session 2)
+RUN_TAKES_H = 2  # a run of the press timer counts as one that left a due job undone once it started this long ago,
+                 # so a run still at work is never read as a miss
+# Each job by the name of its agent in config/agents.toml, one name a job, so a late line and the agent card agree.
+# A test holds the two equal.
+JOB_NAMES = {"sweep": "Mark no response", "find": "Find roles", "apply": "Apply what you saved", "pickup": "Run what you pressed",
+             "diagnose": "Weekly read", "replies": "Read my mail"}
+# What keeps a timer running, said once under The press timer and under a timer of its own. Its home is the fact timer-open
+# of config/usage_facts.toml, with its source and day, and tests/test_usage_facts.py holds each of its sentences to it.
+# The days a timer missed are read over the last MISSED_DAYS, today among them.
+KEEP_LINE = "It runs only while the Claude app is open and the computer awake. One missed run comes when the app opens or the computer wakes."
+MISSED_DAYS = 7
+MAIL_CARD = "gmail-replies"  # the Setup card of a starter kit that links Gmail (kit/templates/config/setup.toml)
+CHROME_CARD = "chrome-forms"  # the Setup card of a starter kit that adds Claude in Chrome, a step of each agent with a
+                              # press that needs Chrome (page_system._agent_steps, K3 of T27 session 5)
 
 
 def cadence_h(when):
     """The longest gap in hours between a job's runs, read from its time ("daily at 08:30", "hourly", "weekly on
-    Monday", "every 6 hours"), or None when it has no fixed cadence. A job that runs every few hours inside a window
-    ("every 3 hours from 08:00 to 22:00") waits overnight, from its last run of the day to the first of the next."""
+    Monday", "every 6 hours", "daily, with the press timer's first run"), or None when it has no fixed cadence, as
+    "with each run of the press timer". A job that runs every few hours inside a window ("every 3 hours from 08:00 to
+    22:00") waits overnight, from its last run of the day to the first of the next."""
     w = str(when or "").lower()
     m = re.search(r"every (\d+) hours?", w)
     if m:
@@ -913,6 +1148,22 @@ def cadence_h(when):
     return None
 
 
+def _log_lines(job):
+    """(time, word, the lines after it until the next) of every marked line of a job's logs, oldest first, where word
+    is what follows the job's name: start, done, failed, on."""
+    out = []
+    for f in sorted((run_job.LOGS / job).glob("????-??-??.log")):
+        try:
+            text = f.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        marks = list(re.finditer(rf"^== (\d{{4}}-\d{{2}}-\d{{2}} \d{{2}}:\d{{2}}):\d{{2}} {re.escape(job)} (\w+)", text, re.M))
+        for i, m in enumerate(marks):
+            tail = text[m.end():marks[i + 1].start() if i + 1 < len(marks) else len(text)]
+            out.append((dt.datetime.strptime(m.group(1), "%Y-%m-%d %H:%M"), m.group(2), tail))
+    return out
+
+
 def last_start(job):
     """The time of the job's last run, from the start lines of its logs, or None."""
     for f in sorted((run_job.LOGS / job).glob("????-??-??.log"), reverse=True):
@@ -926,30 +1177,189 @@ def last_start(job):
     return None
 
 
+def last_done(job):
+    """The time of the job's last run that ended done, from its logs, or None. A run that failed did not do its work."""
+    done = [t for t, word, _ in _log_lines(job) if word == "done"]
+    return done[-1] if done else None
+
+
+def press_runs():
+    """The times the press timer ran, from the start lines of logs/pickup, oldest first. A run that found itself off,
+    was refused or was skipped ran nothing, so it is left out. The runs of 13 and 14 Nov at 11:09 were skipped for a
+    held lease (S1 of T27 session 5). The missed days of _missed read every start line on their own."""
+    return [t for t, word, tail in _log_lines(RIDE)
+            if word == "start" and not re.search(r"^(?:off|refused|skipped):", tail, re.M)]
+
+
+def _mailbox():
+    try:
+        return controls.get("replies.mailbox", str).strip()
+    except Exception:  # a switch that does not read is no mailbox, and the switch check says why
+        return ""
+
+
+def mail_waits():
+    """What the mail read needs before it can run, as one line, or "" when it can: the Setup card that links Gmail
+    still open, as a starter kit holds it, or no mailbox yet, as scripts/replies.py query reads it. The page shows
+    this line in place of a button that would read the mail, and the timers read the mail read as waiting on it."""
+    try:
+        card = next((c for c in map_controls.setup_cards() if c.get("id") == MAIL_CARD), None)
+    except (Exception, SystemExit):  # a setup file that does not read: the check of the setup cards says why
+        card = None
+    if card:
+        return f"waits until Gmail is linked, on Settings, Setup: {card.get('title') or 'Read the replies in your Gmail'}"
+    return mailbox_waits()
+
+
+def mailbox_waits():
+    """The half of mail_waits that holds his own press of the mail read too: no mailbox yet, as scripts/replies.py query
+    reads it, as one line, or "" once one is set. run_action.check_doc holds such a press with it. The open card that
+    links Gmail holds no press, since the press is how Gmail gets linked (the breaker of T27 session 5)."""
+    if controls.unset(_mailbox()):  # said on the page, in the box that holds it, so no chat asks it (K5 of T27 session 5)
+        return ("waits until you say which address your replies come to, in the box "
+                f"{map_controls.label_of('replies.mailbox')} on Settings, Controls")
+    return ""
+
+
+def last_of(job):
+    """The time a job last did its work, or None. The mail read is its record (replies.last_read: its at, or its day
+    at 00:00). The Monday read is its newest file of findings, logs/diagnose/<day>.json, at 00:00 of that day, or a
+    start line of its own timer, whichever is newer. A job with steps is its last run that ended done. Any other job
+    is its last start line."""
+    if job == "replies":
+        import replies
+        try:
+            r = replies.last_read()
+        except ValueError:  # a record that does not read: the check Replies from Gmail says why
+            return None
+        if not r:
+            return None
+        try:
+            return dt.datetime.strptime(str(r.get("at") or ""), "%Y-%m-%d %H:%M:%S")
+        except ValueError:
+            return dt.datetime.fromisoformat(r["day"])
+    if job == "diagnose":
+        days = [f.stem for f in (run_job.LOGS / job).glob("????-??-??.json")]
+        made = dt.datetime.fromisoformat(max(days)) if days else None
+        started = last_start(job)
+        return max((t for t in (made, started) if t), default=None)
+    if (run_job.JOBS.get(job) or {}).get("steps"):
+        return last_done(job)
+    return last_start(job)
+
+
 def _when_text(t):
     return f"{t.day} {t.strftime('%b')}" if t else ""
 
 
+def _switched(job):
+    try:
+        on, _ = run_job.switched_on(job)
+    except Exception:  # a switch that does not read counts as off here, and the switch check says why
+        on = False
+    return bool(on)
+
+
+def _first_at(when):
+    """The first time of day a timer runs, read from its time ("every 3 hours from 08:00 to 22:00", "daily at 08:30"),
+    or None when it names none."""
+    m = re.search(r"\b(?:from|at) (\d{1,2}):(\d{2})\b", str(when or ""))
+    return dt.time(int(m.group(1)), int(m.group(2))) if m and int(m.group(1)) < 24 and int(m.group(2)) < 60 else None
+
+
+def _missed(job, ride, on, timer_on, now, start_days):
+    """The days of the last MISSED_DAYS, oldest first, on which the timer a job runs on has no start line, as
+    YYYY-MM-DD (A5 of T27 session 4). A job that rides runs on the press timer: any start line of the press timer is
+    a run of it, and so is a start line of the job's own, as an old task of its own still leaves. Any start line
+    counts, whatever came of it: an on time run, a catch-up after the computer woke, a run skipped for a held lease,
+    and a run that found itself off, which is no miss. No day before the timer was made counts, and today counts only
+    once its first run plus RUN_TAKES_H passed. A job that is off now, a ride on a press timer that is off or not
+    made, a timer with no made day and a timer that runs less often than daily miss nothing."""
+    host = ride or job
+    spec = run_job.JOBS.get(host) or {}
+    hours = cadence_h(spec.get("when"))
+    if not on or (ride and not timer_on) or not spec.get("made") or not hours or hours > 24:
+        return []
+    try:
+        made = dt.date.fromisoformat(str(spec["made"])[:10])
+    except ValueError:  # a made day that does not read: no day can be said missed
+        return []
+    first, today = _first_at(spec.get("when")), now.date()
+    ran = start_days(host) | (start_days(job) if ride else set())
+    out = []
+    for n in range(MISSED_DAYS - 1, -1, -1):
+        day = today - dt.timedelta(days=n)
+        if day < made or day in ran:
+            continue
+        if day == today and (first is None or now < dt.datetime.combine(today, first) + dt.timedelta(hours=RUN_TAKES_H)):
+            continue
+        out.append(day.isoformat())
+    return out
+
+
 def timers(now=None):
-    """One row per job of run_job.py: {job, on, timer, cadence_h, last, late, line}. A job is late when it is on,
-    has a timer made, and its last run is older than its cadence and LATE_GRACE_H hours."""
+    """One row per job of run_job.py: {job, name, on, timer, ride, cadence_h, last, late, waits, line, missed, keep,
+    week}.
+
+    timer is a timer of its own made (made in run_job.JOBS, read from config/timers.toml). ride is "pickup" when the job
+    runs inside the press timer and needs no timer of its own. A job that is off is neither late nor waiting.
+    A job with a timer of its own is late when its last run is older than its cadence and LATE_GRACE_H hours.
+    A riding job is late only against the press timer's runs: when the press timer ran after the job became due (its
+    last run, last_of, plus its cadence and LATE_GRACE_H) without running it, that run having started RUN_TAKES_H
+    hours ago or more. A job with no cadence is never late.
+    A job waits, and is never read as on schedule, when it is on with no timer and no ride, when it rides on a press
+    timer that is off or not made, and, for the mail read, while it cannot read the mail (mail_waits).
+    line says the one that is late or waits, in plain words, else "".
+    missed is the days of the last 7 with no run of the timer it runs on (_missed), keep the line on what keeps a
+    timer running (KEEP_LINE), the same on every row, and week, for a weekly job with a record of its week, {at, how}
+    of this week's run as run_job._week_done reads it, a catch-up on Tuesday among them, else None (T27 session 4, A5)."""
     now = now or dt.datetime.now()
+    timer_made = bool((run_job.JOBS.get(RIDE) or {}).get("made"))
+    timer_on = _switched(RIDE)
+    runs = None
+    starts = {}
+
+    def start_days(job):
+        if job not in starts:
+            starts[job] = {t.date() for t, word, _ in _log_lines(job) if word == "start" and t <= now}
+        return starts[job]
+
     out = []
     for job, spec in run_job.JOBS.items():
-        try:
-            on, _ = run_job.switched_on(job)
-        except Exception:  # a switch that does not read counts as off here, and the switch check says why
-            on = False
+        on = _switched(job)
+        name = JOB_NAMES.get(job, job)
         hours = cadence_h(spec.get("when"))
-        last = last_start(job)
+        ride = RIDE if spec.get("ride") == RIDE and job != RIDE else ""
+        last = last_of(job) if ride else last_start(job)
         timer = bool(spec.get("made"))
-        late = bool(on and timer and hours and (last is None or now - last > dt.timedelta(hours=hours + LATE_GRACE_H)))
-        if last is None and late:
-            made = str(spec.get("made") or "")
-            late = not made or now - dt.datetime.fromisoformat(made) > dt.timedelta(hours=hours + LATE_GRACE_H)
-        line = (f"{job} has not run since {_when_text(last)}" if last else f"{job} has never run") if late else ""
-        out.append({"job": job, "on": bool(on), "timer": timer, "cadence_h": hours,
-                    "last": last.strftime("%Y-%m-%d %H:%M") if last else "", "late": late, "line": line})
+        late, waits, line = False, False, ""
+        if on and ride:
+            held = mail_waits() if job == "replies" else ""
+            if held:
+                waits, line = True, f"{name} {held}"
+            elif not timer_made or not timer_on:
+                waits, line = True, f"{name} rides on the press timer, which is {'off' if timer_made else 'not made yet'}"
+            elif hours:
+                runs = press_runs() if runs is None else runs
+                due = last + dt.timedelta(hours=hours + LATE_GRACE_H) if last else None
+                late = any((due is None or t > due) and now - t >= dt.timedelta(hours=RUN_TAKES_H) for t in runs if t <= now)
+                if late:
+                    line = (f"{name} has not run since {_when_text(last)}, though the press timer ran after it was due" if last
+                            else f"{name} has never run, though the press timer ran")
+        elif on and timer and hours:
+            late = last is None or now - last > dt.timedelta(hours=hours + LATE_GRACE_H)
+            if last is None and late:
+                made = str(spec.get("made") or "")
+                late = not made or now - dt.datetime.fromisoformat(made) > dt.timedelta(hours=hours + LATE_GRACE_H)
+            if late:
+                line = f"{name} has not run since {_when_text(last)}" if last else f"{name} has never run"
+        elif on and not timer:
+            waits, line = True, f"{name} is on with no timer, so it runs only when a chat runs it"
+        week = run_job._week_done(job, now.date()) if spec.get("week_record") else None
+        out.append({"job": job, "name": name, "on": on, "timer": timer, "ride": ride, "cadence_h": hours,
+                    "last": last.strftime("%Y-%m-%d %H:%M") if last else "", "late": late, "waits": waits, "line": line,
+                    "missed": _missed(job, ride, on, timer_on, now, start_days), "keep": KEEP_LINE,
+                    "week": {"at": week[0], "how": week[1]} if week else None})
     return out
 
 
@@ -978,12 +1388,12 @@ def press_reads(today=None):
     lines that count against the day's cap ({day, claude}, run_action.used_today), and back_days, the days of presses
     a Pickup read takes (run_action.BACK_DAYS), so a press older than that drops out of both reads."""
     import run_action  # here, since run_action imports this file
-    day = today or dt.date.today().isoformat()
+    day = today or local_day().isoformat()
     return {"used": {"day": day, "claude": run_action.used_today(day)}, "back_days": run_action.BACK_DAYS}
 
 
 def build():
-    """DATA.work. The shape is in the docstring of scripts/control_page.py."""
+    """The model's work. The shape is in the docstring of scripts/control_page.py."""
     import tracker
     wb = tracker.load()
     found = parts()
@@ -1029,6 +1439,7 @@ def build():
         "apps": apps(wb),
         "app_row": list(APP_ROW),
         "timers": timers(),
+        "mail_waits": mail_waits(),
     }
 
 
@@ -1074,7 +1485,7 @@ def cmd_record(args):
         PART_CHANGES.write_text(HEADER, encoding="utf-8")
     q = lambda s: json.dumps(str(s), ensure_ascii=False)
     with open(PART_CHANGES, "a", encoding="utf-8") as f:
-        f.write(f"\n[[change]]\nid = {q(part_id)}\nat = {q(at)}\nsha = {q(sha)}\non = {q(dt.date.today().isoformat())}\nnote = {q(note)}\n")
+        f.write(f"\n[[change]]\nid = {q(part_id)}\nat = {q(at)}\nsha = {q(sha)}\non = {q(local_day().isoformat())}\nnote = {q(note)}\n")
     part_changes()  # it still parses
     print(f"{part_id} recorded as applied. Commit {controls.rel(PART_CHANGES)} with the run's other files, then build and "
           "publish the control page.")

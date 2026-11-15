@@ -20,7 +20,7 @@ Only two things stop a build:
 - A posting that requires a language the candidate does not speak (01, Languages). Log it SCOUTED with the language named. A preferred language does not stop it.
 - A sector whose values switch is on ask or skip, read with `python3 scripts/controls.py show values` as `04` Gates says. Ask waits for the candidate's yes or no. A page batch whose prompt names the candidate's yes on a row has it, so that row is built and the candidate is not asked again. Skip logs it SCOUTED with the reason.
 
-A sector on flag is built, with the flag stated in the honest read and the tracker row: crypto, digital assets and investment financing today. One on build is built with no flag: conventional banks, lending and insurance today (Protocol, VALUES RULINGS).
+A sector on flag is built, with the flag stated in the honest read and the tracker row. One on build is built with no flag. Which sector is on which is its switch, never a list written here (Protocol, VALUES RULINGS, and the candidate's flips on the Settings tab).
 
 ## Step 2: Build
 

@@ -172,15 +172,20 @@ def _name(d):
 
 
 def _next_round(d, today):
-    """The first day of today or later a room's next action or its rounds name, or None."""
+    """The first day of today or later a room's next action or its rounds name, or None. A round they cancelled or
+    moved is history and names no day, and once a round is marked the line on record is no round either, as the page
+    reads the room (page_model.read_room, C2 of T27). A round not marked names its day wherever it was written, so a
+    later round he added before the one they cancelled is still the next one. A move he wrote is not read here."""
     import page_model
     import tracker
     base = _day(d.get("last_update")) or today
-    texts = [(str(d.get("next_action") or ""), base)]
     try:
-        texts += [(r.get("said", ""), _day(r.get("at")) or base) for r in tracker.parse_rounds(d.get("rounds"))]
+        rounds = tracker.parse_rounds(d.get("rounds"))
     except ValueError:
-        pass
+        rounds = []
+    marked = any(tracker.is_cancelled(r) for r in rounds)
+    texts = [] if marked else [(str(d.get("next_action") or ""), base)]
+    texts += [(r.get("said", ""), _day(r.get("at")) or base) for r in rounds if not tracker.is_cancelled(r)]
     days = [day for text, b in texts for day, _ in page_model.room_dates(text, b, today) if day >= today]
     return min(days) if days else None
 
@@ -219,12 +224,14 @@ def facts(today=None):
                 continue
             nxt = _next_round(d, today)
             try:
-                n = len(tracker.parse_rounds(d.get("rounds")))
+                rounds = tracker.parse_rounds(d.get("rounds"))
             except ValueError:
-                n = 0
+                rounds = []
+            off = sum(tracker.is_cancelled(r) for r in rounds)
             got[_name(d)] = (f"next: {_no_chase(d.get('next_action')) or 'none on record'}. Next round "
                              + (f"{nxt.isoformat()}, in {(nxt - today).days} days" if nxt else "not on record")
-                             + f". Rounds on record: {n}. Prep pack: {'yes' if prep.get(str(d.get('id'))) else 'none'}.")
+                             + f". Rounds on record: {len(rounds)}" + (f", {off} of them cancelled or moved by them" if off else "")
+                             + f". Prep pack: {'yes' if prep.get(str(d.get('id'))) else 'none'}.")
         return got or {"none": 0}
     safe("room", rooms)
 
@@ -290,8 +297,12 @@ def facts(today=None):
                 m = json.loads(line)
             except ValueError:
                 continue
-            day = _day((m or {}).get("date")) if isinstance(m, dict) else None
+            if not isinstance(m, dict):  # a line that is no mail is passed over, never the end of the fact
+                continue
+            day = _day(m.get("date"))
             if m.get("kind") != "rejection" or not m.get("said") or not day or (today - day).days > 90:
+                continue
+            if m.get(replies.NO_ROLE):  # he said it is about none of his roles (his None of these), so it is no rejection of his
                 continue
             who = tracker.one_line((by_id.get(str(m.get("row"))) or {}).get("company") or m.get("from"), 50)
             got.append((day, f"{day.isoformat()} {who}: {tracker.one_line(m['said'], 240)}"))

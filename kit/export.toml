@@ -11,20 +11,21 @@ drop_tables = [
     {file = "config/parts.toml", table = "part", id = "route"},
 ]
 
-# Tests removed from the kit's copy by name. They pin the owner's own switches and timers, and the kit
-# starts with every job off and no timer.
-drop_tests = [
-    {file = "tests/test_run_job.py", test = "test_pickup_and_diagnose_are_on_in_the_real_file"},
-    {file = "tests/test_run_job.py", test = "test_the_job_is_listed_with_no_timer_until_its_task_is_made"},
-]
+# Tests removed from the kit's copy by name, as {file, test}. None today: each test writes the switches and
+# timers it needs on its own copy, through tests/rows.py, so every test the kit ships passes on the kit's own file.
+drop_tests = []
 
-# Lines removed when the whole line fits the pattern: the day the owner made a timer's task. A new
-# owner has made none, so the page says no timer yet until /setup makes one.
+# Lines removed when the whole line fits the pattern. The day the owner made a timer's task needs none: it lives in
+# config/timers.toml, and the kit ships its template with no day, so the page says no timer yet until /setup makes one.
 drop_lines = [
-    {file = "scripts/run_job.py", pattern = '\s*"made": "\d{4}-\d{2}-\d{2}",'},
+    # An unproven line of a part marked home = true outside its quoted words: only the owner's own records hold it, such
+    # as a card of his, an open task of his or a run of his timer, so a kit, which has none of them, drops it.
+    {file = "config/parts.toml", pattern = '\s*\{(?:[^"{}]|"[^"]*")*\bhome = true\b(?:[^"{}]|"[^"]*")*\},?'},
 ]
+# The owner's own work outside the engine needs no line here: in a TOML file of the owner's, a block that opens on the
+# comment Kept home leaves the kit, up to the next blank line (scripts/export_kit.py drop_kept_home).
 
-# Paths renamed in every exported text file, before anything else.
+# Paths renamed in every exported text file, before anything else, by the whole path and by the file name alone.
 [rename]
 "profile/his_words.md" = "profile/own_words.md"
 
@@ -39,8 +40,15 @@ drop_lines = [
 # all on find.remote_outside, so an empty list there turns it off.
 "find.title_exclude" = []
 "find.remote_outside" = []
+# The mail locks. The kit starts read only, whatever the owner's file holds.
+"replies.mode" = "read-only"
+"replies.send" = false
+"replies.draft" = false
 "replies.mailbox" = "TBD - ask"
-"schedule.note" = "No timer yet. /setup offers each job's timer and makes it only after your yes."
+"schedule.note" = "No timer yet. Setup offers the one timer, the press timer, after your yes."
+# Every timed job runs only while this is on, and a kit starts with it on. Each job of a kit is off until setup's yes,
+# so the owner's Pause all never reaches a new person.
+"schedule.enabled" = true
 
 # Sections whose body is the owner's own: a new body from kit/templates/sections.
 [[section]]

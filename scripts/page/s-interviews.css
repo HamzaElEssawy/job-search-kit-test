@@ -1,0 +1,50 @@
+/* s-interviews.css: Interviews. Only the module's own classes, each under the prefix iv-. Tokens only. */
+
+.iv-card > p { margin: 0; }
+/* the status sentence takes the measure of a paragraph of this page, so no last word sits alone on a line in a wide card */
+.iv-card > p.iv-line { max-width: 46rem; }
+/* a card that waits on the company ends on a line of quiet words: the row keeps the height of its text */
+html:not(.phone) .iv-quiet { margin-block: -4px; margin-left: -6px; }
+.iv-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--gap-sm) var(--gap); align-items: start; }
+.iv-top h3 { font-size: var(--heading); }
+.iv-top .cap { margin: 0; }
+.iv-corner { display: inline-flex; gap: var(--gap-sm); align-items: center; }
+.iv-logged { display: grid; gap: var(--gap-xs); }
+.iv-logged > p { margin: 0; }
+
+/* the one box of a card: one line at rest, four once he taps it or it holds words */
+.iv-box { min-height: 0; height: calc(1.45em + 16px); resize: none; overflow: hidden; }
+.iv-box:focus, .iv-box:not(:placeholder-shown) { height: calc(5.8em + 16px); overflow: auto; }
+
+/* What happened and Add an interview, opened under the box */
+.iv-what { display: grid; gap: var(--gap-sm); }
+.iv-add { display: grid; gap: var(--gap-sm); }
+.iv-add textarea { width: 100%; min-height: 3rem; }
+/* the tag of a press whose button is not beside it, on its own line */
+.iv-also { display: flex; flex-wrap: wrap; gap: 2px var(--gap-sm); align-items: baseline; }
+
+/* the one list of past interviews */
+.iv-past li { padding-block: var(--gap-xs); border-top: 1px solid var(--border); }
+/* a past interview may span days (12 Mar to 15 Mar) or name its year, so its date column is wider than the shared 4.5rem and no date runs into the name */
+html:not(.phone) .iv-past li { grid-template-columns: 7rem minmax(0, 1fr); }
+.iv-past li:first-child { border-top: 0; }
+.iv-past li > span:last-child { display: grid; gap: 2px; min-width: 0; }
+.iv-out { color: var(--muted); font-size: var(--caption); }
+
+/* Daily training: two plain lines and one button */
+.iv-train > p { margin: 0; max-width: 46em; }
+
+/* on a phone: the record's door is a quiet word in the corner, the box is one line as on a laptop since its words are short,
+   and the button and the two quiet words keep one line */
+.phone .iv-corner { margin: -12px -6px -8px 0; }
+.phone .iv-top { align-items: center; }
+.phone .iv-role { margin-top: -6px; }
+.phone .iv-quiet { margin: -6px 0 -10px -6px; }
+.phone .iv-line > .word { margin-right: var(--gap-xs); }
+.phone .iv-btns { flex-wrap: nowrap; align-items: center; }
+.phone .iv-btns > .press { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: 2px; min-width: 0; }
+.phone .iv-also { align-items: center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .iv-box { transition: height 120ms ease-out; }
+}

@@ -8,6 +8,7 @@
     "allow": [
       "Skill(job-application-assistant)",
       "Skill(setup)",
+      "Skill(report)",
       "Bash(sh scripts/install_tools.sh:*)",
       "Bash(. scripts/kit_path.sh)",
       "Bash(xcode-select -p)",
@@ -29,6 +30,8 @@
       "Bash(python3 scripts/advice.py:*)",
       "Bash(python3 scripts/map_work.py:*)",
       "Bash(python3 scripts/personal_page.py:*)",
+      "Bash(python3 scripts/report.py:*)",
+      "Bash(python3 scripts/kit_update.py:*)",
       "Bash(lualatex:*)",
       "Bash(xelatex:*)",
       "Bash(kpsewhich:*)",
@@ -42,6 +45,7 @@
       "Bash(git status:*)",
       "Bash(git log:*)",
       "Bash(git diff:*)",
+      "Bash(git revert --no-edit:*)",
       "Edit(/config/**)",
       "Edit(/profile/**)",
       "Edit(/cv/**)",
@@ -49,12 +53,33 @@
       "Edit(/network/**)",
       "Edit(/documents/**)",
       "Edit(/scripts/run_job.py)"
-    ]
+    ],
+    "defaultMode": "acceptEdits"
   },
   "hooks": {
     "SessionStart": [
       {
         "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/start.sh\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/start.sh\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "clear",
         "hooks": [
           {
             "type": "command",

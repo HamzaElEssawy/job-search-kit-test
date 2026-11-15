@@ -1,0 +1,783 @@
+/* The control page: the shared look.
+   The tokens and the type are those of archive/control_page_t16/control_page.html, the page before this one, so his page keeps its look.
+   A module file (s-*.css) uses these tokens and never types a colour. Its own classes carry its prefix.
+   Layout by width hangs on classes that core.js sets on <html>, never on a media query:
+   phone (under 700 px), mid (700 to 1000 px, also on the stage), wide (from 1100 px, when the header fits on one bar).
+   Nothing is position: fixed. The window never scrolls: #frame does.
+
+   The look in six lines.
+   Type: five sizes. caption 12, body 14, heading 16 (a card's title), lead 20, title 28. Two weights, 400 and 500. The serif is for the Home headline,
+   the name of the open screen and the counts of the path. Counts use even digits. In a row the company is bold, the role regular, the reason grey
+   on the second line, and the cells that repeat are small and grey.
+   Surfaces: three. The ground. A white card with a border: a list is one card with hairlines between its rows. Plain (class plain: no border, no fill).
+   Space: 8 px inside a group, 16 px between groups, 32 px between sections.
+   Colour carries state and nothing else: --s-you (waits on you, warm), --s-claude (waits on Claude, cool slate), --s-done (green), --s-bad (failed, red).
+   A row or a card that holds a state shows it as a 3 px edge on its left (class edge) with its state word. Blue is kept for what he can press.
+   Action has three weights: solid (btn main, one a screen), outline (btn, a row's one action), a quiet word (btn quiet, everything else).
+   The path of a role (class path) is the one picture: To decide, To build, To send, Waiting for news, Heard back, the same shapes on Home, Applications and Agents.
+   No letter spacing and no capitals. */
+
+/* ---------- tokens ---------- */
+:root {
+  --ground: #F4F5F7;
+  --card: #FFFFFF;
+  --text: #171A21;
+  --muted: #596170;
+  --border: #DDE0E6;
+  --accent: #2456A6;
+  --accent-soft: #E9EEF7;
+  --on-accent: #FFFFFF;
+  --good: #1A7549;
+  --warning: #94590A;
+  --warning-soft: #FBF3E6;
+  --bad: #B8382C;
+  --track: #C3C9D3;
+  --scrim: rgb(23 26 33 / 28%);
+  --serif: "Source Serif 4", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --sans: "Instrument Sans", -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --caption: 0.75rem;   /* 12 px */
+  --body: 0.875rem;     /* 14 px */
+  --heading: 1rem;      /* 16 px: a card's title */
+  --lead: 1.25rem;      /* 20 px: the name of the open screen */
+  --title: 1.75rem;     /* 28 px: one serif line a screen, and figures */
+  --regular: 400;
+  --medium: 500;
+  --gap-xs: 4px;
+  --gap-sm: 8px;        /* inside a group */
+  --gap: 16px;          /* between groups */
+  --gap-lg: 24px;
+  --gap-xl: 32px;       /* between sections */
+  --pad: 16px;
+  --radius: 6px;
+  --gutter: 32px;
+  --page: 78rem;
+  --box: 26rem;
+  --shadow-pop: 0 4px 16px rgb(23 26 33 / 12%);
+  --need: #94590A;
+  --on-need: #FFFFFF;
+  /* state: colour carries state and nothing else. Each is one token, so one line changes it everywhere. */
+  --s-you: var(--need);       /* waits on you: the warm one of the Your decision mark */
+  --s-claude: var(--muted);   /* waits on Claude: the cool slate of the words Waiting for Claude */
+  --s-done: var(--good);      /* done */
+  --s-bad: var(--bad);        /* failed, refused, cut off */
+  /* the skeleton's own measures */
+  --act-w: 15rem;       /* the fixed column of a role's row that holds its state and its action */
+  --dot: 10px;          /* the round mark of a step of the path */
+  --side-w: 11.5rem;
+  --tabs-h: 41px;       /* what stays pinned on top: the row of tabs, or the whole bar when it is wide */
+  --bar-h: 56px;
+  --drawer-w: 46rem;
+  --chat-w: 30rem;
+  --dock-h: 0px;
+  --fade: var(--ground);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #0F1216; --card: #171B21; --text: #E8EAEE; --muted: #A2A9B5; --border: #2A3039;
+    --accent: #8DB1EE; --accent-soft: #1C2738; --on-accent: #0F1216;
+    --good: #62BE8E; --warning: #E2A64E; --warning-soft: #2A2216; --bad: #EE8B7F;
+    --track: #3C434E; --scrim: rgb(0 0 0 / 55%);
+    --shadow-pop: 0 4px 16px rgb(0 0 0 / 50%);
+    --need: #E2A64E; --on-need: #1A1206;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #0F1216; --card: #171B21; --text: #E8EAEE; --muted: #A2A9B5; --border: #2A3039;
+  --accent: #8DB1EE; --accent-soft: #1C2738; --on-accent: #0F1216;
+  --good: #62BE8E; --warning: #E2A64E; --warning-soft: #2A2216; --bad: #EE8B7F;
+  --track: #3C434E; --scrim: rgb(0 0 0 / 55%);
+  --shadow-pop: 0 4px 16px rgb(0 0 0 / 50%);
+  --need: #E2A64E; --on-need: #1A1206;
+  color-scheme: dark;
+}
+html.wide { --tabs-h: calc(var(--bar-h) + 1px); }
+html.mid { --gutter: 24px; --side-w: 10rem; }
+html.phone { --gutter: 16px; --tabs-h: 45px; }
+
+/* ---------- base ---------- */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; height: 100%; }
+body { background: var(--ground); color: var(--text); font: var(--regular) var(--body)/1.5 var(--sans); margin: 0; }
+[hidden] { display: none !important; }
+h1 { font: var(--regular) var(--title)/1.15 var(--serif); margin: 0; text-wrap: balance; }
+h2 { font: var(--medium) var(--heading)/1.35 var(--sans); margin: 0; text-wrap: balance; }
+h3 { font: var(--medium) var(--body)/1.45 var(--sans); margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+ul, ol { margin: 0; padding-left: 1.1rem; display: grid; gap: var(--gap-xs); }
+a { color: var(--accent); }
+strong { font-weight: var(--medium); }
+button, input, select, textarea { font-family: var(--sans); font-size: var(--body); color: var(--text); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cap { color: var(--muted); font-size: var(--caption); line-height: 1.45; }
+p.cap { max-width: 100ch; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; }
+code { font-family: var(--mono); font-size: var(--caption); overflow-wrap: anywhere; }
+/* the one large serif line of a screen */
+.lead-line { font: var(--regular) var(--title)/1.2 var(--serif); margin: 0; max-width: 34ch; text-wrap: balance; overflow-wrap: anywhere; }
+
+/* ---------- the skeleton ---------- */
+body { height: 100%; overflow: hidden; position: relative; display: grid; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+#stage { grid-row: 1; grid-column: 1; position: relative; min-width: 0; min-height: 0; overflow: hidden; background: var(--ground); }
+#frame { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: calc(var(--tabs-h) + var(--gap));
+  display: grid; align-content: start;
+  grid-template-columns: minmax(var(--gutter), 1fr) var(--side-w) var(--gap-lg) minmax(0, calc(var(--page) - var(--side-w) - var(--gap-lg))) minmax(var(--gutter), 1fr); }
+#frame:focus, #view:focus, #drawer:focus, #chat:focus, #sheet:focus, .dr-scroll:focus { outline: none; }   /* the drawer takes focus on its scroll area when it opens, so no ring sits on its first link */
+
+/* The header says what waits on him, on every tab. The top of the page is one white band on the ground.
+   The name sits with the tabs. The two lines sit at the right end of the same pinned bar (class wide), or on a row of their own above the tabs. */
+#hd { grid-column: 1 / -1; background: var(--card); padding: 10px var(--gutter) 2px; min-width: 0; }
+#hd:empty, #hd .hd-in:empty { padding: 0; }
+#hd .hd-in { max-width: var(--page); margin-inline: auto; position: relative; }
+#hd p { max-width: none; }
+.hd-say { display: grid; gap: 1px; justify-items: start; min-width: 0; }
+.hd-1 { font-weight: var(--medium); line-height: 1.4; color: var(--text); text-decoration: none; }
+a.hd-1:hover { color: var(--accent); }
+.hd-2 { color: var(--muted); font-size: var(--caption); line-height: 1.45; }
+/* the sentence of what waits: each part is a link to its place, in the colour of what is his to answer */
+.hd-say .hd-2 a, .hd-list a { color: var(--accent); font-weight: var(--medium); text-decoration: none; }
+.hd-say .hd-2 a:hover, .hd-list a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.hd-list { font-weight: var(--regular); color: var(--muted); }
+.hd-list .hd-w { color: var(--text); font-weight: var(--medium); }
+.hd-w .dot, .hd-1 > .dot { margin-right: 6px; vertical-align: 0; }
+.hd-upd { white-space: nowrap; }
+.hd-2 > .hd-upd:not(:first-child) { margin-left: var(--gap-sm); }
+.hd-measure { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; width: max-content; white-space: nowrap; }
+/* the line of the state of the page, while nothing saves here (P.pageLine): the last line of the header on every tab. While it shows,
+   the header keeps its form of two lines over the tabs, at every width (fitHeader). */
+.hd-line { margin: 2px 0 6px; padding: 6px 10px; border-radius: var(--radius); background: var(--warning-soft); color: var(--text); font-size: var(--caption); line-height: 1.45; overflow-wrap: anywhere; }
+/* why a press on a role is off: its build is held, or waits or runs (the guard of put draws it under the button) */
+.held-line { margin: 0; flex-basis: 100%; grid-column: 1 / -1; }
+.hd-name { font: var(--medium) var(--body)/1.5 var(--sans); color: var(--text); white-space: nowrap; margin: 0; }
+
+/* the name and six tabs, pinned */
+#tabs { --fade: var(--card); grid-column: 1 / -1; position: sticky; top: 0; z-index: 5; background: var(--card); border-bottom: 1px solid var(--border); }
+#tabs .slide { max-width: calc(var(--page) + 2 * var(--gutter)); margin-inline: auto; }
+#tabs .slide-in { gap: var(--gap-lg); padding-inline: var(--gutter); }
+#tabs .hd-name { border-bottom: 2px solid transparent; padding: 10px 0 8px; margin-right: var(--gap-sm); }
+.tab { border-bottom: 2px solid transparent; color: var(--muted); padding: 10px 2px 8px; white-space: nowrap; text-decoration: none; flex: none; }
+.tab:hover { color: var(--text); }
+.tab[aria-current="page"] { color: var(--text); border-bottom-color: var(--accent); }
+/* wide: one pinned bar, 56 px. The tabs fill it and the two lines lie over its right end. */
+.wide #hd, .wide #tabs { grid-row: 1; }
+.wide #tabs .slide-in { min-height: var(--bar-h); align-items: stretch; }
+.wide .tab, .wide #tabs .hd-name { display: inline-flex; align-items: center; padding-block: 2px 0; }
+.wide #hd { position: sticky; top: 0; z-index: 6; height: var(--bar-h); padding-block: 0; background: none; pointer-events: none; }
+.wide #hd .hd-in { height: 100%; display: flex; justify-content: flex-end; align-items: center; }
+.wide .hd-say { justify-items: end; text-align: right; pointer-events: auto; }
+
+/* the side list: a column on a laptop */
+#side { grid-column: 2; position: sticky; top: calc(var(--tabs-h) + var(--gap-lg)); align-self: start; margin-top: var(--gap-lg); min-width: 0; }
+.index { display: grid; gap: 2px; }
+html:not(.phone) #side .index { display: grid; gap: 2px; overflow: visible; align-items: stretch; }   /* a column: the row that slides is the phone's */
+html:not(.phone) #side .index a { white-space: normal; }   /* a long name takes a second line, it is never cut */
+.index .c { flex: none; }
+.index a { border-radius: var(--radius); padding: 6px 10px; color: var(--muted); text-decoration: none; display: flex; justify-content: space-between; align-items: baseline; gap: var(--gap-sm); white-space: nowrap; }
+.index a:hover { color: var(--text); }
+.index a[aria-current="true"] { background: var(--accent-soft); color: var(--text); font-weight: var(--medium); }
+.index .c { font-size: var(--caption); font-variant-numeric: tabular-nums; color: var(--muted); font-weight: var(--regular); }
+.index .c.waits { color: var(--s-you); font-weight: var(--medium); }   /* the warm state colour, only where the section waits on him */
+.index .gap { height: var(--gap-sm); }
+
+/* the open section: 32 px between its sections */
+#view { grid-column: 4; min-width: 0; padding: var(--gap-lg) 0 calc(6rem + var(--dock-h)); display: grid; gap: var(--gap-xl); align-content: start; grid-template-columns: minmax(0, 1fr); }
+
+/* a row that slides inside itself: it ends on a cut item and a fade, so its form says there is more */
+.slide { position: relative; min-width: 0; }
+.slide-in { display: flex; gap: var(--gap-sm); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; align-items: center; }
+.slide-in::-webkit-scrollbar { display: none; }
+.slide-in > * { flex: none; }
+.slide-in > :focus-visible { outline-offset: -2px; }   /* the row cuts what sticks out, so the focus ring sits inside */
+.slide::before, .slide::after { content: ""; position: absolute; top: 0; bottom: 0; width: 36px; pointer-events: none; opacity: 0; z-index: 1; }
+.slide::before { left: 0; background: linear-gradient(to left, transparent, var(--fade)); }
+.slide::after { right: 0; background: linear-gradient(to right, transparent, var(--fade)); }
+.slide.more-l::before, .slide.more-r::after { opacity: 1; }
+
+/* ---------- sections and the three surfaces ---------- */
+/* a section: 16 px between its groups (the heading, a row of filters, the bar, a list, a card) */
+.sec { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); min-width: 0; }
+.sec-head { display: flex; flex-wrap: wrap; gap: var(--gap-xs) var(--gap); align-items: baseline; justify-content: space-between; }
+.sec-head > div:first-child { display: grid; gap: 2px; min-width: 0; }
+.sec-right { display: flex; flex-wrap: wrap; gap: var(--gap-xs) var(--gap-sm); align-items: baseline; }
+/* the name of the open screen is the one serif line of that screen, as the headline is on Home */
+#view > .sec:first-of-type > .sec-head h2 { font: var(--regular) var(--title)/1.15 var(--serif); }
+/* a white card with a border: a list, or a block he acts on. 8 px inside it. */
+.card { --fade: var(--card); background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--pad); display: grid; gap: var(--gap-sm); align-content: start; min-width: 0; overflow-wrap: anywhere; grid-template-columns: minmax(0, 1fr); }
+/* plain: no border and no fill. A heading, the bar at rest, a row of filters, a caption, a lone fact. */
+.plain, .card.plain, #view .bar.plain { --fade: var(--ground); background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none; }
+.grid { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); align-items: start; }
+.two { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); align-items: start; min-width: 0; }
+.stack { display: grid; gap: var(--gap); min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.btns { display: flex; flex-wrap: wrap; gap: var(--gap-sm); align-items: center; }
+.empty { color: var(--muted); }
+div.empty { display: grid; gap: var(--gap-sm); justify-items: start; }   /* an empty list with a second line and a door */
+
+/* ---------- words, tags and marks: state is read by form ---------- */
+/* a state is one word in its tone. It is never underlined and never blue, also where it is a door to Claude's work. */
+.word { font-size: var(--caption); font-weight: var(--medium); line-height: 1.4; color: var(--text); }
+.word.good { color: var(--good); }
+.word.muted { color: var(--muted); }
+.word.accent { color: var(--accent); }
+.word.warning { color: var(--warning); }
+.word.bad { color: var(--s-bad); }
+.word.you { color: var(--s-you); }
+.word.claude { color: var(--s-claude); }
+.word.done { color: var(--s-done); }
+a.word { text-decoration: none; }
+a.word:hover { text-decoration: underline; text-underline-offset: 2px; }
+/* the round mark of a state, the one the path of a role is drawn with: an empty ring, or filled in the colour of its state */
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--track); flex: none; }
+.dot-you { background: var(--s-you); border-color: var(--s-you); }
+.dot-claude { background: var(--s-claude); border-color: var(--s-claude); }
+.dot-done { background: var(--s-done); border-color: var(--s-done); }
+.dot-bad { background: var(--s-bad); border-color: var(--s-bad); }
+/* a row or a card that holds a state: a 3 px edge on its left in the colour of that state, so a scan down a list reads by colour.
+   It is drawn as a shadow, so nothing inside moves when a row takes or loses it. */
+.edge-you { --edge-c: var(--s-you); }
+.edge-claude { --edge-c: var(--s-claude); }
+.edge-done { --edge-c: var(--s-done); }
+.edge-bad { --edge-c: var(--s-bad); }
+.edge { box-shadow: inset 3px 0 0 var(--edge-c, transparent); }
+.card.edge { border-left-color: var(--edge-c, var(--border)); box-shadow: inset 2px 0 0 var(--edge-c, transparent); }
+.list > .row.edge { box-shadow: inset 2px 0 0 var(--edge-c, transparent), -1px 0 0 var(--edge-c, transparent); }   /* it covers the card's own line beside that row */
+.list > .row:first-child { border-top-left-radius: calc(var(--radius) - 1px); border-top-right-radius: calc(var(--radius) - 1px); }
+.list > .row:last-child { border-bottom-left-radius: calc(var(--radius) - 1px); border-bottom-right-radius: calc(var(--radius) - 1px); }
+#drawer .card.edge, #drawer .list > .row.edge { padding-left: 12px; box-shadow: inset 3px 0 0 var(--edge-c, transparent); }
+/* a fact about a role is an outlined tag */
+.tags { display: flex; flex-wrap: wrap; gap: var(--gap-xs); align-items: center; }
+.tag { border: 1px solid var(--border); border-radius: 999px; padding: 1px 9px; font-size: var(--caption); line-height: 1.5; background: var(--ground); white-space: nowrap; display: inline-block; }
+.tag.quiet { background: none; color: var(--muted); border-color: var(--track); }
+/* who sends, where nothing is his to do: plain grey words */
+.who { color: var(--muted); font-size: var(--caption); line-height: 1.5; white-space: nowrap; }
+/* what is his to do is the amber state word, with no fill, no radius and no padding: Your decision, Your step, To fill in.
+   The row or the card that holds it carries the amber edge. P.ui.stateWord(text, 'you') draws it. The class need is the older name of the same word. */
+.need { color: var(--s-you); font: var(--medium) var(--caption)/1.4 var(--sans); white-space: nowrap; }
+/* a mark before a press is two grey words beside the button */
+.mark { color: var(--muted); font-size: var(--caption); white-space: nowrap; }
+/* the verdict is three small dots and a word */
+.verdict { display: inline-flex; align-items: center; gap: 6px; font-size: var(--caption); font-weight: var(--medium); white-space: nowrap; }
+.verdict .dots { display: inline-flex; gap: 3px; }
+.verdict .dots i { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--muted); display: block; }
+.verdict .dots i.on { background: var(--text); border-color: var(--text); }
+.verdict.v-pass { color: var(--muted); font-weight: var(--regular); }
+/* the tag after a press: one word in its tone, its line, and Undo as a quiet word */
+.state { display: inline-flex; flex-wrap: wrap; gap: 2px var(--gap-sm); align-items: baseline; font-size: var(--caption); min-width: 0; }
+.state .cap { overflow-wrap: anywhere; }
+.state-say { min-width: 0; }   /* a word and the sentence after it, read as one line: Done. Built. */
+.press { display: inline-flex; flex-wrap: wrap; gap: var(--gap-xs) var(--gap-sm); align-items: center; }
+.how-run { margin-top: var(--gap-xs); }   /* what starts Claude, under a button while its press waits */
+/* the door to an agent: the grey word, then the name as a small link */
+.agent-link { font-size: var(--caption); line-height: 1.45; white-space: nowrap; }
+.agent-word { color: var(--muted); }
+.linkbtn.agent-name { font-size: inherit; padding-inline: 0; }   /* 12 px after the grey word, and the size of its sentence inside one */
+
+/* ---------- a question of his: the question, its two answers, the default, and where his answer went ---------- */
+.ask { display: grid; gap: var(--gap-sm); grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.ask-q, .ask-said { overflow-wrap: anywhere; }
+/* the question and the lines under it share one measure, so a title never breaks before the text under it does */
+.ask-q, .ask > p.cap { max-width: 46rem; }
+.ask-a .btn { white-space: normal; text-align: left; }
+.ask-k { color: var(--text); font-weight: var(--medium); }
+.ask-ro { display: flex; flex-wrap: wrap; gap: var(--gap-xs) var(--gap-sm); align-items: baseline; }
+.ask-ro .ask-or { border-left: 1px solid var(--border); padding-left: var(--gap-sm); }
+.ask-box { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--gap-sm); max-width: var(--box); }
+.ask-said { display: flex; flex-wrap: wrap; gap: var(--gap-xs) var(--gap-sm); align-items: baseline; max-width: none; }
+.ask.compact { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--gap); align-items: center; }
+.ask.compact > * { grid-column: 1 / -1; }
+.ask.compact > .ask-q { grid-column: 1; }
+.ask.compact > .ask-a { grid-column: 2; justify-content: flex-end; }
+
+/* ---------- action has three weights, the same on every screen ---------- */
+/* outline: a row's one action */
+.btn { appearance: none; font-weight: var(--medium); padding: 6px 12px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; line-height: 1.3; text-decoration: none; display: inline-flex; gap: var(--gap-xs); align-items: center; justify-content: center; white-space: nowrap; min-height: 32px; }
+.btn:hover:not(:disabled):not([aria-disabled="true"]) { border-color: var(--accent); color: var(--accent); }
+/* solid: the one main thing on a screen at rest */
+.btn.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.main:hover:not(:disabled):not([aria-disabled="true"]) { color: var(--on-accent); opacity: 0.9; }
+/* off: a button that may not write now, and a Save that cannot write yet (P.ui.save), which Tab still reaches */
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+/* the one line beside an off Save that names what it still needs: a caption as every other, which wraps rather than widens its row */
+.save-why { min-width: 0; overflow-wrap: anywhere; }
+.ask-box > .save-why { grid-column: 1 / -1; }
+/* quiet: a word in the link colour with no box, for everything else. More, Undo, Why, Hide for good, In my own words, Its setup.
+   It is set in the regular weight, so the three read as a ladder: the solid button, then the boxed medium word, then the plain word.
+   The older spellings btn link, linkbtn, linkbtn quiet and btn more are this same word, so no small underlined link stands beside it. */
+.btn.quiet, .btn.link, .linkbtn { appearance: none; border: 1px solid transparent; background: none; color: var(--accent); cursor: pointer; text-align: left; font-family: var(--sans); font-size: var(--body); font-weight: var(--regular); line-height: 1.3; text-decoration: none; border-radius: var(--radius); }
+.btn.quiet { padding-inline: 6px; min-height: 44px; margin-block: -6px; }   /* it takes the height of a button in its line */
+.btn.link, .linkbtn { padding: 0 2px; min-height: 0; }
+.btn.quiet:hover:not(:disabled), .btn.link:hover:not(:disabled), .linkbtn:hover:not(:disabled) { border-color: transparent; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.btn.more, .btn.more:hover:not(:disabled), .linkbtn.quiet { color: var(--accent); }
+.btn.quiet:disabled, .linkbtn:disabled { color: var(--muted); opacity: 1; }
+/* a link inside a sentence is a link of that sentence: its size and its weight, underlined */
+p > .linkbtn:not(.quiet), .cap > .linkbtn:not(.quiet), .linkbtn.agent-name, button.linkbtn.agent-link { font-size: inherit; font-weight: inherit; line-height: inherit; text-decoration: underline; text-underline-offset: 2px; padding: 0; border: 0; }
+p > .linkbtn:not(.quiet):hover, .cap > .linkbtn:not(.quiet):hover, .linkbtn.agent-name:hover { text-decoration-thickness: 2px; }
+/* inside the tag of a state the quiet word takes no tall box on a laptop */
+.state .btn.quiet, .row-l4 .btn.quiet { min-height: 0; margin-block: 0; padding: 0 2px; }
+/* filters are words in a row: the chosen one filled, the rest plain. A grey name may stand before a group. */
+.filters .slide-in { flex-wrap: wrap; overflow: visible; gap: 2px; }
+.filter { appearance: none; border: 0; background: none; color: var(--text); border-radius: var(--radius); padding: 4px 10px; cursor: pointer; display: inline-flex; gap: 6px; align-items: baseline; white-space: nowrap; line-height: 1.4; min-height: 28px; }
+.filter:hover { background: color-mix(in srgb, var(--accent-soft) 60%, transparent); }
+.filter .n { font-size: var(--caption); color: var(--muted); font-variant-numeric: tabular-nums; }
+.filter-cap { color: var(--muted); font-size: var(--caption); align-self: center; padding-right: 2px; white-space: nowrap; }
+.filters .gap { width: 1px; align-self: stretch; background: var(--border); margin-inline: var(--gap-sm); }
+.filter[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); font-weight: var(--medium); }
+.filter[aria-pressed="true"] .n { color: var(--accent); }
+/* the first word of a row starts on the line of the text above it: it is pulled left by its own padding, and its fill, once chosen, reaches that much past the line */
+.filters .slide-in > .filter:first-child { margin-left: -10px; }
+/* chosen: a pressed pick and a given answer take one pale form. Solid blue stays the main thing. */
+.picks .btn[aria-pressed="true"], .ask-a .btn[aria-pressed="true"], .chosen, .btn.chosen { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+/* a switch */
+.sw { appearance: none; border: 0; background: none; padding: 0; display: inline-flex; align-items: center; gap: var(--gap-sm); cursor: pointer; white-space: nowrap; color: var(--text); min-height: 32px; }
+.sw .track { width: 32px; height: 18px; border-radius: 999px; background: var(--track); position: relative; flex: none; box-shadow: inset 0 0 0 1px var(--muted); }   /* the line keeps a switch that is off readable against the card */
+.sw .track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--card); }
+.sw[aria-checked="true"] .track { background: var(--accent); box-shadow: none; }
+.sw[aria-checked="true"] .track::after { left: 16px; }
+/* choice buttons: one of a few, such as the four of a value */
+.picks { display: flex; flex-wrap: wrap; gap: var(--gap-xs); }
+/* seg: the few choices of one setting joined into one control.
+   One border around them, a hairline between two, no gap, and the chosen one filled pale in the medium weight.
+   Each button holds the width of its words in the medium weight (its data-choice), so the control never moves when the choice does. */
+.picks.seg { display: inline-grid; grid-auto-flow: column; gap: 0; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--card); justify-self: start; max-width: 100%; }
+.picks.seg .btn { border: 0; border-radius: 0; background: none; font-weight: var(--regular); flex-direction: column; gap: 0; }
+.picks.seg .btn + .btn { border-left: 1px solid var(--border); }
+.picks.seg .btn[data-choice]::after { content: attr(data-choice); font-weight: var(--medium); height: 0; visibility: hidden; overflow: hidden; }
+.picks.seg .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--border); color: var(--accent); font-weight: var(--medium); }
+.picks.seg .btn:focus-visible { outline-offset: -2px; }
+
+/* ---------- boxes ---------- */
+input[type="text"], input[type="url"], input[type="search"], input[type="number"], textarea, select { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 7px 9px; min-width: 0; width: 100%; }
+input[type="number"] { width: 6rem; }
+textarea { resize: vertical; line-height: 1.45; display: block; min-height: 4rem; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+input[type="checkbox"], input[type="radio"] { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); flex: none; }
+label { font-size: var(--caption); color: var(--muted); }
+.field { display: grid; gap: var(--gap-xs); }
+
+/* ---------- folds ---------- */
+.fold > summary { cursor: pointer; color: var(--accent); list-style: none; display: flex; gap: var(--gap-sm); align-items: center; font-size: var(--caption); }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before { content: ""; flex: none; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); }
+.fold[open] > summary::before { transform: rotate(45deg); }
+.fold > summary .fold-r { margin-left: auto; color: var(--muted); }
+.fold > .in { display: grid; gap: var(--gap-sm); min-width: 0; margin-top: var(--gap-sm); grid-template-columns: minmax(0, 1fr); }
+/* a fold that is its own card: the whole closed card takes the tap */
+.fold.card { padding: 0; gap: 0; }
+.fold.card > summary { padding: 12px var(--pad); font-size: var(--body); color: var(--text); font-weight: var(--medium); }
+.fold.card > summary::before { color: var(--muted); }
+.fold.card > .in { padding: 0 var(--pad) var(--pad); margin-top: 0; }
+
+/* ---------- one line per item ---------- */
+.list { padding: 0; gap: 0; }
+.row { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto; gap: var(--gap-xs) var(--gap); align-items: center; padding: 12px var(--pad); border-top: 1px solid var(--border); min-width: 0; }
+.row:first-child { border-top: 0; }
+.row.plain { grid-template-columns: minmax(0, 1fr) auto; }
+.row-kind { display: flex; gap: var(--gap-sm); align-items: center; }
+.row-main { display: grid; gap: 2px; min-width: 0; }
+.row-title { display: flex; flex-wrap: wrap; gap: 2px var(--gap-sm); align-items: baseline; min-width: 0; }
+.row-sub { color: var(--muted); font-size: var(--caption); line-height: 1.45; }
+.row-act { display: flex; flex-wrap: wrap; gap: var(--gap-xs) var(--gap-sm); align-items: center; justify-content: flex-end; }
+.row .below { grid-column: 2 / -1; }
+.row.plain .below { grid-column: 1 / -1; }
+.row.quiet .row-title { color: var(--muted); }
+
+/* The row of a role. It shows what differs first: the company in bold, the role, then Claude's reason on the second line. The cells that repeat are small and grey.
+   From 1200 px it is one row, 56 px: the tick strip, the names with the reason under them, one column for the verdict with an exception under it,
+   then one column of fixed width (--act-w) for the state and the action, and the arrow. The whole row opens the record.
+   The fixed column is what holds a row still: the verdict and More stay where they are when the button turns to Waiting for Claude, to a Chrome press or to a failed one. */
+.row.role { grid-template-columns: minmax(0, 1fr) auto var(--act-w) 14px; gap: 0 var(--gap); padding: 0 var(--pad); min-height: 56px; cursor: pointer; position: relative; }
+.row.role.has-tick { grid-template-columns: 44px minmax(0, 1fr) auto var(--act-w) 14px; padding-left: 0; }
+.row.role.no-act { --act-w: 0px; }   /* a list with no button and no More gives that room to the names */
+.row.role:hover { background: color-mix(in srgb, var(--accent-soft) 45%, var(--card)); }
+.row.role.ticked { background: var(--accent-soft); }
+.row.role .row-main { padding-block: 6px; gap: 1px; }   /* 6 px, so the row stays 56 px now that the reason under the names is 14 px */
+.row.role .open { color: var(--text); text-decoration: none; min-width: 0; appearance: none; border: 0; background: none; padding: 0; font: inherit; cursor: pointer; text-align: left; }
+.row.role:hover .open strong { color: var(--accent); }
+.row.role .open:focus-visible { outline-offset: -2px; }   /* the title line cuts what sticks out, so the focus ring sits inside */
+.row.role:not(.stacked) .row-title { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
+.row.role:not(.stacked) .open { display: flex; gap: var(--gap-sm); align-items: baseline; }
+.row.role:not(.stacked) .open > strong { flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; }
+.row.role:not(.stacked) .open > span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* a row that waits on him is never cut: its names take a second line */
+.row.role.edge-you:not(.stacked) .row-title { flex-wrap: wrap; white-space: normal; overflow: visible; }
+.row.role.edge-you:not(.stacked) .open { display: block; }
+.row.role.edge-you:not(.stacked) .open > strong, .row.role.edge-you:not(.stacked) .open > span { overflow: visible; text-overflow: clip; max-width: none; }
+/* the second line: Claude's reason in grey at the size of the names, then the place, small */
+.row.role .row-sub { display: flex; gap: var(--gap-sm); min-width: 0; white-space: nowrap; align-items: baseline; font-size: var(--body); color: var(--muted); }
+.row.role .row-sub .row-why { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.row.role .row-place { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; font-size: var(--caption); color: var(--muted); white-space: nowrap; }
+.row.role .row-sub > .row-place:only-child { max-width: 100%; flex: 0 1 auto; }   /* no reason beside it: the place takes the line */
+.row.role .row-sub .row-why + .row-place::before { content: "\00B7\00a0\00a0"; }
+/* the cells that repeat: the verdict, with the exception under it (You send, Not known yet, a flag). On a list that names the stage, the stage word in a column of its own. */
+.row-meta { display: flex; gap: var(--gap); align-items: center; justify-content: flex-end; }
+.row-meta .x-slot { width: 7rem; display: flex; }
+.row-meta .v-slot { width: 8.25rem; display: grid; gap: 3px; align-content: center; justify-items: start; min-width: 0; }
+.row-tags { display: flex; flex-wrap: wrap; gap: var(--gap-xs); align-items: center; min-width: 0; }
+.row.role .verdict { font-weight: var(--regular); color: var(--muted); }
+.row.role .verdict .dots i { border-color: var(--muted); }
+.row.role .verdict .dots i.on { background: var(--text); border-color: var(--text); }
+.row.role .who.row-stage { color: var(--muted); }
+/* the state and the action, in a column that never changes its width: the button or the state at its left, More pinned at its right end */
+.row.role:not(.stacked) .row-act { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--gap-sm); align-items: center; width: var(--act-w); min-width: 0; }
+.row.role.no-act:not(.stacked) .row-act { width: 0; min-width: 0; overflow: hidden; }
+.row-do { display: flex; flex-wrap: wrap; gap: 2px var(--gap-sm); align-items: center; justify-content: flex-end; min-width: 0; }
+.row-do .state { justify-content: flex-end; text-align: right; row-gap: 0; }
+.row.role .below { grid-column: 1 / -1; padding: 0 0 12px var(--pad); cursor: auto; }
+.row.role.has-tick .below { padding-left: calc(44px + var(--gap)); }
+/* the arrow that ends the row */
+.row-go { width: 7px; height: 7px; border-right: 1.5px solid var(--muted); border-top: 1.5px solid var(--muted); transform: rotate(45deg); justify-self: center; flex: none; }
+/* the tick strip: the left 44 px, with a thin line between it and the rest */
+.tick { appearance: none; border: 0; border-right: 1px solid var(--border); background: none; align-self: stretch; width: 44px; padding: 0; cursor: pointer; display: grid; place-items: center; }
+.tick .tick-box { width: 16px; height: 16px; border: 1.5px solid var(--muted); border-radius: 3px; background: var(--card); display: grid; place-items: center; }
+.tick[aria-checked="true"] .tick-box { background: var(--accent); border-color: var(--accent); }
+.tick[aria-checked="true"] .tick-box::after { content: ""; width: 8px; height: 4px; border-left: 2px solid var(--on-accent); border-bottom: 2px solid var(--on-accent); transform: rotate(-45deg) translateY(-1px); }
+.tick:hover:not(:disabled) .tick-box { border-color: var(--accent); }
+.tick:disabled { cursor: default; }
+.tick:disabled .tick-box { opacity: 0.4; }
+.tick:focus-visible { outline-offset: -3px; }
+
+/* Under 1200 px (a phone, the class mid, and a narrow laptop window) the row is stacked, so the name is whole. ui.row gives it the class stacked.
+   Line 1: the company and the role across the full width, on two lines at most, with the arrow at its right end.
+   Line 2: Claude's reason, on two lines at most. Lines 1 and 2 are the door to the record.
+   Line 3: the small cells (the verdict, an exception, the place) and at the right the one button and More.
+   Once pressed the state takes a line of its own under them, and Undo stands where the button stood, so nothing above it moves. */
+.row.role.stacked { grid-template-columns: minmax(0, 1fr); gap: 0; align-items: stretch; min-height: 0; }
+.row.role.stacked.has-tick { grid-template-columns: 44px minmax(0, 1fr); gap: 0 12px; }
+.row.role.stacked .row-main { padding-block: 10px 8px; gap: 4px; align-content: start; }
+.row.role.stacked .open { display: grid; gap: 2px var(--gap-sm); width: 100%; grid-template-columns: minmax(0, 1fr) 14px; align-items: start; }
+.row-l1 { grid-column: 1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; line-height: 1.4; }
+.row.role.stacked .open > .row-go { grid-column: 2; grid-row: 1; margin: 6px 3px 0 0; justify-self: end; }
+.row-l2 { grid-column: 1 / -1; color: var(--muted); line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.row-l3 { display: flex; gap: var(--gap); align-items: center; justify-content: space-between; min-width: 0; min-height: 32px; }
+.row-cells { flex: 1 1 0; display: flex; flex-wrap: wrap; gap: 2px var(--gap-sm); align-items: center; min-width: 0; color: var(--muted); font-size: var(--caption); }
+.row-cells > * { flex: none; max-width: 100%; }
+.row.role .row-cells > .row-place { flex: 0 1 auto; min-width: 2rem; max-width: 100%; }
+.row.role.stacked .row-act { flex: none; flex-wrap: nowrap; min-width: 0; }
+/* a row whose action is a quiet word keeps its small cells on one line beside it: the place is cut short, and the record shows it whole */
+.row.role.stacked.quiet-act .row-cells { flex-wrap: nowrap; overflow: hidden; }
+.row.role.stacked.quiet-act .row-cells > .row-place { flex: 0 1 auto; min-width: 0; }
+.row-l4 { display: flex; flex-wrap: wrap; gap: 2px var(--gap-sm); align-items: center; min-width: 0; font-size: var(--caption); }
+.row.role.stacked .below { padding: 0 0 10px; }
+.row.role.stacked.has-tick .below { padding-left: 56px; }
+
+/* the bar that acts on many rows: plain on top at rest, in the dock once a row is ticked */
+.bar { display: flex; flex-wrap: wrap; gap: var(--gap-sm); align-items: center; }
+.bar .bar-say { color: var(--muted); font-size: var(--caption); margin-right: auto; }
+
+/* ---------- small shapes the screens share ---------- */
+.kv { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 2px var(--gap-sm); font-size: var(--caption); }
+.kv > span:nth-child(odd) { color: var(--muted); }
+.fields { display: grid; grid-template-columns: minmax(8rem, auto) minmax(0, 1fr); gap: 2px var(--gap); font-size: var(--caption); }
+.fields > span:nth-child(odd) { color: var(--muted); }
+.t { width: 100%; border-collapse: collapse; font-size: var(--caption); font-variant-numeric: tabular-nums; }
+.t th { text-align: left; color: var(--muted); font-weight: var(--medium); border-bottom: 1px solid var(--border); padding: 6px 8px; }
+.t td { border-bottom: 1px solid var(--border); padding: 6px 8px; }
+.t tr:last-child td { border-bottom: 0; }
+.t td.n, .t th.n { text-align: right; white-space: nowrap; }
+.tiles { display: flex; flex-wrap: wrap; gap: var(--gap-sm) var(--gap-lg); }
+.tiles > div { display: grid; }
+.tiles .fig { font: var(--regular) var(--title)/1.1 var(--serif); font-variant-numeric: tabular-nums lining-nums; }
+/* figures: a number in the 28 px serif with even digits and its name under it in small grey. A fig is a div, a link or a button.
+   figgroup: a grey caption over a few figures, with a thin upright line between two groups. */
+.figs { display: flex; flex-wrap: wrap; gap: var(--gap) var(--gap-lg); align-items: flex-start; min-width: 0; }
+.figgroup { display: flex; flex-wrap: wrap; gap: var(--gap-xs) var(--gap-lg); align-items: flex-start; min-width: 0; }
+.figgroup > .cap:first-child { flex: 0 0 100%; }
+.figgroup + .figgroup { border-left: 1px solid var(--border); padding-left: var(--gap-lg); }
+.figs .fig { display: grid; gap: 0; justify-items: start; min-width: 0; font: var(--regular) var(--title)/1.15 var(--serif); font-variant-numeric: tabular-nums lining-nums; color: var(--text); text-decoration: none; text-align: left; }
+.figs button.fig { appearance: none; border: 0; background: none; padding: 0; cursor: pointer; }
+.figs .fig > :not(:first-child), .figs .fig > .cap { font: var(--regular) var(--caption)/1.45 var(--sans); color: var(--muted); }
+.figs a.fig:hover > :first-child, .figs button.fig:hover > :first-child { color: var(--accent); }
+/* three steps on one line, the current one black and the others grey. The current one carries class on, or aria-current. */
+.steps3 { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-sm) var(--gap); font-size: var(--caption); line-height: 1.45; color: var(--muted); }
+.steps3 > * { border-top: 2px solid var(--border); padding-top: 6px; min-width: 0; overflow-wrap: anywhere; }
+.steps3 > .on, .steps3 > [aria-current] { color: var(--text); font-weight: var(--medium); border-top-color: var(--text); }
+/* The path of a role, the one picture of this page: To decide, To build, To send, Waiting for news, Heard back. P.ui.path draws it.
+   One round mark a step on one thin line. The mark is an empty ring, or filled in the colour of the state that step holds. The count is in the serif with even digits.
+   row: the steps side by side. col: a column, one step a line, the count at the right. strip: one compact row that slides. */
+.path-wrap { display: grid; gap: var(--gap-sm); min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.path { margin: 0; padding: 0; min-width: 0; }
+.path-step { position: relative; color: var(--text); text-decoration: none; min-width: 0; }
+.path-dot { width: var(--dot); height: var(--dot); border-radius: 50%; border: 2px solid var(--track); background: var(--fade); flex: none; position: relative; z-index: 1; }
+.path-step.is-you .path-dot { background: var(--s-you); border-color: var(--s-you); }
+.path-step.is-claude .path-dot { background: var(--s-claude); border-color: var(--s-claude); }
+.path-step.is-done .path-dot { background: var(--s-done); border-color: var(--s-done); }
+.path-n { font: var(--regular) var(--title)/1.1 var(--serif); font-variant-numeric: tabular-nums lining-nums; }
+.path-name { color: var(--muted); font-size: var(--caption); line-height: 1.4; }
+a.path-name { text-decoration: none; }
+a.path-step:hover .path-n, a.path-step:hover .path-name, a.path-name:hover { color: var(--accent); }
+.path-sub { font-size: var(--caption); line-height: 1.45; color: var(--muted); }
+/* who does a step: each agent's name as a quiet word in the size of the text, parted by commas. It is no sentence, so it carries no underline. */
+.path-by { font-size: var(--body); line-height: 1.45; color: var(--text); min-width: 0; }
+.path .linkbtn.agent-name { text-decoration: none; }
+.path .linkbtn.agent-name:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.path-or { color: var(--muted); font-weight: var(--regular); }
+/* the name of a step and who does it: two short lines in the row, one line in the column */
+.path-line { min-width: 0; }
+.path-row .path-line { display: grid; gap: 2px; justify-items: start; }
+.path-col .path-line { grid-column: 2; grid-row: 1; display: flex; flex-wrap: wrap; gap: 0 10px; align-items: baseline; }
+.path-strip .path-line { display: inline-flex; gap: 6px; align-items: baseline; }
+/* row: the line runs from each mark to the next, and stops at the last */
+.path-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.path-row .path-step { display: grid; gap: 2px; align-content: start; justify-items: start; padding: 0 var(--gap) 0 0; grid-template-columns: minmax(0, 1fr); }
+.path-row .path-dot { margin-bottom: 8px; }
+.path-row .path-step::before { content: ""; position: absolute; left: 0; right: 0; top: calc(var(--dot) / 2 - 1px); height: 2px; background: var(--border); }
+.path-row .path-step:last-child::before { display: none; }
+.path-row .path-step:not(.has-n) .path-name, .path-col .path-step.has-by .path-name { color: var(--text); font-size: var(--body); font-weight: var(--medium); }
+.path-row .path-step.is-cur .path-name { color: var(--text); font-weight: var(--medium); }
+/* col: the line runs down from each mark to the next. The mark stands at one height in every step (--dot-y from the step's top), whatever the step holds under its name. */
+.path-col { display: grid; gap: 2px; --dot-y: 17px; }
+.path-col .path-step { display: grid; grid-template-columns: var(--dot) minmax(0, 1fr) auto; column-gap: 10px; row-gap: 0; align-items: baseline; padding: 6px 10px; border-radius: var(--radius); }
+.path-col .path-dot { position: absolute; left: 10px; top: calc(var(--dot-y) - var(--dot) / 2); }
+.path-col .path-name { grid-column: 2; grid-row: 1; font-size: var(--body); overflow-wrap: anywhere; }
+.path-col .path-n { grid-column: 3; grid-row: 1; font-size: var(--heading); line-height: 1.3; color: var(--muted); }
+.path-col .path-sub { grid-column: 2 / -1; }
+.path-col .path-step::before, .path-col .path-step::after { content: ""; position: absolute; left: calc(10px + var(--dot) / 2 - 1px); width: 2px; background: var(--border); }
+.path-col .path-step::before { top: var(--dot-y); bottom: -2px; }
+.path-col .path-step::after { top: 0; height: var(--dot-y); }
+.path-col .path-step:last-child::before, .path-col .path-step:first-child::after { display: none; }
+.path-col a.path-step:hover .path-name { color: var(--text); }
+.path-col .path-step.is-cur { background: var(--accent-soft); --fade: var(--accent-soft); }
+.path-col .path-step.is-cur .path-name { color: var(--text); font-weight: var(--regular); }   /* the tint and the text colour mark it. The weight stays, so the entry never takes a second line when it opens */
+.path-col .path-step.is-you .path-n { color: var(--s-you); }
+/* strip: the steps on one line that slides, a short piece of the line between two */
+.path-strip { display: flex; align-items: center; gap: 0; flex: none; }
+.path-strip .path-step { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; min-height: 44px; padding: 0 10px; flex: none; }
+.path-strip .path-name { font-size: var(--body); }
+.path-strip .path-n { font-size: var(--heading); line-height: 1.3; color: var(--muted); }
+.path-strip .path-step + .path-step { margin-left: 14px; }
+.path-strip .path-step + .path-step::before { content: ""; position: absolute; left: -14px; top: 50%; width: 14px; height: 2px; margin-top: -1px; background: var(--border); }
+.path-strip .path-step.is-cur .path-name { color: var(--text); font-weight: var(--medium); }
+.path-strip .path-step.is-cur::after { content: ""; position: absolute; inset: 6px 0; border-radius: var(--radius); background: var(--accent-soft); z-index: 0; }
+.path-strip .path-step.is-cur { --fade: var(--accent-soft); }
+.path-strip .path-step > * { position: relative; z-index: 1; }
+.path-strip .path-step.is-you .path-n { color: var(--s-you); }
+.quote { border-left: 2px solid var(--border); padding-left: var(--gap-sm); color: var(--muted); font-size: var(--caption); }
+.said { border-left: 2px solid var(--border); padding-left: var(--gap-sm); }   /* his own words, in black */
+.line { display: block; background: var(--ground); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.filetext { white-space: pre-wrap; overflow-wrap: anywhere; max-height: var(--box); overflow: auto; font-size: var(--caption); line-height: 1.55; background: var(--ground); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--gap-sm) 10px; }
+.file { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--gap-xs) var(--gap); padding-block: 10px; border-top: 1px solid var(--border); align-items: center; }
+.file:first-of-type { border-top: 0; padding-top: 0; }
+.file > div:first-child { display: grid; gap: 2px; min-width: 0; }
+.tl { display: grid; gap: var(--gap-xs); margin: 0; padding: 0; list-style: none; }
+.tl li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: var(--gap-sm); }
+.tl li > span:first-child { color: var(--muted); font-size: var(--caption); white-space: nowrap; padding-top: 1px; }
+.swrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--gap-xs) var(--gap); align-items: center; padding-block: var(--gap-sm); border-top: 1px solid var(--border); }
+.swrow:first-child { border-top: 0; }
+.swrow > div:first-child { display: grid; gap: 2px; min-width: 0; }
+.panel { display: grid; gap: var(--gap-sm); border: 1px solid var(--accent); border-radius: var(--radius); padding: var(--pad); background: var(--card); }
+
+/* ---------- the layer: drawer, chat, sheet, note and dock, all inside the stage ---------- */
+#layer { position: absolute; inset: 0; z-index: 10; pointer-events: none; overflow: hidden; }
+#layer > * { pointer-events: auto; }
+#scrim { position: absolute; inset: 0; background: var(--scrim); z-index: 2; }
+#layer.sheet-open #scrim { z-index: 5; }
+#layer.sheet-open #sheet { z-index: 8; }   /* on a phone the sheet rises over the line of the last press, which sat on its last items */
+
+#dock { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; background: var(--card); border-top: 2px solid var(--accent); box-shadow: var(--shadow-pop); padding: 10px var(--gutter); }
+#dock .dock-in { max-width: var(--page); margin-inline: auto; }
+
+/* The drawer: a role, an agent or the walk. Its ground is the card colour, and its sections are parted by thin rules with 24 px between them, in place of boxes on grey. */
+#drawer { --fade: var(--card); position: absolute; top: 0; right: 0; bottom: 0; z-index: 3; width: min(var(--drawer-w), 100%); background: var(--card); border-left: 1px solid var(--border); box-shadow: var(--shadow-pop); display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+.dr-scroll { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--gap-lg) var(--gap-xl); display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; align-content: start; }
+.dr-head { position: sticky; top: 0; z-index: 2; background: var(--card); padding: var(--gap-lg) 0 var(--gap); border-bottom: 1px solid var(--border); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--gap-sm) var(--gap); align-items: start; }
+.dr-head > div:first-child { display: grid; gap: var(--gap-sm); min-width: 0; }
+.dr-head h2 { font: var(--regular) var(--title)/1.15 var(--serif); }
+.dr-body { display: grid; gap: var(--gap-lg); min-width: 0; grid-template-columns: minmax(0, 1fr); padding-top: var(--gap-lg); }
+.dr-body > .stack { gap: var(--gap-lg); }
+#drawer .card { background: none; border: 0; border-radius: 0; padding: 0; }
+/* the thin rule over each section but the first: a line drawn on its ground, so no section carries a border */
+#drawer .dr-body > * + *, #drawer .dr-body > .stack > * + * { background: linear-gradient(var(--border), var(--border)) top / 100% 1px no-repeat; padding-top: var(--gap-lg); }
+#drawer .fold.card > summary { padding-inline: 0; padding-block: 0; }
+#drawer .fold.card > .in { padding: var(--gap-sm) 0 0; }
+#drawer .list > .row { padding-inline: 0; }
+.dr-mini { display: none; }
+.dr-foot { background: var(--card); border-top: 1px solid var(--border); padding: var(--gap-sm) var(--gap-lg); display: flex; flex-wrap: wrap; gap: var(--gap-sm); align-items: center; }
+
+#chat { position: absolute; top: 0; right: 0; bottom: 0; z-index: 4; width: min(var(--chat-w), 100%); background: var(--card); border-left: 1px solid var(--border); box-shadow: var(--shadow-pop); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); }
+#chat.beside { right: min(var(--drawer-w), 100%); border-right: 1px solid var(--border); }
+.chat-head { display: flex; justify-content: space-between; gap: var(--gap); align-items: start; padding: var(--gap) var(--gap) var(--gap-sm); border-bottom: 1px solid var(--border); }
+.chat-head > div { display: grid; gap: 2px; min-width: 0; }
+.chat-log { overflow-y: auto; overscroll-behavior: contain; padding: var(--gap); display: grid; gap: var(--gap-sm); align-content: start; grid-template-columns: minmax(0, 1fr); }
+.msg { max-width: 92%; padding: var(--gap-sm) 12px; border-radius: var(--radius); display: grid; gap: var(--gap-xs); min-width: 0; overflow-wrap: anywhere; }
+.msg .who { font-size: var(--caption); color: var(--muted); font-weight: var(--medium); display: flex; flex-wrap: wrap; gap: var(--gap-xs) var(--gap-sm); align-items: center; white-space: normal; }
+.msg .msg-text { white-space: pre-wrap; }
+.msg.you { justify-self: end; background: var(--accent-soft); }
+.msg.claude { justify-self: start; background: var(--ground); border: 1px solid var(--border); }
+.msg .msg-acts { display: flex; flex-wrap: wrap; gap: var(--gap-sm); align-items: center; margin-top: var(--gap-xs); }
+.chat-form { border-top: 1px solid var(--border); padding: var(--gap-sm) var(--gap) var(--gap); display: grid; gap: var(--gap-sm); }
+.chat-form .send { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--gap-sm); align-items: end; }
+.chat-form textarea { min-height: 2.6rem; }
+
+/* More: a small menu under the button on a laptop. Its items are plain rows with no boxes. */
+#sheet { position: absolute; z-index: 6; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-pop); padding: 4px; display: grid; gap: 0; min-width: 13rem; max-width: min(22rem, calc(100% - 16px)); max-height: calc(100% - 16px); overflow-y: auto; }
+.sheet-head { display: none; }
+.sheet-items { display: grid; }
+.sheet-item { appearance: none; border: 0; background: none; font: var(--medium) var(--body)/1.3 var(--sans); color: var(--text); text-align: left; cursor: pointer; display: flex; gap: var(--gap); align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 4px; min-height: 34px; min-width: 0; }
+.sheet-item:hover { background: var(--accent-soft); color: var(--accent); }
+.sheet-item:focus-visible { outline-offset: -2px; }
+.sheet-item .mark { font-weight: var(--regular); }
+.sheet-items .gap { height: 1px; background: var(--border); margin: 4px 0; }
+.sheet-more { display: grid; gap: var(--gap-sm); padding: 6px; min-width: 0; }
+
+/* the one line after a press: it leaves by itself and carries one Undo */
+#note { position: absolute; z-index: 7; right: 16px; bottom: calc(16px + var(--dock-h)); width: min(28rem, calc(100% - 32px)); background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius); box-shadow: var(--shadow-pop); padding: 8px 8px 8px 12px; display: flex; gap: var(--gap-sm); align-items: center; justify-content: space-between; }
+#note p { max-width: none; min-width: 0; overflow-wrap: anywhere; }
+#note .note-say { min-width: 0; display: grid; gap: 2px; }   /* the line of the press, and under it in grey what starts Claude */
+#note .btns { flex: none; flex-wrap: nowrap; }
+
+/* ---------- the phone rules, contract section 8 ---------- */
+/* one column, nothing sideways. What scrolls into view stops under the pinned rows however many lines the section row takes:
+   --side-h is its height, which core.js sets on the frame (sideHeight), and 45 px until it does. */
+.phone #frame { grid-template-columns: minmax(0, 1fr); scroll-padding-top: calc(var(--tabs-h) + var(--side-h, 45px) + var(--gap-sm)); }
+.phone #hd, .phone #tabs, .phone #side, .phone #view { grid-column: 1; }
+/* What stands above the title of a screen on a phone is three rows of 44 px and no more: the waiting line, the tabs, the section row. With their two thin lines that is 134 px.
+   The header on a phone. Home: the name alone, since Home's first block says the rest. Every other tab: what waits on him on one line, never two.
+   The shell names as many things as fit (three at most) and ends on "and more". The line is one door to Home, where each thing that waits has its row and its button. */
+.phone #hd { padding: 0 var(--gutter); }
+.phone #hd .hd-name { font: var(--medium) var(--caption)/1.4 var(--sans); color: var(--muted); padding: 8px 0 2px; }
+.phone #hd .hd-none { height: 0; }   /* Home on a phone: nothing stands over the tabs */
+.hd-go { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; align-content: center; min-height: 44px; padding: 0 20px 0 0; position: relative; text-decoration: none; color: var(--text); }
+.hd-go::after { content: ""; position: absolute; right: 3px; top: 50%; width: 7px; height: 7px; border-right: 1.5px solid var(--muted); border-top: 1.5px solid var(--muted); transform: translateY(-50%) rotate(45deg); }
+.hd-go .hd-1 { white-space: nowrap; overflow: hidden; min-width: 0; }
+.hd-go.hd-wrap .hd-1 { white-space: normal; overflow: visible; }   /* one thing alone is wider than the screen: it wraps, and no word is cut */
+/* the tabs: one pinned row, 44 px. The six words share the width of a 390 px screen evenly, so Settings is in sight. On a narrower screen the row slides and ends on a fade. */
+.phone #tabs .slide-in { gap: 8px; padding-inline: var(--gutter) 8px; justify-content: space-between; }
+.phone .tab { min-height: 44px; padding: 0; display: inline-flex; align-items: center; font-size: var(--body); position: relative; }
+/* something waits on him: the warm round mark at the corner of the word Home, which stays in sight while he scrolls. It takes no room in the row. */
+.tab-waits > .dot { position: absolute; top: 9px; right: -7px; width: 6px; height: 6px; border-width: 0; }
+/* a short word (Home, Profile) is under 44 px wide: its touch area reaches 4 px into the gap on each side, so the six areas meet and nothing moves */
+.phone .tab::after { content: ""; position: absolute; inset: 0 -4px; }
+/* the section row: plain words in one row that slides and sticks under the tabs, 44 px. The open one is filled, the rest carry no box. */
+.phone #side { --fade: var(--ground); position: sticky; top: var(--tabs-h); z-index: 4; margin: 0; background: var(--ground); border-bottom: 1px solid var(--border); padding: 0; }
+.phone .index { display: flex; gap: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding-inline: calc(var(--gutter) - 10px); align-items: center; }
+.phone .index::-webkit-scrollbar { display: none; }
+/* a tab with no path strip: its words wrap, so every section is in sight with no sliding */
+.phone .index.index-wrap { flex-wrap: wrap; overflow-x: visible; }
+.phone .index a { flex: none; min-height: 44px; align-items: center; padding: 0 10px; position: relative; background: none; }
+.phone .index a > * { position: relative; z-index: 1; }
+.phone .index a[aria-current="true"] { background: none; }
+.phone .index a[aria-current="true"]::before { content: ""; position: absolute; inset: 6px 0; border-radius: var(--radius); background: var(--accent-soft); }
+.phone .index .gap { display: none; }
+.phone .index > .path-strip + a, .phone .index > .path-strip + .gap + a { margin-left: 6px; }
+.phone #view { padding: 12px var(--gutter) calc(5rem + var(--dock-h)); gap: var(--gap-lg); }
+.phone #view > .sec:first-of-type > .sec-head h2 { font-size: 1.5rem; }
+.phone .path-n { font-size: 1.25rem; }
+.phone .path-strip .path-n, .phone .path-col .path-n { font-size: var(--heading); }
+/* the column on a phone: a step is 44 px tall at least, and its mark stands at the middle of its first line */
+.phone .path-col { --dot-y: 22px; }
+.phone .path-col .path-step { padding-block: 11px; min-height: 44px; }
+/* a step that names who does it: the name and the agents share one line 44 px tall, and the agents take a line of their own only when the screen is too narrow for both */
+.phone .path-col .path-step.has-by { padding-block: 0; }
+.phone .path-col .path-line { align-items: center; }
+.phone .path-col .path-line > .path-name, .phone .path-col .path-step.has-by > .path-name { min-height: 44px; display: inline-flex; align-items: center; gap: var(--gap-xs); }
+.phone .path-col .path-by { line-height: 32px; }   /* on a line of their own the agents keep room for a finger */
+.phone .path-col .path-step.has-by > .path-sub { margin-top: -4px; padding-bottom: 10px; }
+.phone .path-row .path-step { padding-right: var(--gap-sm); }
+.phone .sec { gap: 12px; }
+.phone .lead-line { font-size: var(--lead); line-height: 1.25; }
+/* every button and link is 44 px tall and 8 px apart */
+.phone .btn, .phone .filter, .phone .sw, .phone .fold > summary { min-height: 44px; }
+.phone .btn.quiet { margin-block: 0; }
+/* a text link keeps its 44 px height, with no border and no fill. It stays blue and underlined, and the links of one line sit 16 px apart. */
+.phone .btn.link, .phone .linkbtn { min-height: 44px; display: inline-flex; align-items: center; font-size: var(--body); }
+.phone .linkbtn + .linkbtn, .phone .linkbtn + .btn.link, .phone .btn.link + .linkbtn, .phone .btn.link + .btn.link, .phone .word + .linkbtn, .phone .state-say + .linkbtn { margin-left: var(--gap-sm); }
+.phone .agent-link .linkbtn + .linkbtn { margin-left: 0; }   /* two agents named on one line are parted by their comma alone */
+/* A link inside a sentence keeps the line of its sentence on a phone, and so does the door to an agent after its grey word or on the path:
+   the size of the words around it, no taller line. Its tap area still reaches 14 px above and below the word, which is 44 px or more with
+   the line itself, in the small caption size too. An agent's name that stands alone, outside a sentence, keeps the 44 px of every link. */
+.phone p > .linkbtn:not(.quiet), .phone .cap > .linkbtn:not(.quiet), .phone p .linkbtn.agent-name, .phone .cap .linkbtn.agent-name, .phone .agent-link .linkbtn.agent-name, .phone .path .linkbtn.agent-name, .phone button.linkbtn.agent-link { display: inline-block; min-height: 0; font-size: inherit; padding-block: 14px; margin-block: -14px; margin-left: 0; vertical-align: baseline; }
+/* a link in the note after a press: 44 px tall */
+.phone #note .note-say a { display: flex; align-items: center; min-height: 44px; }
+.phone .btns, .phone .picks, .phone .bar, .phone .press, .phone .row-act { gap: var(--gap-sm); }
+.phone .state { align-items: center; gap: 0 var(--gap-sm); }
+.phone .state a.word { min-height: 44px; display: inline-flex; align-items: center; }
+.phone .filter { padding: 0 14px; align-items: center; }
+.phone .filters .slide-in > .filter:first-child { margin-left: -14px; }
+/* a row of filters slides on a phone */
+.phone .filters .slide-in { flex-wrap: nowrap; overflow-x: auto; }
+.phone .sec > .filters, .phone #view > .filters { margin-inline: calc(-1 * var(--gutter)); }
+.phone .sec > .filters > .slide-in, .phone #view > .filters > .slide-in { padding-inline: var(--gutter); }
+/* boxes use 16 px text so an iPhone does not zoom */
+.phone input[type="text"], .phone input[type="url"], .phone input[type="search"], .phone input[type="number"], .phone textarea, .phone select { font-size: var(--heading); min-height: 44px; }
+/* the joined choices sit two by two inside their one border */
+.phone .picks.seg { display: grid; grid-auto-flow: row; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; width: 100%; }
+.phone .picks.seg .btn { white-space: normal; text-align: center; padding-inline: 8px; }
+.phone .picks.seg .btn + .btn { border-left: 0; }
+.phone .picks.seg .btn:nth-child(even) { border-left: 1px solid var(--border); }
+.phone .picks.seg .btn:nth-child(n+3) { border-top: 1px solid var(--border); }
+/* A card that ends on a quiet word, a row of quiet words or a closed fold keeps the 44 px of the touch area and loses the blank it adds under the last words. */
+.phone .card:not(.list):not(.fold) > .btn.quiet:last-child, .phone .card:not(.list):not(.fold) > .linkbtn:last-child,
+.phone .card:not(.list):not(.fold) > .fold:not(.card):not([open]):last-child, .phone .card:not(.list):not(.fold) > .btns:last-child:has(> .btn.quiet):not(:has(> .btn:not(.quiet))) { margin-bottom: -10px; }
+/* a fold opens on a tap anywhere on its card */
+.phone .fold > summary { font-size: var(--body); }
+.phone .fold.card > summary { padding-block: 0; }
+/* plain rows: the button sits on the title line */
+.phone .row, .phone .row.plain { grid-template-columns: minmax(0, 1fr) auto; padding: 10px 12px; gap: var(--gap-xs) var(--gap-sm); align-items: start; }
+.phone .row-act .press { flex-direction: column; align-items: flex-end; gap: 2px; }
+.phone .row-kind { grid-column: 1 / -1; }
+.phone .row .below, .phone .row.plain .below { grid-column: 1 / -1; }
+.phone .card { padding: 12px; }
+.phone .card.list, .phone .fold.card, .phone .card.plain { padding: 0; }
+.phone .fields, .phone .swrow, .phone .file, .phone .tl li { grid-template-columns: minmax(0, 1fr); }
+/* the stacked row of a role on a phone: the names and the reason are one door 44 px tall at least, and the button is 44 px tall under them */
+.phone .row.role.stacked { padding: 0 12px; }
+.phone .row.role.stacked.has-tick { padding-left: 0; gap: 0 10px; }
+.phone .row.role.stacked .row-main { padding-block: 8px 4px; gap: 2px; }
+.phone .row.role.stacked .open { gap: 2px var(--gap-sm); min-height: 44px; align-content: center; }
+.phone .row.role.stacked .row-act .btn:not(.quiet):not(.more) { padding-inline: 12px; }
+.phone .row-l3 { min-height: 44px; gap: 12px; }
+.phone .row-l4 { padding-bottom: 6px; }
+.phone .row.role.stacked .below { padding: 0 0 10px; }
+.phone .row.role.stacked.has-tick .below { padding-left: 54px; }
+/* figures and steps on a phone: each group is a grid of even columns, and the three steps are a column */
+.phone .figs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.phone .figs:not(:has(.figgroup)), .phone .figgroup { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); gap: var(--gap-sm) var(--gap); }
+.phone .figgroup > .cap:first-child { grid-column: 1 / -1; }
+.phone .figgroup + .figgroup { border-left: 0; padding-left: 0; border-top: 1px solid var(--border); padding-top: 12px; }
+.phone .steps3 { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.phone .steps3 > * { border-top: 0; border-left: 2px solid var(--border); padding: 4px 0 4px 10px; }
+.phone .steps3 > .on, .phone .steps3 > [aria-current] { border-left-color: var(--text); }
+/* the tick bar sticks to the bottom once a row is ticked */
+.phone #dock { padding: 8px 12px; }
+/* a question on a phone: the answers under the question, each a full button */
+.phone .ask.compact { grid-template-columns: minmax(0, 1fr); }
+.phone .ask.compact > .ask-q, .phone .ask.compact > .ask-a { grid-column: 1; justify-content: flex-start; }
+.phone .ask-box { max-width: none; }
+/* the note after a press sits at the bottom */
+.phone #note { left: 12px; right: 12px; bottom: calc(12px + var(--dock-h)); width: auto; }
+/* More opens as a sheet from the bottom: the company with the role under it, Close as a quiet word, then plain rows 48 px tall with a thin line */
+.phone #sheet { left: 0 !important; right: 0; top: auto !important; bottom: 0; max-width: none; min-width: 0; max-height: 80%; border-radius: var(--radius) var(--radius) 0 0; border-width: 1px 0 0; padding: 0 16px 16px; }
+.phone .sheet-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--gap); align-items: start; padding: 14px 0 10px; }
+.phone .sheet-head > div { display: grid; gap: 2px; min-width: 0; }
+.phone .sheet-title { font: var(--medium) var(--heading)/1.35 var(--sans); overflow-wrap: anywhere; }
+.phone .sheet-close { margin: -10px -6px 0 0; }
+.phone .sheet-item { min-height: 48px; padding: 0; border-radius: 0; border-top: 1px solid var(--border); font-size: var(--body); }
+.phone .sheet-item:hover { background: none; }
+.phone .sheet-items .gap { display: none; }
+.phone .sheet-more { padding: 12px 0 0; border-top: 1px solid var(--border); }
+/* a record and an agent open full screen. The head shrinks to one line once he scrolls. */
+.phone #drawer { width: 100%; border-left: 0; }
+.phone .dr-scroll { padding-inline: var(--gutter); }
+.phone .dr-head { position: relative; padding-top: 12px; display: block; }
+.phone .dr-head > [data-act="close-drawer"] { position: absolute; top: 12px; right: 0; max-width: 46%; overflow: hidden; text-overflow: ellipsis; display: block; }   /* Close keeps the corner, and only the first line of the head makes room for it */
+.phone .dr-head > div:first-child > :first-child { padding-right: 5.5rem; min-height: 44px; }
+.phone .dr-head h2 { font-size: 1.5rem; }
+.phone .dr-body { gap: var(--gap); padding-top: var(--gap); }
+.phone #drawer .dr-body > * + *, .phone #drawer .dr-body > .stack > * + * { padding-top: var(--gap); }
+.phone #drawer.scrolled .dr-mini { display: flex; position: absolute; top: 0; left: 0; right: 0; z-index: 3; min-height: 52px; background: var(--card); border-bottom: 1px solid var(--border); padding: 4px var(--gutter); gap: var(--gap-sm); align-items: center; }
+.phone .dr-mini .dr-mini-t { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: var(--medium); }
+.phone .dr-foot { padding: 8px var(--gutter) 12px; flex-wrap: nowrap; }
+.phone .dr-foot > .btn { flex: 1 1 0; }
+.phone #chat { width: 100%; border-left: 0; }
+
+/* ---------- motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  #drawer, #chat { animation: slide 160ms ease-out; }
+  #note { animation: rise 160ms ease-out; }
+  .phone #sheet { animation: rise 160ms ease-out; }
+  .btn, .filter, .index a, .sw .track::after, .tick .tick-box, .sheet-item { transition: background-color 120ms ease-out, border-color 120ms ease-out, left 120ms ease-out; }
+  .slide::before, .slide::after { transition: opacity 120ms ease-out; }
+  @keyframes slide { from { transform: translateX(16px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+  @keyframes rise { from { transform: translateY(8px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+}

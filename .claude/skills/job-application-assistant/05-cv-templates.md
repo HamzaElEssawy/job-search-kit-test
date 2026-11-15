@@ -264,7 +264,7 @@ silently scans nothing and every guardrail check reports clean. Use `set -- file
 If the PDF reads clean, page 2 has visible space, and `grep lastpage main_<slug>.aux` finds nothing, the
 end-of-document `lastpage` label was written after the final page shipped, so `n/m` never resolves. It is
 not an overflow and cutting content will not fix it. Put the label inside the last entry's text instead:
-`...English (fluent).\label{lastpage}}}`, delete the `.aux`, and compile twice (hit on `main_runchise.tex`).
+`...English (fluent).\label{lastpage}}}`, delete the `.aux`, and compile twice (seen on a real CV).
 
 ### A missing page-number footer (after two passes) means the text block overflowed
 
@@ -294,7 +294,7 @@ cd cv && pdftotext -layout main_<company>.pdf main_<company>.txt
 What to check in the extraction:
 
 - **Contact details as literal text.** The stock template's fontawesome contact icons extract as glyph names (`MOBILE-ALT`, `Envelope`) - harmless noise, because the actual address and number are printed beside them. The failure mode is a contact detail carried *only* by an icon or a hyperlink (like the `LinkedIn` link text, whose URL is not in the text layer): invisible to an ATS. The email address must always appear as printed text.
-- **No garbled output.** `(cid:NNN)` markers or `�` characters mean a font is embedded without a Unicode mapping - an ATS sees the same garbage. This shows up with unusual fonts in custom templates, not with the stock moderncv setup under lualatex.
+- **No garbled output.** `(cid:NNN)` markers or replacement characters (U+FFFD, a question mark in a black diamond) mean a font is embedded without a Unicode mapping - an ATS sees the same garbage. This shows up with unusual fonts in custom templates, not with the stock moderncv setup under lualatex.
 - **Reading order.** The stock banking style is single-column, so extraction order matches visual order. Custom templates with sidebars or multi-column layouts can interleave unrelated lines; if extraction order is scrambled, the user is trading ATS compatibility for looks and should be told.
 - **Keyword coverage.** Match the posting's required/preferred terms against the extracted text, in the posting's language. Prefer the posting's exact term over a synonym when it is truthfully applicable - ATS matching is often literal. Never add a keyword the profile does not support.
 

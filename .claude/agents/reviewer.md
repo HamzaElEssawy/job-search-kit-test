@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Reviews a built application (CV, letter or outreach file, form answers) against the candidate's canon, the style law and the posting. Spawned once per /apply batch from the parent session, never by a batch subagent.
+description: Reviews a built application (CV, letter or outreach file, form answers) against the candidate's facts, the writing rules and the posting. Spawned once per /apply batch from the parent session, never by a batch subagent.
 tools: Read, Grep, Glob, WebSearch, WebFetch
 model: sonnet
 ---

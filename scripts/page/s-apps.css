@@ -1,0 +1,95 @@
+/* s-apps.css: Applications. Only the module's own classes, each under the prefix ap-. Tokens only. */
+
+/* the head: the title, then one grey line that says what the list is for. On To decide the line ends with Find roles. */
+.ap-head { align-items: start; }
+.ap-title { display: flex; gap: var(--gap); align-items: center; justify-content: space-between; min-width: 0; }
+.ap-line { display: flex; flex-wrap: wrap; gap: var(--gap-xs) var(--gap-sm); align-items: baseline; min-width: 0; }
+.ap-line > .cap { margin: 0; }
+/* To decide's starts that are not a role, each with what it uses under it (T27 session 4) */
+.ap-finds { display: flex; flex-wrap: wrap; gap: var(--gap-sm) var(--gap); margin-top: var(--gap-sm); min-width: 0; }
+.ap-fp { display: grid; gap: 2px; justify-items: start; flex: 0 1 18rem; min-width: 0; }
+.ap-fp > .cap { margin: 0; }
+.phone .ap-fp { flex-basis: 100%; }
+/* the box beside the heading: Home's own box, at a width that keeps its button on the line. All holds its own box, which only searches. */
+.ap-box { width: 24rem; max-width: 100%; min-width: 0; }
+.ap-list > .ap-box { width: auto; }
+
+/* over the first role: the filters at the left and the list's own button at the right, on one line */
+.ap-tools { display: flex; flex-wrap: wrap; gap: var(--gap-sm) var(--gap); align-items: center; justify-content: space-between; min-width: 0; }
+.ap-tools > .bar { flex: 0 1 auto; min-width: 0; }
+.ap-tools > .bar:only-child { flex: 1 1 auto; }
+/* To build and To send: the one quiet word Select keeps the right end of the line, also where the line wraps */
+.ap-build .ap-tools > .bar, .ap-send .ap-tools > .bar { flex: 0 1 auto; margin-left: auto; justify-content: flex-end; }
+/* the first group of filters as words, then the one button Filter, which holds every other group */
+.ap-frow { display: flex; flex-wrap: wrap; gap: var(--gap-xs) var(--gap-sm); align-items: center; min-width: 0; }
+.ap-frow > .filters { min-width: 0; }
+.ap-share { white-space: nowrap; }
+.ap-side { display: inline-flex; }
+/* one grey line under the filters, once the chosen one needs a sentence */
+.ap-say { margin: 0; }
+
+/* To decide: its two groups, each under a heading that carries its own Select */
+.ap-group { display: grid; gap: var(--gap-sm); min-width: 0; }
+.ap-group + .ap-group { margin-top: var(--gap-sm); }
+.ap-gh { display: flex; flex-wrap: wrap; gap: 0 var(--gap); align-items: baseline; justify-content: space-between; min-width: 0; }
+.ap-gh > h3 { display: flex; flex-wrap: wrap; gap: var(--gap-xs) var(--gap-sm); align-items: baseline; font-size: var(--heading); line-height: 1.35; }
+
+/* the bar: one line, with his words above it when he adds them, and one grey line under it where a press needs one */
+.ap-words { flex: 1 0 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--gap-sm); align-items: start; }
+.ap-words textarea { width: 100%; min-height: 3rem; }
+.ap-words-side { display: flex; flex-wrap: wrap; gap: var(--gap-sm); align-items: baseline; }
+/* the grey line takes the room that is left, so the buttons keep their place beside the count. On a phone it has a line of its own. */
+.ap-barcap, p.ap-barcap { flex: 1 1 20rem; margin: 0; min-width: 0; max-width: none; }
+span.ap-barcap { flex-basis: 0; }
+/* To send: his go for each form and how many run today stand under the bar, on a line of their own */
+p.ap-barcap-under { flex: 1 0 100%; }
+/* with that line under them, the buttons stay beside the count and do not drift to the far edge */
+.bar .bar-say.ap-count { margin-right: 0; }
+
+/* his words for one press, under its row */
+.ap-rowbox { margin-top: var(--gap-sm); cursor: default; }
+.ap-rowbox textarea { width: 100%; min-height: 3rem; }
+
+/* Set aside, stacked: the reason Claude would pass is read whole, where two lines cut it before the word that matters */
+.ap-aside .row.role.stacked .row-why { -webkit-line-clamp: 4; }
+
+/* what Filter opens: a small panel under the button on a laptop, a sheet from the bottom on a phone */
+.ap-sheet { display: grid; gap: var(--gap); min-width: 0; padding: 4px; }
+.ap-sg { display: grid; gap: var(--gap-xs); min-width: 0; }
+.ap-sg > p.cap { margin: 0; }
+.ap-opts { display: flex; flex-wrap: wrap; gap: var(--gap-xs); }
+/* its choices are words in a row, as the filters on the screen: the chosen one filled, the rest plain, no outline on any.
+   The ring shows for the keyboard only, so a tap on Filter leaves no blue box on the first choice. */
+.ap-opt { position: relative; cursor: pointer; }
+.ap-opt:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+@supports not selector(:has(*)) { .ap-opt:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; } }
+.ap-opt.chosen { background: var(--accent-soft); color: var(--accent); font-weight: var(--medium); }
+.ap-opt.chosen .n { color: var(--accent); }
+.ap-sheet-foot { display: flex; flex-wrap: wrap; gap: var(--gap-sm); align-items: center; border-top: 1px solid var(--border); padding-top: var(--gap-sm); }
+
+/* on a phone */
+/* a quiet word beside a title or a heading keeps its 44 px for the finger and takes only the height of the words beside it */
+.phone .ap-side { display: inline-flex; margin-block: -11px; }
+.phone .ap-box { width: auto; }
+/* the title takes the whole line, so the word Search stands at the right edge on every list */
+.phone .ap-head > :first-child { flex: 1 1 100%; }
+/* the filters sit close to the list they filter, and the words slide to the edge of the screen while Filter stays put */
+.phone .ap-tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-sm); }
+.phone .ap-tools > .filters, .phone .ap-frow { margin-right: calc(-1 * var(--gutter)); }
+.phone .ap-tools > .filters > .slide-in, .phone .ap-frow > .filters > .slide-in { padding-right: var(--gutter); }
+.phone .ap-frow { flex-wrap: nowrap; }
+.phone .ap-frow > .filters { flex: 1 1 auto; }
+.phone .ap-frow > .btn { flex: none; }
+.phone .ap-tools .bar .btn, .phone #dock .bar .btn { padding-inline: 10px; }
+/* the quiet word Select of To build and To send: it keeps its 44 px for the finger and takes less of the screen, so the first role comes sooner */
+.phone .ap-build .ap-tools > .bar, .phone .ap-send .ap-tools > .bar { margin-left: 0; }
+.phone .ap-build .ap-tools > .bar .btn.quiet, .phone .ap-send .ap-tools > .bar .btn.quiet { margin-block: -8px; padding-inline: 6px; }
+.phone .ap-words { grid-template-columns: minmax(0, 1fr); }
+.phone .ap-gh { align-items: center; }
+.phone .ap-group { gap: 12px; }
+/* the sheet: its foot stays in sight while the choices slide under it, so the button always says how many roles the choice leaves */
+.phone .ap-sheet { padding: 0; }
+/* each choice is 44 px tall for the finger, so the lines need no more room between them */
+.phone .ap-opts { gap: 0 var(--gap-xs); }
+.phone .ap-sheet-foot { position: sticky; bottom: -16px; z-index: 1; background: var(--card); padding: 12px 0 16px; margin-bottom: -16px; }
+.phone .ap-sheet-foot .btn.main { flex: 1 1 12rem; justify-content: center; }

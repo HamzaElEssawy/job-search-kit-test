@@ -1,0 +1,151 @@
+/* s-home.css: Home. Only the module's own classes, each under the prefix hm-. Tokens only, no colour typed.
+   A shared class is styled only under one of these. Phone rules hang on the class phone.
+   The path of a role, the state edge, the row, the filter row and the three weights of action are the shell's: this file draws none of them its own way. */
+
+/* the view: one column, and from 1100 px the lists at the left, the box and Advice at the right (s-home.js sets hm-cols, and hm-tight under 1250 px) */
+.hm-today { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-xl); min-width: 0; }
+.hm-today.hm-cols { grid-template-columns: minmax(0, 44rem) 20rem; justify-content: space-between; align-items: start; }
+.hm-today.hm-cols.hm-tight { grid-template-columns: minmax(0, 1fr) 17.5rem; column-gap: var(--gap-lg); }
+.hm-left, .hm-right { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-xl); min-width: 0; align-content: start; }
+/* the first block, and under it the path of a role with his counts */
+.hm-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-lg); min-width: 0; }
+
+/* the first block: on the ground, no card. The lead line, one grey line, the one solid button of Home. */
+.hm-first { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-sm); min-width: 0; justify-items: start; }
+.hm-first-sub { margin: 0; color: var(--muted); font-size: var(--body); line-height: 1.45; max-width: 44rem; }
+.hm-first-act { display: flex; flex-wrap: wrap; gap: var(--gap-sm) var(--gap); align-items: center; margin-top: var(--gap-sm); min-width: 0; }
+.hm-first-act .btn.main { min-height: 40px; padding-inline: 20px; }
+/* Add your words and What happened: two quiet words on one line */
+.hm-pair { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 var(--gap); }
+.hm-first .how-run { margin: 0; }
+.hm-first > .cap { margin: 0; }
+.hm-words { width: min(100%, 34rem); min-height: 3.5rem; }
+.hm-said { font-size: var(--caption); max-width: 34rem; }
+.hm-first-ask { justify-self: stretch; max-width: 44rem; margin-top: var(--gap-sm); }
+.hm-first > .filters { justify-self: stretch; }
+
+/* a row of Home: the kind is one small word, grey, or in the colour of the state the row holds */
+.hm-kind { color: var(--muted); font-size: var(--caption); line-height: 1.45; }
+.hm-rows .row-title strong { font-weight: var(--medium); }
+.hm-rows .below .filters { margin-top: 2px; }
+/* a wide step (a reply, a decision, a mail, roles to build, a setup step with its state): its words take the room, its buttons stand under them */
+.hm-rows .hm-wide { align-items: start; }
+.hm-rows .hm-wide .row-kind { padding-top: 2px; }
+.hm-rows .hm-reply .row-main, .hm-rows .hm-reply .row-act { grid-column: 2 / -1; }
+.hm-rows .hm-reply .row-act { justify-content: flex-start; }
+/* the state of a step's press, under its words: the tag, its line and Undo */
+.hm-tag { margin-top: 2px; font-size: var(--caption); }
+/* a mail to place: the question, then one button for each likely role */
+.hm-q { margin: var(--gap-xs) 0 0; }
+.hm-pick { display: flex; flex-wrap: wrap; gap: var(--gap-xs) var(--gap-sm); align-items: center; margin-top: 2px; }
+.hm-pick .btn { white-space: normal; text-align: left; justify-content: flex-start; max-width: 100%; }   /* a company and its role wrap whole on a phone, never past the frame (13 Nov) */
+
+/* Add or ask: the input, the one button, More, then what the box read */
+.hm-box { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-sm); min-width: 0; }
+.hm-box > .cap { margin: 0; }
+.hm-box-line { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--gap-sm); align-items: center; }
+.hm-box-line input { width: 100%; min-width: 0; }
+/* in the narrow column the input has a line of its own, so its words show whole */
+.hm-box-side .hm-box-line { grid-template-columns: auto minmax(0, 1fr); }
+.hm-box-side .hm-box-line input { grid-column: 1 / -1; }
+.hm-box-side .hm-box-line .btn { justify-self: start; }
+.hm-hits { display: grid; border-top: 1px solid var(--border); padding-top: 2px; }
+.hm-hit { appearance: none; border: 0; background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--gap-sm); align-items: center; padding: 7px 4px; border-radius: var(--radius); min-width: 0; }
+.hm-hit:hover { background: var(--accent-soft); }
+.hm-hit-t { display: flex; gap: var(--gap-sm); align-items: baseline; min-width: 0; white-space: nowrap; overflow: hidden; }
+.hm-hit-t strong { flex: none; max-width: 55%; overflow: hidden; text-overflow: ellipsis; font-weight: var(--medium); }
+.hm-hit-t span { color: var(--muted); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.hm-box-side .hm-hit { grid-template-columns: minmax(0, 1fr); gap: 2px; justify-items: start; }
+.hm-box-side .hm-hit-t { display: grid; gap: 0; white-space: normal; }
+.hm-box-side .hm-hit-t strong { max-width: none; }
+.hm-say { margin: 0; max-width: none; }
+.hm-lines { display: grid; gap: var(--gap-xs); min-width: 0; }
+.hm-line { display: flex; flex-wrap: wrap; gap: 2px var(--gap-sm); align-items: baseline; min-width: 0; }
+.hm-line-t { display: inline-flex; gap: var(--gap-sm); align-items: baseline; min-width: 0; max-width: 100%; font-size: var(--caption); white-space: nowrap; overflow: hidden; }
+/* the site shows whole. On a tight line only the end of the link is cut. */
+.hm-site { color: var(--text); flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.hm-end { color: var(--muted); flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.hm-box-side .hm-held .hm-line-t { flex: 1 1 100%; }
+
+/* Your agents: the agents module draws the block. Its title takes the size of the section titles beside it. */
+.hm-agents { min-width: 0; }
+.hm-agents h3 { font-size: var(--heading); line-height: 1.35; }
+
+/* Advice: one grey line names the topic and the set, the words use the card's whole width, Why and Hide for good share one line.
+   On Home the cards of advice are one card, parted by a thin line. */
+.hm-advice > .hm-adv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-sm); padding: 12px var(--pad); min-width: 0; }
+.hm-advice > .hm-adv + .hm-adv { border-top: 1px solid var(--border); }
+.hm-adv h3 { font-weight: var(--medium); text-wrap: wrap; }
+/* the grey line runs as words do: on a narrow card it wraps inside the set's name, and the dot never opens a line */
+.hm-adv-over { margin: 0; max-width: none; text-wrap: pretty; }
+.hm-adv-over > span + span::before { content: "\00B7"; margin-inline: var(--gap-sm); }
+.hm-adv .how-run { margin: 0; }
+.hm-adv-foot { display: flex; flex-wrap: wrap; gap: 0 var(--gap); align-items: baseline; }
+
+/* Claude's work: every group opens on a heading of one size */
+.hm-block { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); min-width: 0; }
+.hm-block + .hm-block { margin-top: var(--gap); }
+.hm-head { display: grid; gap: 2px; }
+.hm-h { font: var(--medium) var(--heading)/1.35 var(--sans); margin: 0; }
+.hm-work { overflow-wrap: break-word; }
+/* a line of work is a row of the shared kind, so it carries the edge of its state: the words, its state at the right, then its agent */
+.hm-work .hm-wl { grid-template-columns: minmax(0, 1fr); gap: var(--gap-xs); align-items: start; }
+.hm-wl-top { display: flex; gap: var(--gap-xs) var(--gap); align-items: baseline; min-width: 0; }
+.hm-wl-words { flex: 1 1 0; min-width: 0; overflow-wrap: break-word; }
+.hm-wl-state { flex: none; display: flex; justify-content: flex-end; max-width: 60%; }
+.hm-wl-state .state { justify-content: flex-end; }
+.hm-back-sub .agent-name { color: var(--muted); }
+/* a group of three or fewer presses: its button's name and count over its lines */
+.hm-group { display: grid; gap: var(--gap-xs); min-width: 0; }
+.hm-gh { margin: 0; }
+.hm-block > .fold .in > .hm-work { margin-top: var(--gap-xs); }
+.hm-saves { margin: 0; }
+/* when each agent last ran: its name, the day, and Late at the right */
+.hm-fresh { list-style: none; }
+.hm-fresh .row-title { gap: 2px var(--gap-sm); }
+.hm-sent { margin: var(--gap-sm) 0 0; }
+.hm-back li { grid-template-columns: 3.5rem minmax(0, 1fr); padding-block: 3px; }
+.hm-back-main { display: grid; gap: 1px; min-width: 0; }
+.hm-back-sub { display: flex; flex-wrap: wrap; gap: 0 var(--gap-sm); align-items: baseline; font-size: var(--caption); }
+
+/* on a phone */
+.phone .hm-today, .phone .hm-left { gap: var(--gap-lg); }
+.phone .hm-top { gap: var(--gap); }
+/* the first block: its button takes the full width, 44 px tall */
+.phone .hm-first { gap: var(--gap-xs); }
+.phone .hm-first-sub { line-height: 1.4; }
+.phone .hm-first-act { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: var(--gap-xs); justify-self: stretch; }
+.phone .hm-first-act .press { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-xs); }
+.phone .hm-first-act .btn.main { width: 100%; min-height: 44px; }
+/* a quiet word alone on the line under the solid button keeps its 44 px for the finger and stands close to the button, with as much air under it as over it */
+.phone .hm-first-act > .btn.quiet, .phone .hm-first-act > .hm-pair { margin-block: -4px -8px; justify-self: start; }
+.phone .hm-first-act .btn.quiet, .phone .hm-first-act .btn.link { justify-self: start; }
+.phone .hm-words { width: 100%; }
+/* a row whose words are short keeps its button beside them, in the middle. A row with long words puts its buttons under them. */
+.phone .hm-rows .row { align-items: center; }
+/* a wide step: its words and then its buttons at full width */
+.phone .hm-rows .hm-wide .row-main, .phone .hm-rows .hm-wide .row-act { grid-column: 1 / -1; }
+.phone .hm-rows .hm-wide .row-act { justify-content: flex-start; }
+/* Draft my answer, I answered already and More share one line on a 390 px screen */
+.phone .hm-rows .hm-reply .row-act { flex-wrap: nowrap; gap: var(--gap-xs); }
+.phone .hm-advice > .hm-adv { padding: 12px; }
+/* a card of advice ends on its two quiet words: they keep their 44 px for the finger and lose the blank it adds under them and over them */
+.phone .hm-adv > .hm-adv-foot { margin-top: -6px; }
+.phone .hm-adv > .hm-adv-foot:last-child { margin-bottom: -10px; }
+/* a short word (Why, Undo, See it) is 44 px wide to the finger too, not only 44 px tall */
+.phone .hm-adv-foot .btn, .phone .hm-today .linkbtn:not(.agent-name), .phone .hm-work .linkbtn:not(.agent-name) { min-width: 44px; }
+.phone .hm-first-act .hm-see { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-self: start; }
+/* the box: the input on a line of its own, so its words show whole, then the button and More */
+.phone .hm-box-line { grid-template-columns: auto minmax(0, 1fr); }
+.phone .hm-box-line input { grid-column: 1 / -1; }
+.phone .hm-box-line .btn { justify-self: start; }
+.phone .hm-hit { min-height: 44px; }
+.phone .hm-line { align-items: center; }
+.phone .hm-held .hm-line-t { flex: 1 1 100%; }   /* a link he pressed: the link on line one, its mark, state and Undo on line two */
+/* a line of Claude's work: the words on line one at full width, the state and Undo on line two */
+.phone .hm-work .hm-wl { grid-template-columns: minmax(0, 1fr); }
+.phone .hm-wl-top { flex-wrap: wrap; gap: 0 var(--gap); align-items: center; }
+.phone .hm-wl-words { flex: 1 1 100%; }
+.phone .hm-wl-state { justify-content: flex-start; max-width: 100%; }
+.phone .hm-wl-state .state { justify-content: flex-start; }
+.phone .hm-back li { grid-template-columns: 3.25rem minmax(0, 1fr); }

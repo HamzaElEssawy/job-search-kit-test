@@ -59,7 +59,8 @@ REMOTE_OUTSIDE = outside_rx()
 
 # How a place cell splits into the places it names. A comma list is read inside a part, by names_only_outside.
 PLACE_PARTS = re.compile(r"[/;|&+\u2013\u2014\u00b7\u2022]|\b(?:or|and)\b|\s-\s", re.I)
-NOT_A_PLACE = re.compile(r"remote|friendly|hybrid|travel|required|\b(?:full|part)[- ]?time\b|\bcontract\b|\bfirst\b|\bonly\b|[\W\d_]", re.I)
+PLACE_SPLIT = re.compile(f"({PLACE_PARTS.pattern})", re.I)  # the same split, with what it splits at kept between the parts
+NOT_A_PLACE = re.compile(r"remote|friendly|hybrid|travel|required|nationwide|\b(?:full|part)[- ]?time\b|\bcontract\b|\bfirst\b|\bonly\b|[\W\d_]", re.I)
 PLACE_EXCEPTED = re.compile(r"\b(?:except|excluding|outside)\b[^/;|]*|\b(?:non|ex|not(?: in)?(?: the)?)[- ]+(?:U\.?S\.?A?\b|united states|america)[^/;|]*", re.I)
 # Words about the role and not where it is: a bracket on HQ, hours, time zones or a preference, HQ X, US hours, join us.
 PLACE_NOTE = re.compile(r"\([^)]*\b(?:HQ|headquarter\w*|hours|time ?zones?|preferred)\b[^)]*\)|\bHQ\b[^,/;|)]*"
@@ -70,6 +71,17 @@ PLACE_HYPHEN = re.compile(r"(?<=[\w.])-(?=\w)")
 HYPHEN_NOTE = re.compile(r"\b(?:based|wide|full|part|time|on|site|in|office|from|home|east|west|north|south|central|coast)\b", re.I)
 US_COUNTRY = re.compile(r"\bU\.?S\.?A?\b|\bunited states\b", re.I)
 US_STATE_CODE = re.compile(r"AL|AK|AZ|AR|CA|CO|CT|DC|DE|FL|GA|HI|IA|ID|IL|IN|KS|KY|LA|MA|MD|ME|MI|MN|MO|MS|MT|NC|ND|NE|NH|NJ|NM|NV|NY|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VA|VT|WA|WI|WV|WY")
+# The US as a whole piece of a place: US, U.S.A., United States of America.
+US_NAME = re.compile(r"U\.?S\.?A?\.?|united states(?: of america)?", re.I)
+# The country, a spaced dash, then a city and its state code, as the job sites of large employers name a US office:
+# USA - Chicago, IL, West Adams St. That dash joins the city to its country, so it reads as a comma and splits no places.
+US_DASH = re.compile(r"(?i:\b(U\.?S\.?A?\.?|united states(?: of america)?))\s+[-\u2013\u2014]\s+(?=[^,/;|]+,\s*(?:"
+                     + US_STATE_CODE.pattern + r")\b)")
+# A street's name names no place: 17 Avenue de l'Europe is in France and Dublin Road in Belfast. The street word comes
+# first in French, with the name after it, and last in English. An avenue with a name after it is the French one, so
+# Bruxelles Avenue Marnix keeps Bruxelles.
+STREET = re.compile(r"\b(?:avenue|rue|boulevard|chauss[ée]e|all[ée]e|quai|place)\s+(?:(?:de|du|des|la|le|les)\s+|[dl]['\u2019]\s*)*[\w-]+"
+                    r"|\b[^\W\d_][\w'-]*\s+(?:street|road|drive|lane|(?:avenue|boulevard)\b(?!\s+[^\W\d_]))\b", re.I)
 
 
 def state_code(piece):
@@ -86,24 +98,57 @@ def piece_only_outside(piece, outside):
     return all(outside.search(x) for x in places or [piece])
 
 
+def us_address(pieces):
+    """A comma list that opens on the US and holds a state code beside a name is one address in the US, as the job sites
+    of large employers write an office: US, CA, Santa Clara, and USA, Chicago, IL, West Adams St once its dash reads as a
+    comma. A code beside a code is a list of countries, so US, CA, UK is not one."""
+    if len(pieces) < 3 or not US_NAME.fullmatch(pieces[0].strip()):
+        return False
+    a, b = pieces[1], pieces[2]
+    named_a, named_b = (re.search("[a-z]", NOT_A_PLACE.sub("", p)) for p in (a, b))
+    return bool(state_code(a) and named_b or state_code(b) and named_a)
+
+
 def names_only_outside(part, outside):
     """Every place in one part's comma list is outside. A state code removes only itself, so Boston, MA is Boston and
-    Dubai, New York, NY still names Dubai. With the country after it, it also vouches for the place before it, so Menlo Park, CA, USA is USA."""
+    Dubai, New York, NY still names Dubai. With the country after it, it also vouches for the place before it, so Menlo Park, CA, USA is USA.
+    An address that opens on the US is the US when the list holds the country, so US, CA, Santa Clara is."""
     pieces = [p for p in part.split(",") if NOT_A_PLACE.sub("", p)]
+    if us_address(pieces):
+        return bool(outside.search(pieces[0]))
     places = [p for i, p in enumerate(pieces) if not state_code(p)
               and not (i + 2 < len(pieces) and state_code(pieces[i + 1]) and US_COUNTRY.search(pieces[i + 2]))] or pieces
     return all(piece_only_outside(p, outside) for p in places)
 
 
+def tidy(place):
+    """A place cell without what names no place: an exception such as except US, a note such as HQ or US hours, and
+    United, States written as two pieces."""
+    return re.sub(r"\bunited,\s*states\b", "United States", PLACE_NOTE.sub(" ", PLACE_EXCEPTED.sub(" ", place)), flags=re.I)
+
+
+def place_words(place, geo=GEO, outside=REMOTE_OUTSIDE):
+    """The words of a place cell that the places kept are read in. A street's name is left out, so 17 Avenue de l'Europe
+    is not Europe. So is a kept place named inside a part read as in the US, so US-CA-Dublin is not Dublin, unless
+    find.remote_outside names that place too. The word remote stays, so a remote role in the US is still read by its posting."""
+    out = []
+    for i, part in enumerate(PLACE_SPLIT.split(US_DASH.sub(r"\1, ", STREET.sub(" ", place or "")))):
+        if i % 2 == 0 and NOT_A_PLACE.sub("", part) and names_only_outside(tidy(part), outside):
+            part = geo.sub(lambda m: m.group(0) if not m.group(0).strip() or re.fullmatch("remote", m.group(0), re.I)
+                           or outside.search(m.group(0)) else " ", part)
+        out.append(part)
+    return "".join(out)
+
+
 def remote_elsewhere(place, geo=GEO, outside=REMOTE_OUTSIDE):
     """For a place that passed the place filter: the word remote was its only kept match, and every place it names is on find.remote_outside.
     A bare Remote names no place, so San Francisco / Remote counts as San Francisco. Words set off by a space alone are one part,
-    so Remote US Germany counts as US, since nothing tells it from Remote US freight brokerage."""
+    so Remote US Germany counts as US, since nothing tells it from Remote US freight brokerage. Nationwide names no place,
+    so Remote - USA - Nationwide is the US."""
     place = place or ""
-    if geo.search(re.sub("remote", " ", place, flags=re.I)) or PLACE_EVERYWHERE.search(place):
+    if geo.search(re.sub("remote", " ", place_words(place, geo, outside), flags=re.I)) or PLACE_EVERYWHERE.search(place):
         return False
-    place = re.sub(r"\bunited,\s*states\b", "United States", PLACE_NOTE.sub(" ", PLACE_EXCEPTED.sub(" ", place)), flags=re.I)
-    parts = [p for p in PLACE_PARTS.split(place) if NOT_A_PLACE.sub("", p)]
+    parts = [p for p in PLACE_PARTS.split(US_DASH.sub(r"\1, ", tidy(place))) if NOT_A_PLACE.sub("", p)]
     return bool(parts) and all(names_only_outside(p, outside) for p in parts)
 
 
@@ -415,7 +460,8 @@ def cmd_board(path, allgeo):
                 continue
             for name, jobs in res:
                 hits = [j for j in jobs if j[0] and PROD.search(j[0]) and not EXCL.search(j[0])
-                        and (allgeo or (GEO.search(j[1] or "") and remote_us(j[1], text_of(j), need=need)[0] in ("", "back")))]
+                        and (allgeo or (GEO.search(place_words(j[1], GEO, REMOTE_OUTSIDE))
+                                        and remote_us(j[1], text_of(j), GEO, REMOTE_OUTSIDE, need)[0] in ("", "back")))]
                 print(f"## {slug} [{name}] {len(jobs)} jobs, {len(hits)} product hits")
                 for h in hits:
                     print(f"   - {h[0]} | {h[1]} | {h[2]} | {h[3]}")

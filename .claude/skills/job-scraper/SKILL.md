@@ -2,7 +2,7 @@
 name: scrape
 description: >
   Finds new job postings matching your profile through WebSearch with the queries
-  in search-queries.md and the public ATS boards via scripts/ats.py. Deduplicates
+  in search-queries.md and the public boards of company job sites via scripts/ats.py. Deduplicates
   across runs. Typed only: /scrape
 disable-model-invocation: true
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash(python3 scripts/ats.py *), Bash(python3 scripts/tracker.py *), WebFetch, WebSearch, Agent, AskUserQuestion
@@ -16,7 +16,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(python3 scripts/ats.py *), Ba
 
 > The channels are WebSearch with the queries in `search-queries.md` and the public ATS boards through `python3 scripts/ats.py board <file of slugs>`. `python3 scripts/ats.py fetch <url>` reads a posting.
 
-> The titles, exclusions, places, freshness and value flags come from `[find]` in `config/controls.toml` (`python3 scripts/controls.py show`), the same switches `scripts/find.py` uses. The public boards run without this skill: `python3 scripts/find.py run` (or `--dry`) sweeps every board in `config/boards/` into Radar, and `find.py slugs` adds the boards found in tracker URLs. This skill keeps the channels that need the candidate's Chrome (the candidate's LinkedIn saved list, Lenny's Jobs) and WebSearch.
+> The titles, exclusions, places, freshness and value flags come from `[find]` in `config/controls.toml` (`python3 scripts/controls.py show`), the same switches `scripts/find.py` uses. The public boards run without this skill: `python3 scripts/find.py run` (or `--dry`) sweeps every board in `config/boards/` into Radar, and `find.py slugs` adds the boards found in tracker URLs. This skill keeps the channels that need the candidate's Chrome, the candidate's LinkedIn saved list and each board `search-queries.md` names as one the candidate signs in to, and WebSearch.
 >
 > Radar triage: a role lands only when it passes the `[find]` filters, so the clear no's never reach Radar. `python3 scripts/find.py radar` lists the open rows, High fit first. A row older than `find.radar_stale_days` with no decision is stale: counted, kept as a record, never offered and never changed.
 
@@ -36,6 +36,10 @@ The user triggers this skill by saying things like:
 Optional arguments:
 - A focus area, e.g. "/scrape data science" or "/scrape geophysics"
 - "broad" to run all search categories, e.g. "/scrape broad"
+
+## A press on the control page
+
+Two presses on the candidate's control page run these steps with no typed command (`config/actions.toml`), each in a chat with Chrome open and never on a timer. Look in my LinkedIn saved list reads that one list. Look on every channel reads the saved list, each board `search-queries.md` names as one the candidate signs in to, and the WebSearch queries Step 1 runs by default. The company boards stay with `scripts/find.py`. A press only reads: it changes no saved search, saved location or saved filter on any site, presses no Apply, unsaves nothing and sends nothing. It runs Steps 0 to 4, shows no table, asks nothing, and closes with one line: how many new roles each channel put on To decide, and each slice or site it left out and why.
 
 ---
 
@@ -99,7 +103,7 @@ For each new job, do a rapid fit check (NOT the full evaluation from `04-job-eva
 Older entries may carry `rank_score`, `rank_verdict` and `rank_date` from the archived `/rank` command, with status `ranked` or `expired`. Keep those fields when rewriting entries, and treat both statuses as already seen. Entries written by `scripts/find.py` carry status `radar` and a `source`.
 
 2. Only present jobs NOT already in the seen list or tracker.
-3. Add every **high** and **medium** fit job from this run to the tracker's Radar sheet: `python3 scripts/tracker.py radar-add company="..." role="..." fit=High lane="Lane 2" location="..." cv_preset=EU posted_date=YYYY-MM-DD posting_url=... found_via=LinkedIn why_it_fits="..." flags="..." recruiter_search=<link A from Step 4.5> team_search=<link B>`. Before adding, run `python3 scripts/tracker.py find <company>` (shortest distinctive name, e.g. `EPAM` not `EPAM Systems`): if the History sheet shows a prior resume for that company, put `prior resume: <file>` in `flags` (a past application there is context, not a reason to skip). Lane per `04-job-evaluation.md` (Lane 1 senior / venture / EIR, Lane 2 mid-level product and AI delivery, Lane 3 ecosystem). `radar-add` skips anything already tracked.
+3. Add every **high** and **medium** fit job from this run to the tracker's Radar sheet: `python3 scripts/tracker.py radar-add company="..." role="..." fit=High lane="Lane 2" location="..." cv_preset=EU posted_date=YYYY-MM-DD posting_url=... found_via=LinkedIn why_it_fits="..." flags="..." recruiter_search=<link A from Step 4.5> team_search=<link B>`. Before adding, run `python3 scripts/tracker.py find <company>` (shortest distinctive name, e.g. `Acme` not `Acme Systems`): if the History sheet shows a prior resume for that company, put `prior resume: <file>` in `flags` (a past application there is context, not a reason to skip). Lane per `04-job-evaluation.md` (Lane 1 senior / venture / EIR, Lane 2 mid-level product and AI delivery, Lane 3 ecosystem). `radar-add` skips anything already tracked.
 4. Also write the run's table to `job_scraper/scrape_YYYY-MM-DD.md` so the links are one click away.
 
 ### Step 4.5: Generate People Search Links (High & Medium Fit Only)

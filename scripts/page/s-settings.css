@@ -1,0 +1,78 @@
+/* s-settings.css: Settings and Insights. Only the module's own classes, each under the prefix st-. Tokens only. */
+
+/* a group of cards under its own heading, and the head of a card: its title, and at the right its state word or its control */
+.st-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-sm); min-width: 0; }
+.st-group + .st-group { margin-top: var(--gap-sm); }
+.st-h { font-size: var(--heading); line-height: 1.35; }
+.st-head { display: flex; flex-wrap: wrap; gap: var(--gap-xs) var(--gap); align-items: baseline; justify-content: space-between; min-width: 0; }
+.st-head > .btns { flex: none; max-width: 100%; }
+.st-head.st-mid { align-items: center; }
+.st-head-main { display: grid; gap: 2px; min-width: 0; flex: 1 1 22rem; }
+.st-head-main p { margin: 0; max-width: 46rem; }
+/* the foot of a card: what he can press, and at the right the door to its agent */
+.st-foot { display: flex; flex-wrap: wrap; gap: var(--gap-xs) var(--gap); align-items: center; justify-content: space-between; min-width: 0; }
+.st-foot > .fold { flex: 1 1 16rem; min-width: 0; }
+.st-foot > .fold[open] ~ * { align-self: flex-start; }
+.st-by { display: flex; gap: var(--gap); justify-content: flex-end; }
+/* the line of a saved change under its control: its state, its words, and Undo */
+.st-state { margin: 0; max-width: 46rem; display: flex; flex-wrap: wrap; gap: var(--gap-xs) var(--gap-sm); align-items: baseline; }
+.st-said { margin: 0; max-width: 46rem; overflow-wrap: anywhere; color: var(--text); }
+
+/* Controls */
+.st-sector { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--gap-sm) var(--gap); align-items: center; padding-block: var(--gap-sm); border-top: 1px solid var(--border); }
+.st-sector > .st-state, .st-sw > .st-state, .st-sw > .st-ed { grid-column: 1 / -1; }
+.st-ed input, .st-ed textarea { width: 100%; min-width: 0; }
+/* a long title is one tag, and on a narrow phone it takes a second line before it leaves the card */
+.st-tags .tag { white-space: normal; }
+/* the timers: one card, a row a timer, a hairline between rows */
+.st-timers { gap: 0; padding-block: 0; }
+.st-trow { display: grid; gap: var(--gap-xs); padding-block: 12px; border-top: 1px solid var(--border); }
+.st-trow:first-child { border-top: 0; }
+.st-trow > .cap, .st-pr > .cap, .st-once > .cap { margin: 0; max-width: 46rem; }
+/* the lines said once at the foot of the timers card, and a press of a control with what it uses under it */
+.st-once { display: grid; gap: var(--gap-xs); padding-block: 12px; border-top: 1px solid var(--border); }
+.st-pr { display: grid; gap: var(--gap-xs); justify-items: start; padding-top: var(--gap-sm); }
+/* a group of Controls under its name, which folds it: the name reads as a heading */
+.st-grp > .fold > summary { font-size: var(--heading); color: var(--text); font-weight: var(--medium); }
+.st-grp > .fold > .in { gap: var(--gap); }
+/* a part of the system with its Teach it box */
+.st-part { display: grid; gap: var(--gap-xs); padding-block: var(--gap-sm); border-top: 1px solid var(--border); }
+.st-part:first-child { border-top: 0; }
+/* an open task: where it stands, as its brief says, under its name and Start, the whole width of the row, a quiet rule at its left */
+.st-task > .st-stands { grid-column: 1 / -1; display: grid; gap: 2px; min-width: 0; padding-left: var(--gap-sm); border-left: 2px solid var(--border); }
+.st-stands p { margin: 0; max-width: 46rem; overflow-wrap: anywhere; }
+
+/* Setup: a step is three short lines that carry their own numbers. The step an agent's link named takes the ring of focus, and keeps its state edge. */
+.st-step p { margin: 0; max-width: 46rem; }
+.st-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.st-step.st-here { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Your decisions: the question in bold over its answers, and the answered ones as rows of one card, the day in a narrow grey column */
+.st-q { margin: 0; max-width: 46rem; }
+.st-olds { gap: 0; padding-block: 0; }
+.st-old { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); column-gap: var(--gap); align-items: baseline; padding-block: 10px; border-top: 1px solid var(--border); min-width: 0; }
+.st-old:first-child { border-top: 0; }
+.st-old-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-xs); min-width: 0; }
+.st-old-in > strong { font-weight: var(--medium); max-width: 46rem; }
+
+/* Your rules */
+.st-text { max-height: 24rem; overflow: auto; }
+.st-rules li { padding-block: 2px; }
+.st-his { display: block; margin-top: 2px; }
+
+/* Insights */
+.st-in-by { margin: calc(var(--gap-xs) - var(--gap)) 0 0; font-size: var(--caption); }
+.st-in-sys { display: grid; gap: var(--gap-xs); padding-block: var(--gap-sm); border-top: 1px solid var(--border); }
+.st-in-sys:first-child { border-top: 0; padding-top: 0; }
+.st-in-sys p, .st-find p { margin: 0; max-width: 46rem; }
+/* a finding's button names its result in a whole sentence, which takes a second line on a narrow phone */
+.st-find .btn, .st-in-sys .btn { white-space: normal; text-align: left; }
+
+/* on a phone: a control goes under its name, and a set of choices may take two lines */
+.phone .st-sector, .phone .st-sw, .phone .st-old { grid-template-columns: minmax(0, 1fr); }
+.phone .st-old { row-gap: 2px; }
+.phone .st-head-main { flex-basis: 100%; }
+.phone .st-foot { align-items: flex-start; }
+.phone .st-sector .picks.seg, .phone .st-sw .picks.seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; }
+.phone .st-sector .picks.seg .btn:nth-child(odd), .phone .st-sw .picks.seg .btn:nth-child(odd) { border-left: 0; }
+.phone .st-sector .picks.seg .btn:nth-child(n+3), .phone .st-sw .picks.seg .btn:nth-child(n+3) { border-top: 1px solid var(--border); }

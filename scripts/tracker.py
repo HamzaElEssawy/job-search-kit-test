@@ -34,12 +34,13 @@ Usage
   python3 scripts/tracker.py update <id> status=SENT sent_date=2026-09-11 ...
                              # status=SENT and no sent_date in the call or the row: today, marked approximate in notes
                              # an Archive row set to REPLIED, INTERVIEW or OFFER moves back to Pipeline
+                             # a status that ends a role moves its to-do into notes and clears next_action
   python3 scripts/tracker.py radar-add company="X" role="Y" posting_url=... fit=High ...
   python3 scripts/tracker.py promote <radar_id>               # Radar row -> Pipeline (status SCOUTED)
   python3 scripts/tracker.py radar-decide <radar_id> decision=pass   # an open Radar row -> Pass, kept as a record
   python3 scripts/tracker.py radar-verdict <radar_id> fit=High verdict="clean. <one line>"   # a judge's verdict on an open Radar row
   python3 scripts/tracker.py sent <id> sent_date=2026-11-04 [field=value ...]   # he sent it: an open Radar row is promoted first
-  python3 scripts/tracker.py outcome <id> what=REJECTED [words="..."] [day=2026-11-04]   # What happened on a role
+  python3 scripts/tracker.py outcome <id> what=REJECTED [words="..."] [day=2026-11-04] [round=<n>]   # What happened on a role
   python3 scripts/tracker.py round-add <id> words="..." [day=2026-11-04]   # one round of a room, in his words
   python3 scripts/tracker.py send-mode <id> mode=you          # how a role not yet sent goes in
   python3 scripts/tracker.py pass <id> [day=2026-11-05]       # he passed on a Pipeline role not built yet: PARKED
@@ -48,8 +49,8 @@ Usage
   python3 scripts/tracker.py sweep [--dry-run]                # SENT past replies.no_response_days, no news -> NO RESPONSE, archived
   python3 scripts/tracker.py protocol                         # print standing rules
   python3 scripts/tracker.py protocol-set rule="NAME" detail="..."   # add or replace a rule
-  python3 scripts/tracker.py protocol-del rule="NAME"
-  python3 scripts/tracker.py history-scan [dir]               # index resume files (default ~/Downloads)
+  python3 scripts/tracker.py protocol-del rule="NAME"         # no name, or a name no rule has, stops with one line
+  python3 scripts/tracker.py history-scan [dir]               # index the owner's resume files (default ~/Downloads), a folder that is not there stops with one line
   python3 scripts/tracker.py format                           # re-apply styling, widths, dropdowns
   python3 scripts/tracker.py migrate                          # add missing header cells to Pipeline, Archive and Radar
 
@@ -57,7 +58,9 @@ The two last columns of Pipeline, Archive and Radar, added on 4 Nov for the cont
   send_mode  how a role goes in, one of SEND_MODES, set by his flip on the page (send-mode). Blank means
              the page reads it from the apply link.
   rounds     the rounds of a room as a JSON list of {"at": "YYYY-MM-DD", "said": "<words>", "by": "record" or "you"},
-             oldest first. round-add and outcome append his words as he wrote them, by you. When they write to
+             in the order they were written. round-add and outcome append his words as he wrote them, by you. A round
+             they cancelled or moved also has "cancelled": {"at": "YYYY-MM-DD", "said": "<words>"}, the day he said
+             so on What happened and his words, which may be empty. When they write to
              a room (INTERVIEW or OFFER before the write) whose cell is empty, its round on record goes in first:
              next_action, dated by the row's last_update before the write, by record, so it keeps its own day.
              An outcome on a room that adds no round, such as Next round with no words, carries it the same way.
@@ -66,22 +69,48 @@ The two last columns of Pipeline, Archive and Radar, added on 4 Nov for the cont
 A workbook from before has neither. It still loads, and sent, outcome, round-add and send-mode add them at
 the end of the header row, as migrate does, before they write. add and update refuse a value off the list.
 
-pass is Pass on a Pipeline row set aside (SCOUTED) or to build (TO BUILD): status PARKED, one dated line in notes,
-and next_action cleared, since nothing waits. Any other stage is refused with one plain line. radar-decide is its twin
+A link column's link follows its value. set_cell links a web address in a URL column and any file in a file column,
+and drops the old link when the value is empty or no link. openpyxl reads a cell with a link and no value as its
+link, so update <id> cv_file= used to print an empty value while the next read brought the link back.
+
+A role that ends leaves no old next step. FINAL_STATUSES holds the statuses that end one: REJECTED, WITHDRAWN,
+CLOSED, NO RESPONSE, PARKED, HIRED and OFFER DECLINED. When a write sets one on a row not at one yet,
+end_next_step moves a next_action that holds a to-do into notes as one line, "<day> Its last to-do: <the line>",
+dated by the write and after any notes the same write sets, and clears the cell. A line that says the row waits on
+them (THEIR_MOVE) goes with no note. A next_action the same write gives wins. A row closed before the write keeps
+its cell, so no old row is rewritten. It runs in write_update, the write of update, sent, outcome, pass, round-add
+and send-mode, and in the sweep's move to NO RESPONSE. Notes too long for one cell stop the write with one line.
+
+pass is Pass on a Pipeline row set aside (SCOUTED) or to build (TO BUILD): status PARKED and one dated line in notes.
+Its next step goes as for any role that ends. Any other stage is refused with one plain line. radar-decide is its twin
 on an open Radar row.
 
 outcome maps What happened on the page to the tracker by OUTCOMES: REPLIED, INTERVIEW, OFFER, REJECTED and
-WITHDRAWN set that status, ENDED sets CLOSED, NEXT sets INTERVIEW, and ANSWERED keeps the status. NEXT and
+WITHDRAWN set that status, ENDED sets CLOSED, NEXT sets INTERVIEW, and ANSWERED keeps the status. REJECTED,
+WITHDRAWN and ENDED end the role, so its next step goes as above, a room's next round with it. NEXT and
 INTERVIEW with his words add them as a round, and with no words add no round. ANSWERED on a replied row sets
-next_action to ANSWERED_NEXT, since nothing waits on him. A room (INTERVIEW or OFFER) keeps its next_action,
-since that line holds its next round, and gets the note alone. A row that comes to a room from another stage
+next_action to ANSWERED_NEXT, since nothing waits on him. On a room (INTERVIEW or OFFER) ANSWERED keeps the
+next_action, since that line holds its next round, and adds the note alone. A row that comes to a room from another stage
 leaves its next_action behind, since it held the to-do of that stage and no round, so round-add never carries it
 in as the round on record. Its note keeps that to-do. Their news, REPLIED, INTERVIEW, NEXT or OFFER,
 clears a next_action that says the row waits on them (THEIR_MOVE), such as the line I sent it writes, since
 the move is his again. Each outcome adds one dated line to notes, with his words when no round took them. An
 open Radar row is promoted to Pipeline first, since he applied himself. A row in a stage the outcome does not
-start from, or already there, is refused with one plain line and nothing is written. A rejected role whose
-company comes back takes REPLIED or INTERVIEW, and an Archive row that takes one moves back to Pipeline.
+start from, or already there, is refused with one plain line and nothing is written. A rejected or ended role
+whose company comes back takes REPLIED or INTERVIEW, and an Archive row that takes one moves back to Pipeline. It
+comes back with no old to-do: their news on a row at a final status leaves its next_action behind, and the note keeps
+it, as for a row that comes to a room, since a row that ended before end_next_step kept its line. A role closed
+before it went out, a CLOSED row with no sent_date (went_out), takes neither, since no company heard from him on it,
+and the refusal says so. A role he withdrew from takes neither.
+CANCELLED, They cancelled or moved it, starts only from INTERVIEW and keeps it (C2 of T27). It marks one round of
+the room with the day and his words: the round at round=<n>, its place in the rounds cell, which the page's press
+names (the round the page shows as the room's next one), or with no place, as a chat runs it, the same round read
+on the day of the cancel (page_model.next_round), and a room the page reads with no round on is refused. An empty cell
+takes the round on record first, at place 0, so it keeps its own day. Every other round stays as it was, so a round
+written after the marked one, or before it, is still a round. It clears next_action, so no line names that round,
+and its note keeps that line when the round does not hold it already. A room with no round to mark, a place out of
+range, a round marked already, a room whose every round is marked, a place on any other answer and an open Radar
+row are refused with one plain line. A round added after it is the next round.
 
 queue lists only what Claude may submit. A BUILT row whose send_mode is you or email (HIS_SEND) is his to
 send, so it is parked like a row whose next_action starts YOURS:, and 08-submit.md never submits it.
@@ -94,6 +123,7 @@ import stat
 import sys
 import tempfile
 import tomllib
+import unicodedata
 from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
 
@@ -134,7 +164,10 @@ HISTORY_COLS = ["file_date", "target", "file_name", "format", "path", "pipeline_
 
 STATUSES = ["SCOUTED", "TO BUILD", "BUILT", "SENT", "REPLIED", "INTERVIEW", "OFFER",
             "HIRED", "OFFER DECLINED", "REJECTED", "NO RESPONSE", "WITHDRAWN", "PARKED", "CLOSED"]
+# The statuses that end a role, the one set of them. A write that sets one leaves no old next step (end_next_step).
+# The page lists the same roles as ended (page_model.STATUS_STAGE), and a test holds the two equal.
 FINAL_STATUSES = {"HIRED", "OFFER DECLINED", "REJECTED", "NO RESPONSE", "WITHDRAWN", "PARKED", "CLOSED"}
+LAST_TODO = "Its last to-do"  # the dated line a role that ends keeps of its to-do in notes: "<day> Its last to-do: <the line>"
 LANES = ["Lane 1", "Lane 2", "Lane 3"]
 VERDICTS = ["clean", "honest stretch", "stretch", "pass"]
 FITS = ["High", "Medium", "Low"]
@@ -172,6 +205,7 @@ SEND_MODE_LINES = {"chrome": "Claude sends this in Chrome", "chrome-step": "Clau
 HIS_SEND = ("you", "email")  # the send modes where he sends the role himself, so the queue parks it
 ROUND_KEYS = ("at", "said")  # every round has these, and a round written since 4 Nov evening also has by
 ROUND_BY = ("record", "you")  # by: the booked round carried in from next_action, or a round in his words
+CANCEL_KEY = "cancelled"  # a round they cancelled or moved also has this: {"at": the day he said so, "said": his words}
 WORDS_MAX = 3000  # his words from the page, as the press's pattern holds them
 CELL_MAX = 32000  # Excel keeps 32,767 characters in one cell, so a write that would pass this is refused
 DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -197,19 +231,24 @@ THEIR_MOVE = re.compile(r"^\s*(?:none\b|nothing (?:to do|waits)|wait(?:s|ing)? (
 THEIR_NEWS = ("REPLIED", "INTERVIEW", "OFFER")  # an outcome that sets one of these hands the move back to him
 # What happened on a role: what -> (the status it sets, or None to keep it, the statuses it starts from, his word for it)
 OUTCOMES = {
-    # a rejected role whose company comes back: its reply or invite reopens it (T18, 5 Nov)
-    "REPLIED": ("REPLIED", ("SENT", "NO RESPONSE", "REJECTED"), "Replied"),
-    "INTERVIEW": ("INTERVIEW", ("SENT", "NO RESPONSE", "REPLIED", "REJECTED"), "Interview"),
+    # a rejected role whose company comes back: its reply or invite reopens it (T18, 5 Nov). A role he ended with
+    # It ended comes back the same way (T27 session 3, 13 Nov: a call was cancelled before the page had an answer for
+    # it, he ended the role, and the company asked to book the call again). A role closed before it went out takes
+    # neither (outcome_problem with the row, went_out). A role he withdrew from stays as he left it.
+    "REPLIED": ("REPLIED", ("SENT", "NO RESPONSE", "REJECTED", "CLOSED"), "Replied"),
+    "INTERVIEW": ("INTERVIEW", ("SENT", "NO RESPONSE", "REPLIED", "REJECTED", "CLOSED"), "Interview"),
     "NEXT": ("INTERVIEW", ("SENT", "NO RESPONSE", "REPLIED", "INTERVIEW"), "Next round"),
     "OFFER": ("OFFER", ("SENT", "NO RESPONSE", "REPLIED", "INTERVIEW"), "Offer"),
     "REJECTED": ("REJECTED", AFTER_SENT, "Rejected"),
     "WITHDRAWN": ("WITHDRAWN", AFTER_SENT, "Withdrawn"),
     "ENDED": ("CLOSED", AFTER_SENT, "Ended"),
     "ANSWERED": (None, ("REPLIED", "INTERVIEW", "OFFER"), "Answered"),
+    # they called off or moved one round of the room: the role stays at Interview and that round is marked (C2 of T27)
+    "CANCELLED": (None, ("INTERVIEW",), "They cancelled or moved it"),
 }
 STATUS_LABELS = {"REPLIED": "Replied", "INTERVIEW": "Interview", "OFFER": "Offer", "REJECTED": "Rejected",
                  "WITHDRAWN": "Withdrawn", "CLOSED": "Closed", "SENT": "Sent"}
-# Where a row stands, as a refusal says it: "Qover is rejected, so nothing changed."
+# Where a row stands, as a refusal says it: "Acme is rejected, so nothing changed."
 STATUS_PHRASES = {
     "SCOUTED": "is still to decide", "TO BUILD": "is still to build", "BUILT": "is built and not sent",
     "SENT": "is sent and has no reply yet", "NO RESPONSE": "is at no response", "REPLIED": "has replied",
@@ -270,7 +309,7 @@ def key(company, role):
 
 def matches_target(company, target):
     """True if the company name starts at a word boundary in a resume target slug
-    (so "Fin" does not match "Finaira", but "Mistral AI" matches "MistralAI_DS")."""
+    (so "Acme" does not match "Acmeco", but "Acme AI" matches "AcmeAI_PM")."""
     q = norm(company).replace(" ", "")
     toks = re.findall(r"[A-Z]?[a-z0-9]+|[A-Z]+(?![a-z])", str(target or ""))
     toks = [x.lower() for x in toks]
@@ -328,12 +367,19 @@ def set_cell(ws, row, colname, value):
     c.value = value if value != "" else None
     if colname in DATE_COLS:
         c.number_format = "yyyy-mm-dd"
+    link = None
     if colname in URL_COLS and isinstance(value, str) and value.startswith("http"):
-        c.hyperlink = value
+        link = value
+    elif colname in FILE_COLS and isinstance(value, str) and value:
+        link = str((ROOT / value).resolve()) if not Path(value).is_absolute() else value
+    if link:
+        c.hyperlink = link
         c.style = "Hyperlink"
-    if colname in FILE_COLS and isinstance(value, str) and value:
-        c.hyperlink = str((ROOT / value).resolve()) if not Path(value).is_absolute() else value
-        c.style = "Hyperlink"
+    elif c.hyperlink is not None and (c.value is None or colname in URL_COLS | FILE_COLS):
+        # A link column's link follows its value. openpyxl reads a cell with a link and no value as its link, so an
+        # emptied cell that kept its link would hold the link again when the workbook is next read.
+        c.hyperlink = None
+        c.style = "Normal"
 
 
 def write_formulas(ws, row):
@@ -463,10 +509,22 @@ def stop(msg):
     sys.exit(msg)
 
 
+def is_mark(m):
+    """The mark of a round they cancelled or moved: {at, said}, the day he said so and his words, which may be empty."""
+    return (isinstance(m, dict) and set(m) == {"at", "said"} and is_day(m["at"]) and isinstance(m["said"], str)
+            and len(m["said"]) <= WORDS_MAX)
+
+
+def is_cancelled(r):
+    """True for a round marked cancelled or moved."""
+    return isinstance(r, dict) and CANCEL_KEY in r
+
+
 def parse_rounds(v):
-    """The rounds of a cell as a list of {at, said, by}, oldest first, by kept as written. A round from before
-    by was written has {at, said} alone and still reads. A blank cell has none. A cell that holds anything else
-    raises ValueError, so no write builds on it."""
+    """The rounds of a cell as a list of {at, said, by}, in the order they were written, by kept as written. A round
+    from before by was written has {at, said} alone and still reads. A round they cancelled or moved also has its mark
+    under CANCEL_KEY (is_mark). A blank cell has none. A cell that holds anything else raises ValueError, so no write
+    builds on it."""
     if v in (None, ""):
         return []
     try:
@@ -474,10 +532,12 @@ def parse_rounds(v):
     except ValueError:
         data = None
     if not isinstance(data, list) or not all(
-            isinstance(r, dict) and set(r) in (set(ROUND_KEYS), set(ROUND_KEYS) | {"by"})
+            isinstance(r, dict) and set(r) - {CANCEL_KEY} in (set(ROUND_KEYS), set(ROUND_KEYS) | {"by"})
             and isinstance(r["at"], str) and is_day(r["at"]) and isinstance(r["said"], str)
-            and len(r["said"]) <= WORDS_MAX and r.get("by", "you") in ROUND_BY for r in data):
-        raise ValueError('rounds is a JSON list of {"at": "YYYY-MM-DD", "said": "<words>", "by": "record" or "you"}')
+            and len(r["said"]) <= WORDS_MAX and r.get("by", "you") in ROUND_BY
+            and (CANCEL_KEY not in r or is_mark(r[CANCEL_KEY])) for r in data):
+        raise ValueError('rounds is a JSON list of {"at": "YYYY-MM-DD", "said": "<words>", "by": "record" or "you"}, '
+                         'and a round they cancelled or moved also has "cancelled": {"at": "YYYY-MM-DD", "said": "<words>"}')
     return data
 
 
@@ -503,22 +563,47 @@ def stage_phrase(status):
     return STATUS_PHRASES.get(s, f"is at {one_line(s, 30).lower() or 'no status'}")
 
 
-def outcome_problem(company, status, what, radar=False):
+def went_out(row):
+    """True when the role of row went out to the company: it has a sent_date. CLOSED ends a role sent and ended (It
+    ended) and a role closed before it went out alike (a triage pass, a hold that stood, a deadline that passed), so
+    this tells the two apart. The tracker (outcome_problem), the page (page_model) and the mail read (replies) read it."""
+    return bool(str((row or {}).get("sent_date") or "").strip())
+
+
+def outcome_problem(company, status, what, radar=False, row=None, at=None, day=None):
     """Why What happened cannot move this row, in one plain line with no final period, or None. status is the
-    Pipeline status, and radar is True for an open Radar row, which he applied to himself."""
+    Pipeline status, and radar is True for an open Radar row, which he applied to himself. row, the Pipeline row as
+    it stands, when given, also checks that They cancelled or moved it has the round to mark (cancel_round): the
+    round at place at of its rounds cell, or with no place the round the page shows as next, on day (today when None). at
+    is the round= of a press, a number or its text, and an empty one is none. Only CANCELLED takes a place. The row
+    also checks that a CLOSED role went out (went_out) before it takes a reply or an invite: no company heard from
+    him on a role closed before it went out. Without the row, as the page's table per status asks, CLOSED takes both."""
     if what not in OUTCOMES:
         return f"{one_line(what, 20)} is not one of {', '.join(OUTCOMES)}"
+    try:
+        at = round_place(at)
+    except ValueError:
+        return ROUND_PLACE
+    if at is not None and what != "CANCELLED":
+        return "Only They cancelled or moved it names a round, so nothing changed"
     name = one_line(company, 80) or "This role"
     to, starts, label = OUTCOMES[what]
     if radar:
-        return None if what != "ANSWERED" else f"{name} has no reply to answer, so nothing changed"
+        return {"ANSWERED": f"{name} has no reply to answer, so nothing changed",
+                "CANCELLED": f"{name} has no interview to cancel, so nothing changed"}.get(what)
     s = str(status or "").strip().upper()
     if to and s == to and what != "NEXT":
         return f"{name} {stage_phrase(s)} already, so nothing changed"
     if s not in starts:
         if what == "ANSWERED":
             return f"{name} {stage_phrase(s)}, so there is no reply to answer and nothing changed"
+        if what == "CANCELLED":
+            return f"{name} {stage_phrase(s)}, so there is no interview to cancel and nothing changed"
         return f"{name} {stage_phrase(s)}, so {label} does not fit it and nothing changed"
+    if s == "CLOSED" and row is not None and not went_out(row):  # REPLIED and INTERVIEW, the two that start from it
+        return f"{name} was closed before it went out, so {label} does not fit it and nothing changed"
+    if what == "CANCELLED" and row is not None:
+        return cancel_round(row, day or dt.date.today().isoformat(), at=at)[2]
     return None
 
 
@@ -580,8 +665,9 @@ def promote_row(wb, src):
 
 def write_update(wb, ws, target, kv):
     """The update rules on one Pipeline or Archive row, in the loaded workbook: status in capitals, last_update
-    today unless given, SENT dating, follow_up_due, and an Archive row set to REPLIED, INTERVIEW or OFFER
-    moved back to Pipeline. Returns True when it moved. The caller formats and saves."""
+    today unless given, SENT dating, follow_up_due, no old next step on a role the write ends (end_next_step), and
+    an Archive row set to REPLIED, INTERVIEW or OFFER moved back to Pipeline. Returns True when it moved. The
+    caller formats and saves. update, sent, outcome, pass, round-add and send-mode all write through it."""
     for k in kv:
         if k not in cols_for(ws):
             stop(f"{ws.title} has no {k} column yet. {MIGRATE_HINT}")
@@ -599,6 +685,7 @@ def write_update(wb, ws, target, kv):
                                              f"sent_date approximate (set by tracker.py on {today})") if x)
     if kv.get("sent_date") and not kv.get("follow_up_due") and not target.get("follow_up_due"):
         kv["follow_up_due"] = (parse_date(kv["sent_date"]) + dt.timedelta(days=FOLLOW_UP_DAYS)).isoformat()
+    end_next_step(target, kv)  # a role this write ends leaves no old next step
     for k, v in kv.items():
         set_cell(ws, target["_row"], k, v)
     moved = ws.title == "Archive" and kv.get("status") in REOPEN_STATUSES
@@ -619,6 +706,28 @@ def with_note(target, line):
     if len(notes) > CELL_MAX:
         stop(f"The notes of {one_line(target.get('company'), 80)} are too long for one cell, so nothing changed.")
     return notes
+
+
+def end_next_step(target, kv):
+    """A role that ends leaves no old next step. When the write kv sets a status of FINAL_STATUSES on the row target,
+    read as it stood before the write and at no such status yet, its next_action goes. A to-do moves into notes as one
+    line dated by the write's last_update, "<day> Its last to-do: <the line>", after any notes the write sets. A line
+    that says the row waits on them (THEIR_MOVE) goes with no note. A next_action the write gives wins, and an empty
+    one is no line. A row closed before the write keeps its cell, so no old row is rewritten. It changes kv in place,
+    or stops when the notes would be too long for one cell. write_update runs it, and so does the sweep."""
+    if str(kv.get("status") or "").strip().upper() not in FINAL_STATUSES:
+        return
+    if str(target.get("status") or "").strip().upper() in FINAL_STATUSES or str(kv.get("next_action") or "").strip():
+        return
+    old = str(target.get("next_action") or "").strip()
+    if not old:
+        return
+    if not THEIR_MOVE.match(old):
+        stamp = str(kv.get("last_update") or "")[:10]
+        day = stamp if is_day(stamp) else dt.date.today().isoformat()
+        base = kv["notes"] if "notes" in kv else target.get("notes")
+        kv["notes"] = with_note(dict(target, notes=base), f"{day} {LAST_TODO}: {one_line(old)}")
+    kv["next_action"] = ""
 
 
 def booked_round(target, day):
@@ -644,6 +753,77 @@ def with_round(target, day, said, room=False):
     if len(text) > CELL_MAX:
         stop(f"The rounds of {one_line(target.get('company'), 80)} are too long for one cell, so nothing changed.")
     return text
+
+
+ROUND_PLACE = "round is the place of a round in its cell, a whole number from 0"
+
+
+def round_place(v):
+    """The place in a rounds cell that round= names: None for none or an empty value, else a whole number from 0.
+    Raises ValueError for anything else."""
+    if v is None or (isinstance(v, str) and not v.strip()):
+        return None
+    if isinstance(v, bool):
+        raise ValueError(ROUND_PLACE)
+    if isinstance(v, int):
+        if v < 0:
+            raise ValueError(ROUND_PLACE)
+        return v
+    if isinstance(v, str) and re.fullmatch(r"[0-9]{1,4}", v.strip()):
+        return int(v.strip())
+    raise ValueError(ROUND_PLACE)
+
+
+def next_shown(target, day):
+    """The place of the round the page shows as the room's next one on day (page_model.next_round), or None when the
+    page reads no round on. A cancel that names no place marks it, so a chat's cancel marks the round his page shows
+    (the recheck of T27 session 3). The page's reader is loaded only then."""
+    import page_model
+    when = dt.date.fromisoformat(day) if is_day(day) else dt.date.today()
+    return page_model.next_round(target, when)
+
+
+def cancel_round(target, day, words="", at=None):
+    """(the rounds cell with one round of the room marked cancelled or moved on day with his words, that round, None),
+    or (None, None, why in one plain line with no final period). at is the round's place in the cell, 0 based, in the
+    order the rounds were written: the round the page shows as the room's next one, which its press names
+    (page_model, cancelRound). An empty cell takes the round on record first (booked_round), at place 0, so it keeps
+    its own day. A place out of range, or a round marked already, is refused. With at None, as a chat runs it, the
+    round is the one the page shows as the room's next on day (next_shown), so every cancel marks the round the page
+    shows, and a room the page reads with no round on is refused, one whose every round is marked among them: the new
+    day comes first, as a round added after it. A room with no round in the cell and none on record has no round to
+    mark. Every other round stays as it was."""
+    name = one_line(target.get("company"), 80) or "This role"
+    try:
+        at = round_place(at)
+    except ValueError:
+        return None, None, ROUND_PLACE
+    try:
+        rounds = parse_rounds(target.get("rounds"))
+    except ValueError:
+        return None, None, f"The rounds of {name} do not read, so nothing changed"
+    if not rounds:
+        booked = booked_round(target, day)
+        if not booked:
+            return None, None, f"{name} has no round on record to cancel, so nothing changed"
+        rounds = [booked]
+    if at is None:
+        at = next_shown(target, day)
+        if at is None and all(is_cancelled(r) for r in rounds):
+            return None, None, f"Every round of {name} is cancelled already, so nothing changed"
+        if at is None:
+            return None, None, f"{name} has no round on to cancel now, so nothing changed"
+        if not 0 <= at < len(rounds):  # the page reads the cell as the tracker does, so this never holds
+            return None, None, f"{name} has no such round on record, so nothing changed"
+    elif not 0 <= at < len(rounds):
+        return None, None, f"{name} has no such round on record, so nothing changed"
+    elif is_cancelled(rounds[at]):
+        return None, None, f"That round of {name} is cancelled already, so nothing changed"
+    rounds[at] = dict(rounds[at], **{CANCEL_KEY: {"at": day, "said": words}})
+    text = rounds_text(rounds)
+    if len(text) > CELL_MAX:
+        return None, None, f"The rounds of {name} are too long for one cell, so nothing changed"
+    return text, rounds[at], None
 
 
 def kept_round(target, day):
@@ -688,8 +868,8 @@ LINKEDIN_VIEW = re.compile(r"/jobs/view/(?:[^/]*-)?(\d+)(?:/|$)")
 # A Workday job path: an optional locale (/en-US/), the site, /job/ or /details/, any location segments,
 # the title slug ending in _<job id>, and an optional /apply with what follows it.
 WORKDAY_JOB = re.compile(r"/(?:[a-z]{2}-[a-z]{2}/)?([^/]+)/(?:job|details)/(?:[^/]+/)*?[^/]*_([^/_]+)(?:/apply(?:/.*)?)?/?", re.I)
-# Query keys that name the job itself (Greenhouse gh_jid, Bain and Flix jobid, Avature
-# jobId, UltiPro opportunityId, Dalux hr, Amazon base_query). normalise_url drops the
+# Query keys that name the job itself (Greenhouse gh_jid, jobid on some company sites,
+# Avature jobId, UltiPro opportunityId, hr and base_query on others). normalise_url drops the
 # whole query. same_job only uses these keys to refuse a match when both URLs carry one
 # with different values, so a URL that gains a key (?gh_jid=...) still matches.
 JOB_QUERY_KEYS = {"gh_jid", "jobid", "job_id", "jid", "id", "opportunityid", "token", "hr",
@@ -739,7 +919,7 @@ def job_keys(url):
 
 def same_job(a, b):
     """True when two URLs normalise alike and no job key differs between them
-    (two Flix links with different ?jobid= are two jobs, not one)."""
+    (two links of one site with different ?jobid= are two jobs, not one)."""
     na = normalise_url(a)
     if not na or na != normalise_url(b):
         return False
@@ -1191,7 +1371,7 @@ def route_name(v):
 
 
 def link_in(cell):
-    """The web address a link cell opens with, or an empty string. Words such as "LinkedIn post, Malek Ziad" and a
+    """The web address a link cell opens with, or an empty string. Words such as "LinkedIn post, Jane Doe" and a
     mail address are no link. A note after a real address stays out of it, and a bare site address counts."""
     import ats
     url = ats.norm_url(" ".join(one_line(cell).split()[:1]))
@@ -1348,16 +1528,23 @@ def cmd_sent(args):
 
 
 def cmd_outcome(args):
-    """What happened on a role, by OUTCOMES: the status, a round for NEXT and INTERVIEW with words, one dated
-    line in notes, for ANSWERED on a replied row next_action set to ANSWERED_NEXT (a room keeps its next round),
-    and for their news a waiting line cleared. Prints one plain line of what changed."""
+    """What happened on a role, by OUTCOMES: the status, a round for NEXT and INTERVIEW with words, for CANCELLED the
+    round at round=<n> of the room marked (cancel_round, the round the page shows as next when none is named) and
+    its next_action cleared, one dated line in notes, for ANSWERED on a replied row next_action set to ANSWERED_NEXT
+    (a room keeps its next round), and for their news a waiting line cleared. round= with nothing in it is none, as a
+    press of any other answer sends it. A row that comes to a room or back from an end leaves its old to-do, which the
+    note keeps. Prints one plain line of what changed."""
     if not args:
-        sys.exit(f"outcome needs <id> what=<{'|'.join(OUTCOMES)}> [words=\"...\"] [day=YYYY-MM-DD]")
+        sys.exit(f"outcome needs <id> what=<{'|'.join(OUTCOMES)}> [words=\"...\"] [day=YYYY-MM-DD] [round=<n>]")
     rid, kv = args[0], parse_kv(args[1:])
     what = kv.pop("what", "").upper()
     words, day = words_arg(kv), day_arg(kv)
+    try:
+        at = round_place(kv.pop("round", None))
+    except ValueError:
+        sys.exit(ROUND_PLACE)
     if kv:
-        sys.exit(f"outcome takes what, words and day, not {sorted(kv)}")
+        sys.exit(f"outcome takes what, words, day and round, not {sorted(kv)}")
     if what not in OUTCOMES:
         sys.exit(f"what is one of {', '.join(OUTCOMES)}")
     wb = load(write=True)
@@ -1365,12 +1552,12 @@ def cmd_outcome(args):
     radar = re.fullmatch(r"R\d+", rid)
     if radar:
         src = open_radar(wb, rid)
-        problem = outcome_problem(src.get("company"), "", what, radar=True)
+        problem = outcome_problem(src.get("company"), "", what, radar=True, at=at)
     else:
         _, row = find_by_id(wb, rid)
         if not row:
             stop(f"no Pipeline, Archive or Radar row with id {one_line(rid, 20)}")
-        problem = outcome_problem(row.get("company"), row.get("status"), what)
+        problem = outcome_problem(row.get("company"), row.get("status"), what, row=row, at=at, day=day)
     if problem:
         stop(problem + ".")
     ws, target, _ = pipeline_target(wb, rid)
@@ -1379,26 +1566,40 @@ def cmd_outcome(args):
     kv = {"status": to} if to else {}
     before = str(target.get("status") or "").strip().upper()
     in_round = what in ("NEXT", "INTERVIEW") and bool(words)  # a round holds his words, so none is added without them
-    if in_round:
+    marked = None  # the round They cancelled or moved it marks, which holds his words
+    if what == "CANCELLED":
+        kv["rounds"], marked, why = cancel_round(target, day, words, at=at)
+        if why:
+            stop(why + ".")
+    elif in_round:
         kv["rounds"] = with_round(target, day, words, room=before in ROOMS)
     elif before in ROOMS and (to is None or to in ROOMS) and (kept := kept_round(target, day)):
         kv["rounds"] = kept  # Next round with no words, Offer or I sent my answer on a room
     old = str(target.get("next_action") or "").strip()
     # A row that comes to a room leaves the to-do of its stage before behind: it is no round of the room, so a later
-    # round never carries it in as the round on record. The note keeps it.
+    # round never carries it in as the round on record. Their news on a row that ended leaves it behind too: a row
+    # that ended before end_next_step kept its line in the cell, and that old to-do is never its next step again. The
+    # note keeps it.
     moved_in = to in ROOMS and before not in ROOMS
-    line = f"{day} What happened, {label}" + (f": {one_line(words)}" if words and not in_round else ".")
-    if moved_in and old and not THEIR_MOVE.match(old):
+    fresh = moved_in or (before in FINAL_STATUSES and to in THEIR_NEWS)
+    line = f"{day} What happened, {label}" + (f": {one_line(words)}" if words and not in_round and not marked else ".")
+    if fresh and old and not THEIR_MOVE.match(old):
         line += ("" if line.endswith((".", "!", "?")) else ".") + f" Its to-do until then: {one_line(old, 1000)}"
+    # A cancel leaves no next step that names the round: the line on record goes, and the note keeps it when the
+    # round does not already hold it and it is no line that the row waits on them.
+    if marked and old and not THEIR_MOVE.match(old) and one_line(old) != one_line(marked["said"]):
+        line += f" Its next step until then: {one_line(old, 1000)}"
     kv["notes"] = with_note(target, line)
     if what == "ANSWERED" and before not in ROOMS:
         kv["next_action"] = ANSWERED_NEXT  # a room keeps its next_action: it holds the next round
-    elif moved_in or (to in THEIR_NEWS and THEIR_MOVE.match(old)):
-        kv["next_action"] = ""  # their news puts the move with him, so the line that it waits on them goes
+    elif (marked and old) or fresh or (to in THEIR_NEWS and THEIR_MOVE.match(old)):
+        kv["next_action"] = ""  # a cancel, a move into a room or back from an end, or their news on a waiting line
     write_update(wb, ws, target, kv)
     format_all(wb)
     save(wb)
-    if what == "ANSWERED":
+    if what == "CANCELLED":
+        print(f"Marked the round of {company} as cancelled or moved. It stays at Interview.")
+    elif what == "ANSWERED":
         print(f"Noted that you answered {company}.")
     elif what == "NEXT" and before == "INTERVIEW":
         print(f"Added the next round to {company}." if in_round else f"Noted a next round on {company}.")
@@ -1412,8 +1613,8 @@ PASS_FROM = ("SCOUTED", "TO BUILD")  # the Pipeline stages Pass takes: not built
 
 
 def cmd_pass(args):
-    """He passed on a Pipeline role not built yet, from the page: status PARKED, one dated line in notes and
-    next_action cleared. Prints one plain line."""
+    """He passed on a Pipeline role not built yet, from the page: status PARKED and one dated line in notes. Its next
+    step goes as for any role that ends (end_next_step). Prints one plain line."""
     if not args:
         sys.exit("pass needs <id> [day=YYYY-MM-DD]")
     rid, kv = args[0], parse_kv(args[1:])
@@ -1427,8 +1628,7 @@ def cmd_pass(args):
     company = one_line(target.get("company"), 80)
     if str(target.get("status") or "").strip().upper() not in PASS_FROM:
         stop(f"{company} {stage_phrase(target.get('status'))}, so Pass does not fit it and nothing changed.")
-    write_update(wb, ws, target, {"status": "PARKED", "next_action": "",
-                                  "notes": with_note(target, f"{day} You passed on it on the page.")})
+    write_update(wb, ws, target, {"status": "PARKED", "notes": with_note(target, f"{day} You passed on it on the page.")})
     format_all(wb)
     save(wb)
     print(f"Passed on {company}.")
@@ -1632,24 +1832,74 @@ def cmd_protocol_set(args):
 
 
 def cmd_protocol_del(args):
+    """Remove the Protocol rule of that name, in capitals or not. A call with no name stops with one line before the
+    tracker is read, and so does a name no rule has, so nothing is written."""
     kv = parse_kv(args)
+    rule = str(kv.get("rule") or "").strip()
+    if not rule:
+        sys.exit('protocol-del needs rule="...", the name of the rule to remove')
     wb = load(write=True)
     ws = wb["Protocol"]
-    keep = [d for d in rows(ws) if str(d.get("rule")).strip().upper() != kv.get("rule", "").strip().upper()]
+    keep = [d for d in rows(ws) if str(d.get("rule")).strip().upper() != rule.upper()]
     if len(keep) == len(rows(ws)):
-        sys.exit(f"no protocol rule named {kv.get('rule')}")
+        sys.exit(f"no protocol rule named {rule}")
     rewrite_sheet(ws, keep)
     format_all(wb)
     save(wb)
     print(f"deleted protocol rule: {kv['rule']}")
 
 
+# history-scan reads resume or cv as a word of its own, on a lowercased file name. Never \b, since an underscore is a
+# word character: Ada_Lovelace_Acme_CV.pdf holds the word cv, and cvs_receipt.pdf does not.
+RESUME_WORD = r"(?<![a-z])(resume|cv)(?![a-z])"
+NAME_GAP = r"[\W_]*"  # what a file name may put between two letters of the owner's name, or around the role: no letter or digit
+
+
+def owner_name(path=None):
+    """The owner's name, [owner] name of config/me.toml, or "" when the file, the table or the name is not there, or
+    the file does not read. history-scan reads it each time it runs, so the code holds no one's name."""
+    try:
+        with open(path or ME, "rb") as f:
+            owner = tomllib.load(f).get("owner")
+    except (OSError, tomllib.TOMLDecodeError):
+        return ""
+    name = owner.get("name") if isinstance(owner, dict) else None
+    return name.strip() if isinstance(name, str) else ""
+
+
+def _letters(text):
+    """text lowercased, each accent joined to its letter. A Mac may hand a file name back with its accents apart."""
+    return unicodedata.normalize("NFC", str(text)).lower()
+
+
+def name_pattern(name):
+    """The owner's name as a file name may write it, read on a lowercased name: its letters and digits in order, with or
+    without a mark that is no letter or digit between any two. So Ada Lovelace reads in Ada_Lovelace, ada-lovelace,
+    AdaLovelace and Ada_Love-lace, a last name a file splits. "" for no name."""
+    return NAME_GAP.join(re.escape(c) for c in _letters(name) if c.isalnum())
+
+
 def cmd_history_scan(args):
+    """Index the resume files of a folder, ~/Downloads unless one is named, in History, and link each to the role its
+    name gives. A file counts when it is a pdf, docx or tex whose name holds resume or cv as a word of its own
+    (RESUME_WORD) and the owner's name, read from config/me.toml as it runs (owner_name, name_pattern). With no name
+    there, every such file counts. Its role is the part of its name between the owner's name and the word, or before
+    the word when no name is set, and a file with none reads as (generic). A folder that is not there or cannot be read
+    stops with one line before the tracker is read."""
     src = Path(args[0]).expanduser() if args else Path.home() / "Downloads"
-    pat = re.compile(r"(resume|cv)", re.I)
-    files = sorted(f for f in src.iterdir()
-                   if f.is_file() and f.suffix.lower() in (".pdf", ".docx", ".tex") and pat.search(f.name)
-                  )
+    who = name_pattern(owner_name())
+    word = re.compile(RESUME_WORD)
+    named = re.compile(who) if who else None
+    try:
+        if not src.is_dir():
+            sys.exit(f"There is no folder at {src}, so nothing changed.")
+        files = sorted(f for f in src.iterdir()
+                       if f.is_file() and f.suffix.lower() in (".pdf", ".docx", ".tex") and word.search(_letters(f.name))
+                       and (named is None or named.search(_letters(f.name))))
+    except OSError:
+        sys.exit(f"The folder at {src} could not be read, so nothing changed.")
+    # The role, read with its case kept: after the owner's name when there is one, up to the word.
+    role = re.compile((who + NAME_GAP if who else "") + r"(.*?)" + NAME_GAP + RESUME_WORD, re.I)
     wb = load(write=True)
     if "History" not in wb.sheetnames:
         wb.create_sheet("History", index=wb.sheetnames.index("Protocol") + 1).append(HISTORY_COLS)
@@ -1661,7 +1911,7 @@ def cmd_history_scan(args):
     for f in files:
         if str(f) in known:
             continue
-        m = re.match(r"(.*?)[ _-]*(resume|cv)\b", f.stem, re.I)
+        m = role.match(unicodedata.normalize("NFC", f.stem))
         target = (m.group(1) if m else f.stem).strip(" _-") or "(generic)"
         row = ws.max_row + 1
         rec = {"file_date": dt.date.fromtimestamp(f.stat().st_mtime).isoformat(), "target": target,
@@ -1682,8 +1932,10 @@ def cmd_history_scan(args):
 
 
 def cmd_sweep(args):
-    """SENT rows with no news NO_RESPONSE_DAYS after sent_date -> NO RESPONSE, moved to Archive.
-    Standing rule agreed with the candidate 2026-09-11. Run at session start. --dry-run to preview."""
+    """SENT rows with no news NO_RESPONSE_DAYS after sent_date -> NO RESPONSE, moved to Archive, each with a dated
+    line in notes. Its next step goes as for any role that ends (end_next_step), and every other column moves as it
+    was. Each move is made before anything prints, so notes too long for one cell stop the sweep with one line and
+    nothing written. Standing rule agreed with the candidate 2026-09-11. Run at session start. --dry-run to preview."""
     dry = "--dry-run" in args
     low = LIMITS["replies.no_response_days"][0]
     if NO_RESPONSE_DAYS < low:  # a hand edit past the switch's limits would archive every sent role at once
@@ -1698,17 +1950,19 @@ def cmd_sweep(args):
         if str(d.get("status")).upper() == "SENT" and isinstance(sd, dt.date) \
                 and (today - sd).days >= NO_RESPONSE_DAYS:
             stale.append(d)
+    moves = []
+    for d in ([] if dry else stale):
+        kv = {"status": "NO RESPONSE", "last_update": today.isoformat(),
+              "notes": f"{d.get('notes') or ''} | {today.isoformat()}: auto-closed NO RESPONSE after {NO_RESPONSE_DAYS} days with no news (rule 2026-09-11). Reopen with update if they reply.".strip(" |")}
+        end_next_step(d, kv)  # its to-do goes into the notes, as for any role that ends
+        moves.append(dict(d, **kv))
     for d in stale:
         print(f"{'would close' if dry else 'closed'}: {d['id']} | {d['company']} | {d['role']} | sent {sd_str(d)}")
     if dry or not stale:
         print(f"{len(stale)} row(s) past {NO_RESPONSE_DAYS} days with no news")
         return
-    for d in stale:
-        row = arch.max_row + 1
-        d["status"] = "NO RESPONSE"
-        d["last_update"] = today.isoformat()
-        d["notes"] = f"{d.get('notes') or ''} | {today.isoformat()}: auto-closed NO RESPONSE after {NO_RESPONSE_DAYS} days with no news (rule 2026-09-11). Reopen with update if they reply.".strip(" |")
-        copy_row(arch, row, d)
+    for d in moves:
+        copy_row(arch, arch.max_row + 1, d)
     ids = {d["_row"] for d in stale}
     rewrite_sheet(pipe, [d for d in rows(pipe) if d["_row"] not in ids])
     format_all(wb)

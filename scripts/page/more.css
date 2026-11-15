@@ -1,0 +1,11 @@
+/* more.css: the look of the chats, the files and the PDFs (more.js). The panel of the chat is app.css's. */
+.chat-line { margin: 0; }
+.chat-form .suggest { display: flex; flex-wrap: wrap; gap: var(--gap-xs) var(--gap-sm); }
+.chat-form textarea:disabled { opacity: .6; }
+.offers { display: grid; gap: var(--gap-sm); margin-top: var(--gap-xs); }
+.offer { display: grid; gap: var(--gap-xs); justify-items: start; }
+.offer .press { display: flex; flex-wrap: wrap; gap: var(--gap-xs) var(--gap-sm); align-items: center; }
+.offer-words { margin: 0; white-space: pre-wrap; border-left: 2px solid var(--border); padding-left: var(--gap-sm); }
+.file-acts { margin-bottom: var(--gap-sm); }
+.file-view .filetext { max-height: none; }
+.pdf-page { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; margin-bottom: var(--gap-sm); }

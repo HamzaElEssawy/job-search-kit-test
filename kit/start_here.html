@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start here</title>
+<style>
+:root {
+  --bg: #f6f4ef; --card: #ffffff; --ink: #1f1d1a; --muted: #5f5a52; --line: #e3ded4;
+  --accent: #b4532a; --accent-ink: #ffffff; --soft: #fbefe7; --warn: #fff4d6; --warn-line: #e8c96a;
+  --ok: #2f7d4f; --ok-soft: #e6f3ea;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1b1a18; --card: #24221f; --ink: #f1ede6; --muted: #b3ab9f; --line: #3a3732;
+    --accent: #e0855b; --accent-ink: #1b1a18; --soft: #33261f; --warn: #3a3220; --warn-line: #8a7433;
+    --ok: #6cc28f; --ok-soft: #1f3327;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1b1a18; --card: #24221f; --ink: #f1ede6; --muted: #b3ab9f; --line: #3a3732;
+  --accent: #e0855b; --accent-ink: #1b1a18; --soft: #33261f; --warn: #3a3220; --warn-line: #8a7433;
+  --ok: #6cc28f; --ok-soft: #1f3327;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, Ubuntu, sans-serif; }
+.wrap { max-width: 820px; margin: 0 auto; padding: 32px 16px 80px; }
+header h1 { font-size: 34px; line-height: 1.2; margin: 0 0 6px; }
+header p { margin: 0; color: var(--muted); }
+.made { font-size: 14px; color: var(--muted); margin-top: 4px; }
+.pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 22px 0 8px; }
+.pick span { color: var(--muted); margin-right: 4px; }
+.pick button { font: inherit; font-size: 15px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); cursor: pointer; }
+.pick button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+nav { margin: 14px 0 28px; font-size: 15px; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+nav a { color: var(--muted); }
+section { margin: 0 0 22px; }
+section.step { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px 8px; }
+h2 { font-size: 23px; line-height: 1.3; margin: 34px 0 10px; }
+section.step h2 { margin-top: 0; display: flex; align-items: baseline; gap: 12px; }
+.num { flex: none; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  background: var(--accent); color: var(--accent-ink); font-size: 18px; font-weight: 700; transform: translateY(-2px); }
+section.step.done .num { background: var(--ok); }
+.of { font-size: 14px; font-weight: 400; color: var(--muted); margin-left: auto; white-space: nowrap; }
+p, li { overflow-wrap: anywhere; }
+ul, ol { padding-left: 22px; }
+li { margin: 6px 0; }
+a { color: var(--accent); }
+code { font: 14px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--soft);
+  padding: 1px 5px; border-radius: 5px; }
+.see { background: var(--soft); border-radius: 10px; padding: 10px 14px; }
+.for { margin: 16px 0 4px; }
+.table { overflow-x: auto; margin: 12px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+.shortcut { border: 2px solid var(--accent); border-radius: 12px; padding: 14px 16px; margin: 12px 0 16px; }
+.shortcut .btn { display: inline-block; background: var(--accent); color: var(--accent-ink); text-decoration: none;
+  font-weight: 700; padding: 10px 18px; border-radius: 10px; margin: 6px 0; }
+.shortcut .btn.off { opacity: 0.55; cursor: not-allowed; }
+.shortcut p { margin: 6px 0; }
+.note { background: var(--warn); border: 1px solid var(--warn-line); border-radius: 10px; padding: 10px 14px; }
+.tick { background: var(--ok-soft); border: 1px solid var(--ok); border-radius: 10px; padding: 10px 14px; }
+.pic { margin: 14px 0 18px; }
+.pic figure { margin: 0; }
+.pic svg { display: block; width: 100%; max-width: 440px; height: auto; }
+.pic figcaption { font-size: 14px; color: var(--muted); margin-top: 6px; }
+.pic .bx { fill: var(--card); stroke: var(--line); stroke-width: 2; }
+.pic .fill { fill: var(--soft); stroke: var(--line); stroke-width: 2; }
+.pic .hot { fill: var(--accent); }
+.pic .ico { fill: var(--soft); stroke: var(--muted); stroke-width: 1.5; }
+.pic .ring { fill: none; stroke: var(--accent); stroke-width: 3; }
+.pic .arrow { fill: none; stroke: var(--accent); stroke-width: 3; }
+.pic .head { fill: var(--accent); }
+.pic .rule { stroke: var(--line); stroke-width: 2; }
+.pic .bar { fill: var(--line); }
+.pic text { fill: var(--ink); font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+.pic text.sm { font-size: 12.5px; }
+.pic text.b { font-weight: 700; }
+.pic text.dim { fill: var(--muted); }
+.pic text.mid { text-anchor: middle; }
+.pic text.on { fill: var(--accent-ink); font-weight: 700; }
+.pic text.note { fill: var(--accent); font-weight: 700; }
+.stepper { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: -8px 0 22px; }
+.stepper .where { margin: 0; font-weight: 600; }
+.stepper button { font: inherit; font-size: 15px; padding: 8px 16px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); cursor: pointer; }
+.stepper button.go { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+.stepper .last { margin: 0; color: var(--muted); }
+.stepper label { margin-left: auto; font-size: 15px; color: var(--muted); cursor: pointer; }
+.steptop { margin: 0 0 10px; }
+.steptop .tick { flex-basis: 100%; margin: 0; }
+details.byhand { border: 1px solid var(--line); border-radius: 10px; padding: 4px 14px; margin: 12px 0 16px; }
+details.byhand > summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+section.part > details > summary { cursor: pointer; margin: 30px 0 10px; }
+section.part > details > summary h2 { display: inline; margin: 0; }
+main.one-step section.step:not(.current) { display: none; }
+main.one-step .of { display: none; }
+body.os-mac [data-os]:not([data-os="mac"]), body.os-windows [data-os]:not([data-os="windows"]),
+body.os-linux [data-os]:not([data-os="linux"]) { display: none; }
+footer { margin-top: 40px; font-size: 14px; color: var(--muted); }
+@media (max-width: 560px) {
+  header h1 { font-size: 28px; } .of { display: none; } section.step { padding: 14px 14px 4px; }
+  .stepper label { margin-left: 0; flex-basis: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Job search kit</h1>
+  <p>Start here. {{COUNT}} steps from this folder to your own private page, with Claude leading.</p>
+  <div class="made">This kit was made on {{MADE}}.</div>
+</header>
+<p id="preview-note" class="note" hidden>This is a preview of the Start here page of the job search kit. The Open in Claude button and the ticks work when the page is opened from the kit folder on your computer.</p>
+<p id="zip-note" class="note" hidden>This page is open from inside the zip. Keep it open and do steps 1 and 2 below from here. Then open Start here again from the job-search-kit folder in your home folder.</p>
+<div class="pick" role="group" aria-label="Your computer">
+  <span>Your computer:</span>
+  <button type="button" data-pick="mac">Mac</button>
+  <button type="button" data-pick="windows">Windows</button>
+  <button type="button" data-pick="linux">Linux</button>
+  <button type="button" data-pick="all">Show all three</button>
+</div>
+<nav aria-label="On this page">{{NAV}}</nav>
+<main data-steps="{{STEPS}}">
+{{BODY}}
+</main>
+<div id="steptop" class="stepper steptop" hidden>
+  <p class="where" aria-live="polite"></p>
+  <label><input type="checkbox" data-go="all"> Show all steps</label>
+  <p class="tick opened" hidden>Step 2 is done: the kit is in your home folder. No Claude app yet? Press Back to step 1.</p>
+</div>
+<div id="stepper" class="stepper" hidden>
+  <button type="button" data-go="back">Back</button>
+  <button type="button" data-go="next" class="go">Done, next step</button>
+  <p class="last" hidden>That is the last step. Once you press Enter in Claude, Claude leads you from there.</p>
+</div>
+<footer>This page holds the same words as README.md in this folder. It works with no internet connection.</footer>
+</div>
+<template data-pic="2" data-os="mac" data-after="Click the Finder icon in the Dock">
+<figure>
+<svg viewBox="0 0 360 300" role="img" aria-label="A Finder window on Downloads, with the zip and the job-search-kit folder beside it. The folder is selected, and an arrow leads to it in the home folder, named Sam here, where it moves.">
+  <rect class="bx" x="2" y="2" width="356" height="168" rx="10"/>
+  <circle class="bar" cx="20" cy="18" r="5"/>
+  <circle class="bar" cx="36" cy="18" r="5"/>
+  <circle class="bar" cx="52" cy="18" r="5"/>
+  <text class="b mid" x="210" y="23">Downloads</text>
+  <line class="rule" x1="2" y1="34" x2="358" y2="34"/>
+  <line class="rule" x1="100" y1="34" x2="100" y2="170"/>
+  <text class="sm dim" x="14" y="60">Desktop</text>
+  <text class="sm dim" x="14" y="84">Documents</text>
+  <rect class="fill" x="8" y="94" width="86" height="26" rx="6"/>
+  <text class="sm b" x="14" y="112">Downloads</text>
+  <rect class="ico" x="156" y="56" width="32" height="42" rx="4"/>
+  <line class="rule" x1="172" y1="60" x2="172" y2="80"/>
+  <line class="rule" x1="167" y1="64" x2="177" y2="64"/>
+  <line class="rule" x1="167" y1="72" x2="177" y2="72"/>
+  <rect class="bar" x="167" y="80" width="10" height="8" rx="2"/>
+  <text class="sm mid" x="172" y="124">job-search-kit.zip</text>
+  <rect class="ring" x="244" y="46" width="104" height="90" rx="8"/>
+  <polygon class="ico" points="274,62 288,62 292,67 318,67 318,98 274,98"/>
+  <text class="sm mid" x="296" y="124">job-search-kit</text>
+  <text class="sm note mid" x="296" y="158">Command and C</text>
+  <line class="arrow" x1="296" y1="178" x2="296" y2="212"/>
+  <polygon class="head" points="287,210 305,210 296,224"/>
+  <text class="sm note" x="284" y="194" text-anchor="end">Go, then Home</text>
+  <text class="sm note" x="284" y="212" text-anchor="end">then Command, Option and V</text>
+  <rect class="bx" x="2" y="230" width="356" height="68" rx="10"/>
+  <polygon class="ico" points="16,258 34,242 52,258 48,258 48,280 20,280 20,258"/>
+  <text class="b" x="64" y="260">Sam</text>
+  <text class="sm dim" x="64" y="280">your home folder</text>
+  <rect class="ring" x="244" y="236" width="104" height="56" rx="8"/>
+  <polygon class="ico" points="282,242 292,242 295,246 312,246 312,266 282,266"/>
+  <text class="sm mid" x="296" y="284">job-search-kit</text>
+</svg>
+<figcaption>A drawing. Your screen may look a little different. Sam stands for your name.</figcaption>
+</figure>
+</template>
+<template data-pic="2" data-os="windows" data-after="Open File Explorer, the yellow folder">
+<figure>
+<svg viewBox="0 0 360 236" role="img" aria-label="The Extract box of File Explorer. The path ends at the home folder, C:\Users\Sam, and is marked. The Extract button is below it.">
+  <rect class="bx" x="2" y="2" width="356" height="232" rx="8"/>
+  <text class="sm" x="16" y="26">Extract Compressed (Zipped) Folders</text>
+  <line class="rule" x1="2" y1="38" x2="358" y2="38"/>
+  <text class="b" x="16" y="64">Select a Destination and Extract Files</text>
+  <text class="sm dim" x="16" y="90">Files will be extracted to this folder:</text>
+  <rect class="bx" x="16" y="100" width="236" height="32" rx="4"/>
+  <text x="26" y="121">C:\Users\Sam</text>
+  <rect class="ring" x="11" y="95" width="246" height="42" rx="7"/>
+  <rect class="bx" x="266" y="100" width="78" height="32" rx="4"/>
+  <text class="sm mid" x="305" y="121">Browse...</text>
+  <text class="sm note" x="16" y="158">It ends at your home folder.</text>
+  <rect class="bx" x="16" y="171" width="14" height="14" rx="2"/>
+  <polyline class="ring" points="19,178 22,182 28,174"/>
+  <text class="sm dim" x="38" y="183">Show extracted files when complete</text>
+  <rect class="hot" x="168" y="196" width="84" height="30" rx="5"/>
+  <text class="on mid" x="210" y="216">Extract</text>
+  <rect class="bx" x="262" y="196" width="82" height="30" rx="5"/>
+  <text class="mid" x="303" y="216">Cancel</text>
+</svg>
+<figcaption>A drawing. Your screen may look a little different. Sam stands for your name.</figcaption>
+</figure>
+</template>
+<template data-pic="4" data-after="Press Open in Claude.">
+<figure>
+<svg viewBox="0 0 360 372" role="img" aria-label="Three boxes in turn. The browser asks to open Claude, with Open marked. The Claude app asks to open the folder and whether you trust it, with Yes marked. Then the Claude message box with set me up typed, job-search-kit named under it. Beside the app, the Enter key of your keyboard.">
+  <circle class="hot" cx="16" cy="26" r="12"/>
+  <text class="on mid" x="16" y="31">2</text>
+  <rect class="bx" x="36" y="4" width="320" height="106" rx="10"/>
+  <text class="b" x="52" y="32">Open Claude?</text>
+  <text class="sm dim" x="52" y="54">This page wants to open the Claude app.</text>
+  <rect class="bx" x="170" y="68" width="80" height="30" rx="6"/>
+  <text class="mid" x="210" y="88">Cancel</text>
+  <rect class="hot" x="260" y="68" width="82" height="30" rx="6"/>
+  <text class="on mid" x="301" y="88">Open</text>
+  <rect class="ring" x="255" y="63" width="92" height="40" rx="9"/>
+  <circle class="hot" cx="16" cy="148" r="12"/>
+  <text class="on mid" x="16" y="153">3</text>
+  <rect class="bx" x="36" y="126" width="320" height="112" rx="10"/>
+  <text class="b" x="52" y="154">Open this folder?</text>
+  <text class="sm dim" x="52" y="176">job-search-kit. Do you trust it?</text>
+  <rect class="bx" x="170" y="194" width="80" height="30" rx="6"/>
+  <text class="mid" x="210" y="214">No</text>
+  <rect class="hot" x="260" y="194" width="82" height="30" rx="6"/>
+  <text class="on mid" x="301" y="214">Yes</text>
+  <rect class="ring" x="255" y="189" width="92" height="40" rx="9"/>
+  <rect class="fill" x="36" y="252" width="220" height="116" rx="10"/>
+  <rect class="bx" x="50" y="266" width="192" height="44" rx="10"/>
+  <text x="64" y="294">set me up</text>
+  <circle class="hot" cx="16" cy="335" r="12"/>
+  <text class="on mid" x="16" y="340">4</text>
+  <rect class="bx" x="50" y="320" width="150" height="30" rx="15"/>
+  <polygon class="ico" points="62,328 69,328 71,331 80,331 80,343 62,343"/>
+  <text class="sm" x="88" y="340">job-search-kit</text>
+  <rect class="ring" x="45" y="315" width="160" height="40" rx="20"/>
+  <rect class="bar" x="266" y="270" width="80" height="44" rx="8"/>
+  <rect class="bx" x="266" y="266" width="80" height="40" rx="8"/>
+  <text class="sm b mid" x="306" y="291">Enter key</text>
+  <circle class="hot" cx="306" cy="338" r="12"/>
+  <text class="on mid" x="306" y="343">5</text>
+</svg>
+<figcaption>A drawing. Your screen may look a little different. The numbers match the lines above.</figcaption>
+</figure>
+</template>
+<template data-pic="4" data-after="Press Code, near the top of the side bar">
+<figure>
+<svg viewBox="0 0 360 262" role="img" aria-label="The Claude app with Code marked in the side bar. Under the message box, the button for where Claude works is open on Local, with the first entry marked. Beside it, the folder button is open on Open folder, which is marked.">
+  <rect class="bx" x="2" y="2" width="356" height="258" rx="10"/>
+  <rect class="fill" x="8" y="8" width="86" height="246" rx="8"/>
+  <rect class="bar" x="18" y="24" width="60" height="10" rx="5"/>
+  <rect class="bar" x="18" y="46" width="48" height="10" rx="5"/>
+  <rect class="ring" x="14" y="66" width="74" height="28" rx="6"/>
+  <text class="b" x="26" y="85">Code</text>
+  <rect class="bar" x="18" y="110" width="56" height="10" rx="5"/>
+  <rect class="bar" x="18" y="132" width="64" height="10" rx="5"/>
+  <rect class="bar" x="18" y="154" width="44" height="10" rx="5"/>
+  <circle class="hot" cx="108" cy="80" r="10"/>
+  <text class="on mid sm" x="108" y="84">1</text>
+  <rect class="bx" x="124" y="100" width="222" height="48" rx="10"/>
+  <text class="dim" x="138" y="129">set me up</text>
+  <rect class="bx" x="124" y="158" width="92" height="28" rx="6"/>
+  <rect class="bar" x="134" y="168" width="54" height="8" rx="4"/>
+  <polygon class="bar" points="196,168 206,168 201,175"/>
+  <rect class="bx" x="222" y="158" width="34" height="28" rx="6"/>
+  <polygon class="ico" points="230,165 236,165 238,168 248,168 248,179 230,179"/>
+  <rect class="bx" x="124" y="192" width="104" height="62" rx="6"/>
+  <text class="sm dim" x="134" y="210">Local</text>
+  <rect class="ring" x="130" y="218" width="92" height="28" rx="5"/>
+  <rect class="bar" x="138" y="228" width="64" height="8" rx="4"/>
+  <circle class="hot" cx="108" cy="232" r="10"/>
+  <text class="on mid sm" x="108" y="236">2</text>
+  <rect class="bx" x="238" y="192" width="112" height="34" rx="6"/>
+  <text class="sm" x="252" y="214">Open folder</text>
+  <rect class="ring" x="234" y="188" width="120" height="42" rx="8"/>
+  <circle class="hot" cx="294" cy="246" r="10"/>
+  <text class="on mid sm" x="294" y="250">3</text>
+</svg>
+<figcaption>A drawing. Your screen may look a little different. The numbers match the lines above.</figcaption>
+</figure>
+</template>
+<script>
+(function () {
+  var body = document.body;
+  var main = document.querySelector("main");
+  var cards = Array.prototype.slice.call(document.querySelectorAll("section.step[data-step]"));
+  var count = cards.length;
+
+  // The system picker: it changes only its own classes, so the stepper's stay.
+  var ua = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || "";
+  var guess = /mac/i.test(ua) ? "mac" : /win/i.test(ua) ? "windows" : /linux|x11/i.test(ua) ? "linux" : "all";
+  function pick(os) {
+    ["os-mac", "os-windows", "os-linux"].forEach(function (c) { body.classList.remove(c); });
+    if (os !== "all") body.classList.add("os-" + os);
+    Array.prototype.forEach.call(document.querySelectorAll("[data-pick]"), function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-pick") === os));
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-pick]"), function (b) {
+    b.addEventListener("click", function () { pick(b.getAttribute("data-pick")); });
+  });
+  pick(guess);
+
+  function card(n) { return document.querySelector('section.step[data-step="' + n + '"]'); }
+  function esc(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+
+  // Where this page sits, from its own path. Only a page opened from a file can tell. tests/test_export_kit.py runs
+  // this one function in node, from "function judge" to "end judge".
+  function judge(pathname, host) {
+    var path = decodeURIComponent(pathname).replace(/\/[^\/]*$/, "");
+    var windows = /^\/[A-Za-z]:\//.test(path);
+    var folder = windows ? path.slice(1).replace(/\//g, "\\") : path;
+    if (host) folder = "\\\\" + host + folder.replace(/\//g, "\\");
+    // Opened from inside the zip: Windows shows it from a temp folder, and a Mac preview from /var/folders.
+    var inTemp = /\\AppData\\Local\\Temp\\|\\Temp\d*_[^\\]*\.zip\\/i.test(folder) ||
+      /^\/(private\/)?var\/folders\//.test(folder) || /^\/tmp\//.test(folder) || /\/\.fr-[^\/]+\//.test(folder);
+    var m = host ? null : (folder.match(/^[A-Za-z]:\\Users\\[^\\]+/i) || folder.match(/^\/Users\/[^\/]+/) ||
+      folder.match(/^\/home\/[^\/]+/));
+    var home = m ? m[0] : "";
+    // Judged below the home folder only, so a user named Box or Dropbox is not read as a synced folder.
+    var rest = (home ? folder.slice(home.length) : folder) + "/";
+    var named = rest.match(/[\\\/](Desktop|Documents|Downloads)[\\\/]/i);
+    var away = "";
+    if (named) away = "the " + named[1].charAt(0).toUpperCase() + named[1].slice(1).toLowerCase() + " folder";
+    else if (/OneDrive|Mobile Documents|iCloud ?Drive|CloudStorage|Dropbox|Google Drive|My Drive|[\\\/]Box[\\\/]/i.test(rest)) {
+      away = "a folder that syncs to the internet";
+    }
+    return { folder: folder, home: home, inTemp: inTemp, away: away, placed: !inTemp && !away && !!home && rest.length > 2 };
+  }
+  // The link of Open in Claude: this very folder in the Claude app, with set me up typed in.
+  function openLink(folder) {
+    return "claude://code/new?folder=" + encodeURIComponent(folder) + "&q=" + encodeURIComponent("set me up");
+  }
+  // The step the page opens on: the one kept in this browser, else step 3 once the kit is in place, else step 1.
+  function startStep(stored, placed, count) {
+    var n = parseInt(stored, 10);
+    if (n >= 1 && n <= count) return n;
+    return placed && count >= 3 ? 3 : 1;
+  }
+  // end judge
+  var isFile = location.protocol === "file:";
+  var here = isFile ? judge(location.pathname, location.host) : { folder: "", home: "", inTemp: false, away: "", placed: false };
+  var folder = here.folder, home = here.home, inTemp = here.inTemp, away = here.away, placed = here.placed;
+
+  // Step 2 tells where the kit is, and writes the real home folder once, where it first says your home folder.
+  var two = card(2);
+  var first = two && home ? two.querySelector(".home") : null;
+  if (first) first.insertAdjacentHTML("afterend", " (<code>" + esc(home) + "</code>)");
+  if (two && isFile) {
+    var line = "";
+    if (placed) {
+      two.classList.add("done");
+      line = '<p class="tick">Done. The kit is in your home folder, at <code>' + esc(folder) + "</code>.</p>";
+    } else if (inTemp) {
+      line = '<p class="note">This page is open from inside the zip. Do this step to unzip it, then open Start here again from the job-search-kit folder.</p>';
+    } else if (away) {
+      line = '<p class="note">The kit is still in ' + away + ". Do this step, then open Start here again from its new place.</p>";
+    }
+    if (line) two.querySelector("h2").insertAdjacentHTML("afterend", line);
+  }
+
+  // The quick way of step 4. The button is live only on a page opened from the kit in its place, so it never opens
+  // Claude on a second copy left in Downloads. Anywhere else the way by hand stays unfolded.
+  var box = document.getElementById("open-claude");
+  var live = false;
+  if (box) {
+    var off = '<span class="btn off" aria-disabled="true">Open in Claude</span>';
+    var html = "";
+    if (!isFile) {
+      document.getElementById("preview-note").hidden = false;
+      html = off + "<p>This is a preview, so the button does nothing here. In the kit folder, it opens Claude on that folder.</p>";
+    } else if (inTemp) {
+      document.getElementById("zip-note").hidden = false;
+      html = '<p class="note">This page is open from inside the zip. Unzip it first, as step 2 says, then open Start here again from the job-search-kit folder.</p>';
+    } else if (away) {
+      html = off + '<p class="note">This page is open from ' + away + ". Put the kit in your home folder, as step 2 says. " +
+        "Then open Start here from the job-search-kit folder in your home folder. The button works there.</p>";
+    } else {
+      live = true;
+      html = '<a class="btn" href="' + openLink(folder).replace(/"/g, "&quot;") + '">Open in Claude</a>' +
+        "<p>If nothing happens, use the way under Nothing opened? below.</p>";
+    }
+    box.innerHTML = html;
+  }
+  var byhand = document.querySelector("details[data-byhand]");
+  if (byhand && live) byhand.open = false;
+
+  // One step at a time. Without this script every step shows, since only the class it sets hides them.
+  if (!count || !main) return;
+  var top = document.getElementById("steptop");
+  var bar = document.getElementById("stepper");
+  var where = top.querySelector(".where");
+  var all = top.querySelector('[data-go="all"]');
+  var opened = top.querySelector(".opened");
+  var back = bar.querySelector('[data-go="back"]');
+  var next = bar.querySelector('[data-go="next"]');
+  var last = bar.querySelector(".last");
+  var parts = Array.prototype.slice.call(document.querySelectorAll("details[data-part]"));
+  var key = "job-search-kit.step:" + folder;
+  function load() { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
+  function save(v) { try { window.localStorage.setItem(key, String(v)); } catch (e) { /* the page works without it */ } }
+
+  var stored = load();
+  var current = startStep(stored, placed, count);
+  var showAll = stored === "all";
+  var folded = null;
+
+  function show(n, scroll) {
+    current = Math.max(1, Math.min(count, n));
+    cards.forEach(function (c) { c.classList.toggle("current", c === card(current)); });
+    main.classList.toggle("one-step", !showAll);
+    // The parts after the steps fold while one step shows, so the step ends the page, and unfold with Show all steps.
+    if (folded !== !showAll) {
+      folded = !showAll;
+      parts.forEach(function (d) { d.open = !folded; });
+    }
+    all.checked = showAll;
+    cards[0].parentNode.insertBefore(top, cards[0]);
+    top.hidden = false;
+    where.textContent = showAll ? "All " + count + " steps" : "Step " + current + " of " + count;
+    bar.hidden = showAll;
+    if (!showAll) {
+      card(current).insertAdjacentElement("afterend", bar);
+      back.hidden = current === 1;
+      next.hidden = current === count;
+      last.hidden = current !== count;
+    }
+    save(showAll ? "all" : current);
+    if (scroll && top.scrollIntoView) top.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+  function move(n) { opened.hidden = true; show(n, true); }
+  back.addEventListener("click", function () { move(current - 1); });
+  next.addEventListener("click", function () { move(current + 1); });
+  all.addEventListener("change", function () { showAll = all.checked; opened.hidden = true; show(current, false); });
+
+  // A link to a step, such as The four steps at the top, opens that step, and a link to a part unfolds it. The address
+  // keeps no #, so the same link works when pressed again and a page opened again keeps its step.
+  function go(id) {
+    var target = id ? document.getElementById(id) : null;
+    if (!target) return false;
+    if (target.hasAttribute("data-step")) {
+      if (showAll) return false;
+      move(parseInt(target.getAttribute("data-step"), 10));
+      return true;
+    }
+    var part = target.querySelector("details[data-part]");
+    if (part) part.open = true;
+    return false;
+  }
+  function drop() {
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* the address keeps it */ }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('a[href^="#"]'), function (a) {
+    a.addEventListener("click", function (e) {
+      if (go(decodeURIComponent(a.getAttribute("href").slice(1)))) e.preventDefault();
+    });
+  });
+  window.addEventListener("hashchange", function () {
+    if (location.hash) { go(decodeURIComponent(location.hash.slice(1))); drop(); }
+  });
+
+  show(current, false);
+  // A # in the address counts only when no step is kept, so an old one never moves a friend back.
+  var hashed = location.hash && stored === null ? go(decodeURIComponent(location.hash.slice(1))) : false;
+  if (location.hash) drop();
+  if (!hashed && !showAll && current !== 1) {
+    // Opened on a later step: say why when the kit's place put it there, and bring the step into view.
+    opened.hidden = !(placed && current === 3);
+    if (top.scrollIntoView) top.scrollIntoView({ block: "start" });
+  }
+})();
+</script>
+</body>
+</html>

@@ -3,3 +3,5 @@
 # A done or refused item leaves this file, so it leaves the page. Git keeps what it was.
 #
 # Fields: id (i and two or three digits), part (an id in config/parts.toml), title, gains, test, source, added.
+# waits is optional: what the improvement waits on, in one or two plain sentences. It shows under Not done yet on
+# Claude's work, beside Do this improvement.

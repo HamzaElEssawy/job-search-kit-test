@@ -3,9 +3,11 @@
 /setup writes this file from the candidate's lanes, places and titles. `/scrape` reads it. The board sweep (`scripts/find.py run`) reads the same titles and places from `[find]` in `config/controls.toml`.
 
 ## Search Sites
-- LinkedIn Jobs (signed in, in the candidate's Chrome)
+- LinkedIn Jobs: a board the candidate signs in to, in the candidate's Chrome
 - The public ATS boards in `config/boards/` (no sign-in, `scripts/find.py run`)
 - TBD - ask: any local job board the candidate uses
+
+A press only reads. Look on every channel, on the candidate's control page, reads their LinkedIn saved list and each board above that is a board the candidate signs in to, in their Chrome, and runs the web search of this file. It never changes a saved search, a saved location or a saved filter on any site. When a board cannot search a place without saving it, that slice is left out, and the press's closing line names it.
 
 ## Regions
 - TBD - ask, in priority order

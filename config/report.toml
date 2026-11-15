@@ -1,0 +1,4 @@
+# Where a problem report goes: the person who made this kit. Written when the kit was made, never by hand.
+# Read by scripts/report.py. An empty to means the report is sent another way, by the person.
+made = "2026-11-15"
+to = "info@hamzaelessawy.com"

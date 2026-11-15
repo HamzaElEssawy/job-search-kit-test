@@ -4,99 +4,48 @@
 # A tick you save on the page waits as changes/setup.<id>. The next session checks the step is done, then
 # removes the card. python3 scripts/control_page.py build puts the cards on the page.
 #
-# The steps before the page (the app, the folder, the CV, setup itself) are in README.md, since the page
+# The four steps before the page (the app, the folder, the CV, opening it in Claude) are in README.md, since the page
 # exists only after setup. A card's words are for the candidate: plain words, no file path, no switch.
 #
 # Fields
 #   id     letters, digits and dashes. It keys your done mark on the page, so it never changes.
-#          A timer's card is <job>-task, the id the press Make the timer removes.
+#          A timer's card is <job>-task, the id the press Set it up for me removes. There is one timer, the one that
+#          runs your presses: Mark no response, Find roles and Weekly read ride on its runs, so none of them has a
+#          card for a timer or a model of its own.
 #   title  what the step is, in a few words.
 #   gives  what it gives you.
 #   need   "needed", "optional" or "later".
 #   where  where you do it: the Claude app, or Chrome.
 #   text   the exact text to copy, nothing else, or a link to open. Or job, a job in scripts/run_job.py: its card gets the
-#          press Make the timer, which a session in the Claude app makes.
+#          press Set it up for me, which a chat in the Claude app makes. Or switch, the name of a switch in the app's own
+#          settings: the card shows the name to turn on, never a copy button. A model_of card has none of the three:
+#          its words name what to open.
+#   serves a job in scripts/run_job.py whose timer the step helps. The card shows only once that timer is made.
+#   model_of  a job in scripts/run_job.py whose timer's model the step sets. The card shows only once that timer is
+#          made and its newest run names another model than the one its task sentence asks, so it says why once.
 #   note   one more line, when it helps.
+#   press  in place of text: an action of config/actions.toml. The card shows it as a button by the action's own name,
+#          with the box of the setting it needs first, so nothing is typed in a chat.
 #   added  the date the card was added.
 
 [[step]]
-id = "sweep-task"
-title = "A daily tidy of your applications"
-gives = "Applications with no news for a month move to No response by themselves, so your lists stay true."
-need = "optional"
-where = "the Claude app"
-job = "sweep"
-note = "It runs while the Claude app is open and your computer is awake."
-added = "2026-11-05"
-
-[[step]]
-id = "sweep-model"
-title = "Run the daily tidy on Haiku"
-gives = "It uses far less of your Claude usage. The Claude app may make a timer on its largest model at its highest effort, which this job does not need."
-need = "later"
-where = "the Claude app"
-text = "job-search-sweep"
-note = "Once this timer is made: in the Code tab, open Scheduled in the sidebar, or under More. Open the task named below, press the pencil, and pick Haiku in the model menu of its instructions box. Then tick this card."
-added = "2026-11-05"
-
-[[step]]
-id = "find-task"
-title = "New roles each morning"
-gives = "New roles from the public job boards wait for you each morning, picked by your titles and places."
-need = "optional"
-where = "the Claude app"
-job = "find"
-note = "It runs while the Claude app is open and your computer is awake."
-added = "2026-11-05"
-
-[[step]]
-id = "find-model"
-title = "Run the morning search for new roles on Haiku"
-gives = "It uses far less of your Claude usage. The Claude app may make a timer on its largest model at its highest effort, which this job does not need."
-need = "later"
-where = "the Claude app"
-text = "job-search-find"
-note = "Once this timer is made: in the Code tab, open Scheduled in the sidebar, or under More. Open the task named below, press the pencil, and pick Haiku in the model menu of its instructions box. Then tick this card."
-added = "2026-11-05"
-
-[[step]]
 id = "pickup-task"
-title = "Run your presses without opening a session"
-gives = "What you press on this page runs every few hours by itself, without you opening the folder."
+title = "Make the press timer"
+gives = "What you press on this page runs by itself, twice a day or every 3 hours as you choose, without you opening the folder. Its first run each day also runs the agents Mark no response and Find roles, and on Mondays Weekly read, each one that is on."
 need = "optional"
 where = "the Claude app"
 job = "pickup"
-note = "It runs while the Claude app is open and your computer is awake. Anything that needs Chrome still waits for a session you open."
+note = "Each run uses some of your plan. A short Claude run when nothing waits. A run that carries a press, Read my mail or the weekly read lasts as long as that work. It runs while the Claude app is open and your computer is awake. Anything that needs Chrome still waits for a chat you open."
 added = "2026-11-05"
 
 [[step]]
 id = "pickup-model"
-title = "Run the timer that runs your presses on Sonnet"
-gives = "It uses far less of your Claude usage. The Claude app may make a timer on its largest model at its highest effort, which this job does not need."
+title = "Run the press timer on Sonnet"
+gives = "Opus uses more of your limit than Sonnet, and Anthropic's help page advises Sonnet for most work. How much more is not published for Pro. Your own chats share that limit, so Sonnet, the middle Claude model, leaves more of it for them."
 need = "later"
 where = "the Claude app"
-text = "job-search-pickup"
-note = "Once this timer is made: in the Code tab, open Scheduled in the sidebar, or under More. Open the task named below, press the pencil, and pick Sonnet in the model menu of its instructions box. Then tick this card."
-added = "2026-11-05"
-
-[[step]]
-id = "diagnose-task"
-title = "A weekly look at what works"
-gives = "Each Monday, what is working and what is not in your applications, your writing and your personalisation, on the Insights tab. Then advice about you, on Home and your Profile tab."
-need = "optional"
-where = "the Claude app"
-job = "diagnose"
-note = "It runs while the Claude app is open and your computer is awake."
-added = "2026-11-05"
-
-[[step]]
-id = "diagnose-model"
-title = "Run the weekly look on Sonnet"
-gives = "It uses far less of your Claude usage. The Claude app may make a timer on its largest model at its highest effort, which this job does not need."
-need = "later"
-where = "the Claude app"
-text = "job-search-diagnose"
-note = "Once this timer is made: in the Code tab, open Scheduled in the sidebar, or under More. Open the task named below, press the pencil, and pick Sonnet in the model menu of its instructions box. Then tick this card."
+model_of = "pickup"
+note = "This card shows because the last run of your press timer named another model than Sonnet: the app did not take the model it was asked to make the timer with. In the Code tab, open Scheduled in the sidebar, or under More. Open the task job-search-pickup, press the pencil, and pick Sonnet in the model menu of its instructions box. Then tick this card."
 added = "2026-11-05"
 
 [[step]]
@@ -105,10 +54,12 @@ title = "Read the replies in your Gmail"
 gives = "Rejections, interview invitations and receipts land in your lists by themselves. Claude only reads your mail. It never sends, drafts or deletes."
 need = "optional"
 where = "the Claude app"
-text = "Read my replies"
-note = "Press the + next to the message box, then Add connectors, Gmail and Connect, and sign in to Google. Then open this folder in the Claude app and type the line below. Claude asks which address the replies come to."
+press = "replies-read"
+note = "1. Link Gmail in the Claude app, not on this page: press the + next to the app's message box, then Add connectors, Gmail and Connect, and sign in to Google. 2. Write the address your applications go to in the box below. 3. Press Read my mail now."
 added = "2026-11-05"
 
+# Each agent with a press that needs Chrome lists this card as its step while it is open, and Send in Chrome reads Needs
+# setup until it is done. scripts/map_work.py names its id, so the id never changes.
 [[step]]
 id = "chrome-forms"
 title = "Let Claude fill application forms"
@@ -116,5 +67,16 @@ gives = "Claude fills a form you approve in your own Chrome, signed in as you, a
 need = "optional"
 where = "Chrome"
 text = "https://claude.com/claude-in-chrome"
-note = "Open the page below in Chrome and press Add to Chrome. Then open the extension and sign in with the same Claude account as the app. No Chrome yet? Get it first from google.com/chrome."
+note = "Open the page below in Chrome and press Add to Chrome. Then open the extension, sign in with the same Claude account as the app, and allow the job sites it asks for. It works in Google Chrome only, not in Edge. No Chrome yet? Get it first from google.com/chrome."
 added = "2026-11-05"
+
+[[step]]
+id = "keep-awake"
+title = "Keep computer awake"
+gives = "The press timer keeps running while your computer would otherwise sleep, so fewer of its runs are missed."
+need = "optional"
+where = "the Claude app"
+switch = "Keep computer awake"
+serves = "pickup"
+note = "In the Claude app, open Settings, then Desktop app, and turn on the switch named below. In some versions it sits under This computer, then System. On a Mac, closing a laptop still puts it to sleep, so leave it open at the hours the press timer runs. On Windows and Linux, timers have not been tried with this kit yet: if a run is still missed, press the same job on your page. If your computer stays awake at the hours it runs, with the app open, there is nothing to do: tick this card."
+added = "2026-11-14"

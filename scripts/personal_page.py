@@ -24,6 +24,12 @@ build() is the whole Profile tab, which the page loads from profile.json beside 
 names each item's title and home, and waiting() reads the changes he saved, for the Apply steps in
 the docstring of scripts/control_page.py.
 
+A line that opens on TBD, the mark a starter kit writes for a fact not on record yet (controls.unset), reads
+Not filled in yet with what it asks for in plain words, and its item carries open, so the page's box says Fill this
+in. Such a line is not one of the open facts: those are the facts a form waited on, and the count is theirs. The
+role the canon template gives as an example, its title and company still in angle brackets, is no role. At the end
+of the build each line he reads goes through the plain steps of the page (page_words.plain), as the page shows it.
+
 A source that is not there gives an empty section, which the page shows as Nothing here yet, so a
 new person's page builds before their profile is full. The sources only his repo holds, the retro
 files, his salary card and his LinkedIn card, give nothing when they are absent.
@@ -39,6 +45,21 @@ recorded with --gone, so it stops waiting.
 
 A change waits until profile/page_changes.toml holds its at, so a newer save on an applied item
 waits again. Nothing is written back to the page's database.
+
+Two boxes write their home with no chat, a timer run too, since neither needs judgement (write_own, which the Apply
+steps run), and each is recorded at once. A new story of Facts and stories goes in profile/stories.md as a story of its
+own under Added on the page, in the file's own form, and a CV or a letter tells it once canon holds it. A writing sample
+goes in profile/own_words.md as he typed it, with the next number and the count in its head, under Typed on the page, a
+section at the end of the file, so the numbers keep the file's order and none moves (a review cites an excerpt by its
+number). A kit's file numbers nothing, so there it goes at the end of Typed, in that file's own form. The page reads
+back what he typed whatever marks it holds: only a comment on lines of its own is a template's example, and his words
+are never one, since each story or sample starts its own line with its own mark (COMMENT).
+One save holds one story or one sample, and a newer save on the box before a run
+replaces it, so the box offers Change while one waits. A CV header of Where you stand, one per preset of config/me.toml
+[cv.presets], has a box too, but canon's Contact and geo presets hold the same table, so a change on one waits for his
+yes in a chat, which writes both in one commit. His name and contacts live in canon and in config/me.toml [owner], so
+their home names both, and a change on them waits for his yes in a chat in the same way, with the files apply.md Step 4
+names.
 """
 import datetime as dt
 import functools
@@ -56,6 +77,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import controls  # noqa: E402
 import map_controls  # noqa: E402
+import page_words  # noqa: E402
 from control_page import PAGE_URL  # noqa: E402,F401  the Profile tab's page
 SKILL = ROOT / ".claude" / "skills" / "job-application-assistant"
 CANON = SKILL / "01-candidate-profile.md"
@@ -70,6 +92,8 @@ INTERVIEWS = ROOT / "documents" / "interviews"
 APPLICATIONS = ROOT / "documents" / "applications"
 EYES = ROOT / "config" / "eyes.toml"
 OPEN_FACTS = ROOT / "profile" / "open_facts.toml"
+ME = ROOT / "config" / "me.toml"  # the CV headers, [cv.presets]
+WORDS = ROOT / "profile" / "own_words.md"  # the writing samples
 CHANGES = "changes"
 CHOICES = {"words", "true", "false", "fixed", "keep"}
 ITEM_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,120}$")
@@ -191,10 +215,56 @@ def sentences(text):
     return [p.strip() for p in parts if p.strip()]
 
 
+NOT_FILLED = "Not filled in yet"
+
+
+def _sentence(text):
+    """text as a sentence of its own: a capital first and a stop at its end."""
+    t = str(text).strip()
+    if not t:
+        return ""
+    t = t[0].upper() + t[1:]
+    return t if t.endswith((".", "!", "?")) else t + "."
+
+
+def unfilled(text):
+    """(True, the line as he reads it) for a line his profile does not hold yet: empty, or opening on TBD, the mark a
+    starter kit writes (controls.unset, the one rule of a value not set). It reads Not filled in yet, and what the line
+    asks for follows in plain words: TBD - ask (city, country) reads Not filled in yet. City, country. Any other line
+    comes back as (False, the line)."""
+    s = "" if text is None else str(text)
+    if not controls.unset(s):
+        return False, s
+    rest = controls.TBD.sub("", s, count=1).strip() if s.strip() else ""
+    hint = re.match(r"\(([^()]*)\)\.?\s*(.*)$", rest, re.S)
+    if hint:  # a hint in brackets reads as a sentence of its own
+        out = " ".join(x for x in (NOT_FILLED + ".", _sentence(hint.group(1)), _sentence(hint.group(2))) if x)
+    elif rest.startswith(","):
+        out = _sentence(NOT_FILLED + rest)
+    elif rest[:1] in (".", ":"):
+        out = " ".join(x for x in (NOT_FILLED + ".", _sentence(rest[1:])) if x)
+    else:
+        out = " ".join(x for x in (NOT_FILLED + ".", _sentence(rest)) if x)
+    return True, out
+
+
+def unfilled_lines(lines):
+    """(open, lines) for an item of several lines: each line that is not on record reads Not filled in yet, and the item
+    is open while one does. An item with no line at all is not on record either."""
+    got = [unfilled(x) for x in lines] or [unfilled("")]
+    return any(o for o, _ in got), [t for _, t in got]
+
+
 # ---------- sections ----------
 
-STAND_KEYS = ["Physical base", "Status", "Availability", "Constraints", "Languages", "Email", "Website",
-              "LinkedIn", "Phones", "Nationality"]
+# Where you live and Limits on where you work are the keys a newer kit's facts file ships, in plain words. His facts and
+# an older kit's keep Physical base and Constraints, so both are read (newcomer-7 of the check before the merge of T27
+# session 5).
+STAND_KEYS = ["Physical base", "Where you live", "Status", "Availability", "Constraints", "Limits on where you work", "Languages",
+              "Name", "Email", "Website", "LinkedIn", "Phones", "Nationality"]
+# The lines config/me.toml [owner] holds too, for every CV, letter and form: a change waits for his yes in a chat, which
+# writes both homes and the files apply.md Step 4 names in one commit.
+CONTACT_KEYS = {"Name", "Email", "Website", "LinkedIn", "Phones"}
 
 
 def stands(canon, roles):
@@ -207,8 +277,9 @@ def stands(canon, roles):
     items = []
     for k in STAND_KEYS:
         if k in got:
-            items.append({"id": "stand-" + slug(k), "title": k, "text": plain(got[k]),
-                          "home": "01-candidate-profile.md, Identity"})
+            open_, text = unfilled(got[k])
+            items.append({"id": "stand-" + slug(k), "title": k, "text": text if open_ else plain(got[k]), "open": open_,
+                          "home": "01-candidate-profile.md, Identity" + (", and config/me.toml [owner]" if k in CONTACT_KEYS else "")})
     # The first degree of canon's Education table, the one in progress or the latest, titled by its name
     # before the first comma. A row still "TBD - ask" is not a degree yet.
     edu = optional(lambda: section(canon, "Education"))
@@ -216,8 +287,43 @@ def stands(canon, roles):
     if degree:
         title = degree[0].split(",")[0].strip()
         items.append({"id": "stand-" + slug(title), "title": title, "text": f"{degree[0]}. {degree[1]}. {degree[2]}. {degree[3]}",
-                      "home": "01-candidate-profile.md, Education"})
-    return {"items": items, "counts": counts(roles)}
+                      "open": False, "home": "01-candidate-profile.md, Education"})
+    return {"items": items, "counts": counts(roles), "headers": headers()}
+
+
+def presets_of(me):
+    """{name: [place, phone]} of [cv.presets] in a parsed config/me.toml, each a list of two texts."""
+    got = (me.get("cv") or {}).get("presets") or {}
+    return {k: [str(v[0]), str(v[1])] for k, v in got.items() if isinstance(v, list) and len(v) == 2}
+
+
+def preset_word(name):
+    """A preset's name as his page says it: Europe for EU, and a name of its own as it is."""
+    from page_model import PRESET_WORDS
+    return PRESET_WORDS.get(name.upper()) or (name.title() if len(name) > 3 else name)
+
+
+def header_ids(presets):
+    """{item id: preset name}, cv-<name>, unique even for two names one slug gives."""
+    seen = set()
+    return {unique("cv-" + slug(n), seen): n for n in presets}
+
+
+def headers():
+    """One item per CV header in config/me.toml [cv.presets]: the place and the phone a CV shows at its top, by where
+    the role is. Canon's Contact and geo presets hold the same table, so the home names both, and his words in its box
+    wait for his yes in a chat, which changes both. No file gives none."""
+    items = []
+    presets = presets_of(load_toml(ME) if ME.exists() else {})
+    for item_id, name in header_ids(presets).items():
+        place, phone = presets[name]
+        gap = [controls.unset(place), controls.unset(phone)]
+        open_ = any(gap)
+        text = (f"{NOT_FILLED}. The place and the phone at the top of your CV." if all(gap) else
+                " ".join(f"{w} not filled in yet." if g else _sentence(v) for w, g, v in (("Place", gap[0], place), ("Phone", gap[1], phone))))
+        items.append({"id": item_id, "title": f"CV header, {preset_word(name)}", "text": text, "open": open_,
+                      "home": f"01-candidate-profile.md, Contact and geo presets, and config/me.toml [cv.presets] {name}"})
+    return items
 
 
 def counts(roles):
@@ -287,7 +393,8 @@ def answers(submit):
         k, v = label_of(b[0])
         if not k:
             continue
-        items.append({"id": "ans-" + slug(k), "title": k, "lines": [no_codes(x) for x in sentences(v)],
+        open_, lines = unfilled_lines([no_codes(x) for x in sentences(v)])
+        items.append({"id": "ans-" + slug(k), "title": k, "lines": lines, "open": open_,
                       "home": f"08-submit.md answer bank, {k}"})
     return {"items": items}
 
@@ -383,13 +490,15 @@ def salary(canon, submit, eyes):
     for b in bullets(comp):
         k, v = label_of(b[0])
         title = k or "Rule"
-        items.append({"id": unique("sal-" + slug(title), seen), "title": title, "text": v,
+        open_, text = unfilled(v)
+        items.append({"id": unique("sal-" + slug(title), seen), "title": title, "text": text, "open": open_,
                       "home": "01-candidate-profile.md, Compensation"})
     bank = optional(lambda: section(submit, "Answer bank by question type"))
     for b in bullets(bank):
         k, v = label_of(b[0])
         if k == "Salary":
-            items.append({"id": "sal-form-rule", "title": "How forms get it", "lines": [no_codes(x) for x in sentences(v)],
+            open_, lines = unfilled_lines([no_codes(x) for x in sentences(v)])
+            items.append({"id": "sal-form-rule", "title": "How forms get it", "lines": lines, "open": open_,
                           "home": "08-submit.md answer bank, Salary"})
     card = next((c for c in eyes if c["id"] == "e20"), None)
     figures = []
@@ -406,6 +515,19 @@ def salary(canon, submit, eyes):
 
 
 ROLE_HEAD = re.compile(r"^### (.+)$")
+EXAMPLE_ROLE = re.compile(r"<[A-Z][^<>]*>")  # the template's example role: <Title> - <Company> (<Mon YYYY> to ...)
+
+
+def role_facts(bullets_of):
+    """(open, facts) for the bullets of a role: each fact not on record reads Not filled in yet, and the role is open
+    while one does."""
+    facts = []
+    for b in bullets_of:
+        text = b[0]
+        core = text.startswith("(core)")
+        open_, text = unfilled(re.sub(r"^\((core|optional)[^)]*\)\s*", "", text))
+        facts.append({"text": text, "core": core, "more": b[1:], "open": open_})
+    return any(f.pop("open") for f in list(facts)) if facts else False, facts
 
 
 def roles_of(canon):
@@ -420,31 +542,33 @@ def roles_of(canon):
             cur["lines"].append(line)
     items, seen = [], set()
     for r in out:
+        if EXAMPLE_ROLE.search(r["head"]):
+            continue
         body = "\n".join(r["lines"]).strip()
         lead = [ln for ln in body.splitlines() if ln.strip() and not ln.startswith("- ") and not ln.startswith("  ")]
-        facts = []
-        for b in bullets(body):
-            text = b[0]
-            core = text.startswith("(core)")
-            text = re.sub(r"^\((core|optional)[^)]*\)\s*", "", text)
-            facts.append({"text": text, "core": core, "more": b[1:]})
+        open_, facts = role_facts(bullets(body))
         # two roles at one company (a promotion) share a slug, so the second is role-<company>-2
         items.append({"id": unique("role-" + slug(r["head"].split(" - ")[-1].split("(")[0]), seen), "title": r["head"],
-                      "lead": " ".join(lead), "facts": facts, "home": f"01-candidate-profile.md, {r['head']}"})
+                      "lead": " ".join(lead), "facts": facts, "open": open_, "home": f"01-candidate-profile.md, {r['head']}"})
     comm = optional(lambda: section(canon, "Community and Independent Projects"))
-    facts = [{"text": b[0], "core": False, "more": b[1:]} for b in bullets(comm)]
+    open_, facts = role_facts(bullets(comm))
+    for f in facts:
+        f["core"] = False
     if facts:
         items.append({"id": "role-community", "title": "Community and independent projects", "lead": "", "facts": facts,
-                      "home": "01-candidate-profile.md, Community and Independent Projects"})
+                      "open": open_, "home": "01-candidate-profile.md, Community and Independent Projects"})
     return items
 
 
 STORY = re.compile(r"^\*\*(.+?)\*\*\s*(.*)$", re.S)
+# A template's example: a comment that opens a line and closes one, as a kit's file writes it. A story or a sample he
+# saved opens its line with its own mark (**, > or its number), so a comment mark inside his words stays his words.
+COMMENT = re.compile(r"^[ \t]*<!--.*?-->[ \t]*$", re.M | re.S)
 
 
 def stories_of(md):
-    out, group = [], ""
-    for block in re.split(r"\n\s*\n", md):
+    out, group, seen = [], "", set()
+    for block in re.split(r"\n\s*\n", COMMENT.sub("", md)):
         block = block.strip()
         if block.startswith("## "):
             group = block[3:].splitlines()[0].strip()
@@ -461,8 +585,8 @@ def stories_of(md):
         if "\nSource:" in rest:
             quote, source = rest.split("\nSource:", 1)
         pats = re.findall(r'\("([^"]+)"\)', source)
-        out.append({"id": "story-" + slug(group + " " + title, 70), "group": group, "title": title,
-                    "quote": quote.strip(), "source": "Source:" + source.strip() if source else "",
+        out.append({"id": unique("story-" + slug(group + " " + title, 70), seen), "group": group, "title": title,
+                    "quote": quote.strip(), "source": "Source: " + source.strip() if source.strip() else "",
                     "patterns": pats, "home": "profile/stories.md"})
     return out
 
@@ -492,7 +616,33 @@ def claims_of(evidence):
 def facts(canon):
     evidence = json.loads(read(EVIDENCE)) if EVIDENCE.exists() else []
     return {"roles": roles_of(canon), "stories": stories_of(read(STORIES)) if STORIES.exists() else [], "claims": claims_of(evidence),
-            "claims_from": "the evidence check of 29 Oct on his own words" if evidence else ""}
+            "claims_from": "the evidence check of 29 Oct on his own words" if evidence else "", "adds": adds()}
+
+
+ADDED = "Added on the page"  # the group of profile/stories.md that holds the stories he adds on the Profile tab
+NUMBERED = re.compile(r"^(\d+)\. \*\*(?:Typed|Spoken), ", re.M)  # an excerpt of profile/own_words.md
+# The section at the end of profile/own_words.md that holds the samples he types on the Profile tab, numbered on from
+# the last excerpt, so no number he has moves and the numbers keep the file's order
+TYPED_HERE = "Typed on the page"
+STORY_SAY = ("A story you tell, in your own words. It joins your stories as you wrote it. A CV or a letter tells it once your "
+             "facts hold it too.")
+SAMPLE_SAY = ("A few lines you wrote yourself, as you typed them. Claude reads them for how you sound and never copies them. "
+              "Leave out other people's names, salary figures and health or family details.")
+
+
+def samples(text):
+    """How many writing samples a file holds: its numbered excerpts, or in a kit's form each quote line outside a comment."""
+    return len(NUMBERED.findall(text)) or len(re.findall(r"^> \S", COMMENT.sub("", text), re.M))
+
+
+def adds():
+    """The two boxes of Facts and stories that add to a file, a new story and a writing sample. His words in them are
+    written there with no chat (story_write, sample_write)."""
+    text = read(WORDS) if WORDS.exists() else ""
+    n = samples(text)
+    return [{"id": "add-story", "title": "A new story", "text": STORY_SAY, "open": False, "home": f"profile/stories.md, {ADDED}"},
+            {"id": "add-sample", "title": "Writing samples", "text": f"{n} on record. {SAMPLE_SAY}" if n else f"None on record yet. {SAMPLE_SAY}",
+             "open": False, "home": f"profile/own_words.md, {TYPED_HERE if NUMBERED.search(text) else 'Typed'}"}]
 
 
 def table_rows(text):
@@ -511,7 +661,7 @@ def is_prep(name):
 
 
 def squash(s):
-    """A name with only its letters and digits, so Moody's, moodys and Yields.io, yieldsio read alike."""
+    """A name with only its letters and digits, so O'Neil's, oneils and Acme.io, acmeio read alike."""
     return re.sub(r"[^a-z0-9]", "", str(s).lower())
 
 
@@ -579,11 +729,11 @@ def rooms(roles):
         company = str(r.get("company") or "")
         own = own_folder(r, outreach_of(r))
         folders = [own] if own else []
-        base = re.sub(r"^the\s+", "", company.split("(")[0].strip(), flags=re.I)  # The LEGO Group reads LEGO Group
+        base = re.sub(r"^the\s+", "", company.split("(")[0].strip(), flags=re.I)  # The Acme Group reads Acme Group
         name, first = squash(base), squash(base.split(" ")[0])
         if not folders and name and APPLICATIONS.is_dir():
             if taken is None:
-                # each row's folder, found as a room's own is, its outreach file included (Bain 386 is named only there)
+                # each row's folder, found as a room's own is, its outreach file included (a row may be named only there)
                 taken = {f: str(x.get("id")) for x in roles for f in [own_folder(x, outreach_of(x))] if f}
             # a room with no folder of its own takes the folders named for its company that no other row owns
             folders = [d for d in sorted(APPLICATIONS.iterdir()) if d.is_dir() and taken.get(d, str(r.get("id"))) == str(r.get("id"))
@@ -771,6 +921,26 @@ def build(roles=None):
     mark_past(page["stands"]["items"] + page["answers"]["items"], today)
     for st in page["facts"]["stories"]:
         st.pop("patterns", None)
+    return as_read(page, today)
+
+
+def as_read(page, today=None):
+    """The lines he reads on the tab through the plain steps of the page (page_words.plain), as its P.reword.plain shows
+    them: a file in code marks reads as its plain name, a date as the page writes one, and a bare code leaves. The
+    sections the page draws through those steps only, so a text he pastes, such as a change to his LinkedIn, stays as
+    written."""
+    say = lambda t: page_words.plain(t, today=today) if isinstance(t, str) else t
+    for it in page["stands"]["items"] + page["stands"]["headers"] + page["facts"]["adds"] + page["salary"]["items"] + page["salary"]["figures"]:
+        if "text" in it:
+            it["text"] = say(it["text"])
+        if "lines" in it:
+            it["lines"] = [say(x) for x in it["lines"]]
+    for it in page["answers"]["items"] + page["open"]["items"]:
+        it["lines"] = [say(x) for x in it["lines"]]
+    for r in page["facts"]["roles"]:
+        r["lead"] = say(r["lead"])
+        for f in r["facts"]:
+            f["text"], f["more"] = say(f["text"]), [say(x) for x in f["more"]]
     return page
 
 
@@ -786,6 +956,8 @@ def items_index(page):
     for k in ("stands", "answers", "open"):
         for it in (page.get(k) or {}).get("items", []):
             add(it)
+    for it in (page.get("stands") or {}).get("headers", []) + (page.get("facts") or {}).get("adds", []):
+        add(it)
     for it in page["salary"]["items"]:
         add(it)
     for it in page["salary"]["figures"]:
@@ -848,6 +1020,114 @@ def toml_str(s):
     return json.dumps(str(s), ensure_ascii=False)
 
 
+def record_change(item_id, at, note):
+    """Log one change as applied in profile/page_changes.toml. False when that at is there already."""
+    if any(c.get("at") == at for c in applied().get(item_id, [])):
+        return False
+    if not APPLIED.exists():
+        APPLIED.write_text(HEADER, encoding="utf-8")
+    entry = (f"\n[[change]]\nid = {toml_str(item_id)}\nat = {toml_str(at)}\n"
+             f"applied_on = {toml_str(dt.date.today().isoformat())}\nnote = {toml_str(note)}\n")
+    with open(APPLIED, "a", encoding="utf-8") as f:
+        f.write(entry)
+    load_toml(APPLIED)
+    return True
+
+
+# ---------- the boxes that write their home with no chat ----------
+
+def _left(line, home=""):
+    return {"done": False, "line": line, "files": [], "home": home}
+
+
+def _after(text, heading, entry):
+    """text with entry at the end of the section under heading, before the next heading of its level, or at the end."""
+    m = re.search(rf"(?m)^{re.escape(heading)}[ \t]*$", text)
+    nxt = re.search(r"(?m)^## ", text[m.end():]) if m else None
+    pos = m.end() + nxt.start() if nxt else len(text)
+    rest = text[pos:]
+    return text[:pos].rstrip("\n") + "\n\n" + entry + ("\n" + rest if rest else "")
+
+
+def story_write(words, day):
+    """His story in profile/stories.md as a story of its own, in the file's own form, under Added on the page: the first
+    line is its title when more lines follow, else its first sentence. A title the file holds gets a number."""
+    lines = [x for x in (" ".join(x.replace("**", "").split()) for x in words.splitlines()) if x]
+    if len(lines) > 1 and len(lines[0]) <= 80:
+        title, body = lines[0], " ".join(lines[1:])
+    else:
+        body = " ".join(lines)
+        title = re.split(r"(?<=[.!?])\s", body, maxsplit=1)[0]
+        title = title if len(title) <= 60 else title[:60].rsplit(" ", 1)[0]
+    title = title.strip().rstrip(".:!?,").strip() or "A story"
+    text = read(STORIES) if STORIES.exists() else "# Stories and receipts\n"
+    taken = {s["title"] for s in stories_of(text)}
+    name, n = title, 1
+    while name in taken:
+        n += 1
+        name = f"{title} ({n})"
+    quote = body if body.startswith('"') and body.endswith('"') else f'"{body}"'
+    entry = (f"**{name}.** {quote}\nSource: written on the Profile tab of the control page, {day.day} {day:%b %Y}. Not in your "
+             "facts yet, so a CV or a letter tells it only once 01-candidate-profile.md holds it, after a yes in a chat.\n")
+    head = f"## {ADDED}"
+    if re.search(rf"(?m)^{re.escape(head)}[ \t]*$", text):
+        text = _after(text, head, entry)
+    else:
+        claims = re.search(r"(?m)^## Claims checked", text)
+        block = f"{head}\n\n{entry}\n"
+        text = text[:claims.start()] + block + text[claims.start():] if claims else text.rstrip("\n") + "\n\n" + block.rstrip("\n") + "\n"
+    STORIES.write_text(text, encoding="utf-8")
+    return {"done": True, "line": f"added to profile/stories.md, {ADDED}, as {name}", "files": [STORIES], "home": "",
+            "note": f"Added to your stories as {name}."}
+
+
+def sample_write(words, day):
+    """His sample in profile/own_words.md, as he typed it, each new line marked with a slash. A file of numbered excerpts
+    gets the next number and its count, at the end of Typed on the page, the section at the end of the file it starts
+    when it has none, so every number he has stays on its excerpt and the numbers keep the file's order. A kit's file
+    takes its own form at the end of Typed, a quote with its day."""
+    quote = " / ".join(x.strip() for x in words.splitlines() if x.strip())
+    text = read(WORDS) if WORDS.exists() else "# Your own words\n\n## Typed\n\n## Spoken\n"
+    nums = [int(x) for x in NUMBERED.findall(text)]
+    section = TYPED_HERE if nums else "Typed"
+    if nums:
+        entry = (f"{max(nums) + 1}. **Typed, {day.day} {day:%b %Y}.** Source: `profile/page_changes.toml`, typed on the Profile "
+                 f"tab of the control page.\n   > {quote}\n")
+    else:
+        entry = f'> "{quote}" (typed on the Profile tab, {day.isoformat()})\n'
+    if not re.search(rf"(?m)^## {re.escape(section)}[ \t]*$", text):
+        text = text.rstrip("\n") + f"\n\n## {section}\n"
+    text = _after(text, f"## {section}", entry)
+    if nums:
+        text = re.sub(r"\b\d+ short excerpts\b", f"{len(nums) + 1} short excerpts", text, count=1)
+    WORDS.write_text(text, encoding="utf-8")
+    return {"done": True, "line": f"added to {controls.rel(WORDS)}, {section}", "files": [WORDS], "home": "",
+            "note": "Added to your writing samples."}
+
+
+def write_own(item_id, body):
+    """A new story or a writing sample he saved, written in its home now and recorded as applied, since neither needs
+    judgement. A timer run writes them too. None for any other item, a CV header among them, and for a choice that is not
+    his words. Else {done, line, files, home}: done False leaves it for a session, line says why, and home, when it is set,
+    is the home it waits on there."""
+    words, at = str(body.get("words") or "").strip(), str(body.get("at") or "")
+    if body.get("choice") != "words" or not words:
+        return None
+    if not re.match(r"^\d{4}-\d{2}-\d{2}T", at):
+        return _left("its save holds no time it was saved at")
+    day = dt.date.fromisoformat(at[:10])
+    if item_id == "add-story":
+        got = story_write(words, day)
+    elif item_id == "add-sample":
+        got = sample_write(words, day)
+    else:
+        return None
+    if got and got["done"]:
+        record_change(item_id, at, got.pop("note"))
+        got["files"] = [controls.rel(x) for x in got["files"] + [APPLIED]]
+    return got
+
+
 def cmd_record(args, folder=None):
     gone = args[3:] == ["--gone"]
     if len(args) != 3 + gone:
@@ -862,16 +1142,9 @@ def cmd_record(args, folder=None):
     if not re.match(r"^\d{4}-\d{2}-\d{2}T", at):
         print(f"record: {at!r} is not the at the change was saved with", file=sys.stderr)
         return 1
-    if any(c.get("at") == at for c in applied().get(item_id, [])):
+    if not record_change(item_id, at, note):
         print(f"{item_id} at {at} is already recorded.")
         return 0
-    if not APPLIED.exists():
-        APPLIED.write_text(HEADER, encoding="utf-8")
-    entry = (f"\n[[change]]\nid = {toml_str(item_id)}\nat = {toml_str(at)}\n"
-             f"applied_on = {toml_str(dt.date.today().isoformat())}\nnote = {toml_str(note)}\n")
-    with open(APPLIED, "a", encoding="utf-8") as f:
-        f.write(entry)
-    load_toml(APPLIED)
     print(f"{item_id} recorded as applied. Commit {controls.rel(APPLIED)} with its home file, then build and publish "
           "the control page.")
     return 0

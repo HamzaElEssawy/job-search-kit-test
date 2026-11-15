@@ -1,0 +1,86 @@
+/* s-profile.css: Profile. Only the module's own classes, each under the prefix pf-. Tokens only. */
+
+/* a group of a screen under its own heading: the heading, then its card */
+.pf-h { font-size: var(--heading); margin: var(--gap) 0 0; }
+.pf-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-sm); min-width: 0; }
+.pf-group + .pf-group { margin-top: var(--gap-sm); }
+.pf-group > .pf-h, .pf-q-head > .pf-h { margin: 0; }
+.pf-ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 2px; }
+.pf-fact { display: grid; gap: var(--gap-xs); padding-block: var(--gap-sm); border-top: 1px solid var(--border); min-width: 0; }
+.pf-fact:first-child { border-top: 0; padding-top: 0; }
+.pf-fact p { margin: 0; }
+
+/* the state of a change under what it changes, and the box of Correct this and Reword */
+.pf-state { margin: 0; }
+.pf-box textarea { width: 100%; min-width: 0; resize: vertical; }
+
+/* Where you stand: the path of his search, as on Home, with one grey line of the two counts the path does not hold */
+.pf-search { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-sm); min-width: 0; }
+.pf-search > .cap { margin: 0; }
+/* his facts as rows of one card: the name in a narrow column, the fact, then the quiet words at the right on the fact's first line */
+.pf-rows { gap: 0; padding-block: 0; }
+.pf-rows > .pf-fact:first-child { padding-top: var(--gap-sm); }
+.pf-row { grid-template-columns: 160px minmax(0, 1fr) auto; column-gap: var(--gap); align-items: baseline; }
+.pf-row-name { font-weight: var(--medium); min-width: 0; }
+.pf-row-val { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-sm); min-width: 0; }
+.pf-row-val > p, .pf-row-val > .pf-ul { max-width: 46rem; }
+.pf-row-acts { justify-content: flex-end; flex-wrap: nowrap; margin-right: -6px; }
+/* a quiet word is 32 px tall and the fact's line is shorter, so the row keeps the line's height and the words reach over its padding */
+html:not(.phone) .pf-row-acts > .btn { margin-block: -12px; }
+html:not(.phone) .pf-row { padding-block: 10px; }
+html:not(.phone) .pf-rows > .pf-fact:first-child { padding-top: 10px; }
+/* on a phone: the name and Correct this on one line, the fact, its state and its box under them */
+.phone .pf-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name acts" "val val"; column-gap: var(--gap-sm); row-gap: 0; align-items: center; padding-block: 0 12px; }
+.phone .pf-row > .pf-row-name { grid-area: name; display: flex; align-items: center; min-height: 44px; }
+.phone .pf-row > .pf-row-val { grid-area: val; }
+.phone .pf-row > .pf-row-acts { grid-area: acts; }
+.phone .pf-rows > .pf-fact:first-child { padding-top: 0; }
+/* the foot of a card or a fold that already names the item: its state, then Correct this at the right */
+.pf-foot { margin-top: auto; display: flex; flex-wrap: wrap; gap: var(--gap-xs) var(--gap); align-items: flex-start; justify-content: space-between; min-width: 0; }
+.pf-foot > .btns { margin-left: auto; justify-content: flex-end; }
+
+/* Advice: Write new advice and Ask about my search over the cards. Each card is Home's (s-home.css): here its Why and Hide for good
+   start on the left line of the card. */
+.pf-adv-top { margin-bottom: var(--gap-sm); }
+.pf-adv-top + .how-run { margin: calc(-1 * var(--gap-xs)) 0 var(--gap-sm); }
+.pf-group .hm-adv-foot { margin-left: -6px; }
+/* what came of each card: its title and what became of it, the day at the right */
+.pf-came { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.pf-came-row { display: flex; gap: var(--gap); align-items: baseline; justify-content: space-between; padding-block: var(--gap-sm); border-top: 1px solid var(--border); min-width: 0; }
+.pf-came-row:first-child { border-top: 0; padding-top: 0; }
+.pf-came-row > div { display: grid; gap: 2px; min-width: 0; }
+.pf-came-row p { margin: 0; }
+.pf-came-row > .cap { flex: none; }
+
+/* Form answers: the values to paste, each with Copy */
+.pf-copy .row-title > span { overflow-wrap: anywhere; }
+
+/* Facts to fill in: the head of a card, its one line box with Save, and the foot of a filled one */
+.pf-q p { margin: 0; max-width: 46rem; }
+.pf-q-head { display: flex; flex-wrap: wrap; gap: var(--gap-xs) var(--gap); align-items: baseline; justify-content: space-between; min-width: 0; }
+.pf-abox { display: grid; grid-template-columns: minmax(0, 46rem); gap: var(--gap-sm); justify-content: start; justify-items: start; }
+.pf-abox.pf-short { grid-template-columns: minmax(0, 22rem); }
+.pf-abox input, .pf-abox textarea { width: 100%; min-width: 0; }
+.pf-abox textarea { resize: vertical; }
+.pf-q-foot { display: flex; flex-wrap: wrap; gap: var(--gap-xs) var(--gap); align-items: flex-start; justify-content: space-between; min-width: 0; }
+
+/* Social presence: a row is what is wrong and what it shows today, then under them what to change. A long text to paste keeps a fixed height. */
+.pf-pres { align-items: start; }
+.pf-what { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-sm); min-width: 0; }
+.pf-what p { margin: 0; max-width: 46rem; }
+.pf-paste { max-height: 9rem; overflow: auto; }
+/* Show all starts on the left line of the card over it */
+.pf-all { margin-left: -6px; }
+
+/* Profile holds no list of interviews of its own: its entry leaves the side list, and Where you stand leads to the one list */
+#side .index a[href$="profile/interviews"] { display: none; }
+
+/* on a phone the count sits under the role name */
+.phone details[data-k^="pf-role-"] > summary, .phone details[data-k^="pf-story-"] > summary { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+.phone details[data-k^="pf-role-"] > summary::before, .phone details[data-k^="pf-story-"] > summary::before { margin-top: 0.55em; }
+.phone details[data-k^="pf-role-"] > summary .fold-r, .phone details[data-k^="pf-story-"] > summary .fold-r { grid-column: 2; margin-left: 0; }
+.phone .pf-abox { grid-template-columns: minmax(0, 1fr); }
+/* on a phone a change reads top to bottom: what is wrong, what to change, then its buttons */
+.phone .pf-pres:not(.quiet) > .row-act { grid-column: 1 / -1; order: 2; justify-content: flex-start; }
+.phone .pf-pres > .below { order: 1; }
+.phone .pf-came-row { flex-wrap: wrap; }

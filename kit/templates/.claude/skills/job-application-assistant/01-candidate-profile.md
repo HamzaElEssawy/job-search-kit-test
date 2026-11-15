@@ -8,16 +8,16 @@ Changes only on the candidate's word, each with its date in brackets, for exampl
 
 ## Identity
 - **Name:** TBD - ask
-- **Physical base:** TBD - ask (city, country)
+- **Where you live:** TBD - ask (city, country)
 - **Email:** TBD - ask (the only address on any CV, letter or form)
 - **Website:** TBD - ask, or none
 - **LinkedIn:** TBD - ask
 - **GitHub:** TBD - ask, or none
-- **Phones:** TBD - ask (one per preset below)
-- **Languages:** TBD - ask, each with a level (native, fluent, CEFR A1 to C2)
+- **Phones:** TBD - ask (one for each CV header you use, where you live and remote)
+- **Languages:** TBD - ask, each with a level: native, fluent, or A1 to C2 on the European scale
 - **Nationality:** TBD - ask. Given only when a form asks directly.
 - **Status:** TBD - ask (employed, studying, between roles, independent)
-- **Constraints:** TBD - ask (places, relocation, family, commute)
+- **Limits on where you work:** TBD - ask (places, relocation, family, commute)
 - **Availability:** TBD - ask (from when, notice period)
 
 ### Contact and geo presets (pick by the ROLE's geography)

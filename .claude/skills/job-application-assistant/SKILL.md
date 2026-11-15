@@ -1,8 +1,8 @@
 ---
 name: job-application-assistant
 description: >
-  Index of the candidate's job application files: canon, style law, evaluation, CV and letter templates,
-  interview prep and Chrome submit. Use when judging a job posting, building a CV, letter or
+  Index of the candidate's job application files: the profile, the writing rules, how a role is judged, CV and
+  letter templates, interview prep and Chrome submit. Use when judging a job posting, building a CV, letter or
   outreach message, filling an application form, or preparing for an interview.
 allowed-tools: Read, Glob, Grep, WebFetch, WebSearch, Edit, Write
 framework_version: 1.0.0

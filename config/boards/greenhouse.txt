@@ -19,7 +19,7 @@ inthepocket | In The Pocket
 mozilla | Mozilla
 ncinoinc | nCino
 oura | Oura
-projectaservicesgmbhcokg | A11 (unnamed mobility/payments client)
+projectaservicesgmbhcokg | Projecta Services
 proton | Proton
 rushstreetinteractive | Rush Street Interactive
 scaleai | Scale AI

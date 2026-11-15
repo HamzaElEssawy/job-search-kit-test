@@ -1,0 +1,10 @@
+# The day each timer was made in the Claude app, one line a job, as YYYY-MM-DD. Read by: scripts/run_job.py (made_days)
+# A job with a day here has a Desktop scheduled task of its own. A job that rides on the press timer needs none.
+# Until the press timer has a day, the control page says no timer for it and for every job that rides on it.
+# Written by python3 scripts/run_job.py made <job>, which the press Set it up for me runs once the task is listed.
+# It changes only the job's own line. A new kit has made no timer yet, so the list is empty.
+[made]
+
+# The time each timer was made with, as its switch gave it then. Read by: scripts/run_job.py (made_every)
+# The app holds that time, so the page says it until Set it up for me gives the task a new one.
+[every]

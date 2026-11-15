@@ -1,0 +1,148 @@
+# What a press, a timer or a run uses of your Claude plan, from facts with a date only. Every number the page may
+# show about it is here, each with where it was read and the day it was checked. scripts/usage_facts.py reads this
+# file. A missing file reads as no facts, so the page then says only what each press does by its kind.
+#
+# checked_within_days: a fact checked longer ago than this shows as to be checked, beside its day.
+#
+# Fields of each [[fact]], a fact from Anthropic's own pages
+#   id        letters, digits and dashes, new in this file.
+#   words     the page's sentence, plain.
+#   value     each number the words hold, such as [5.5], and none other. The words hold no other digit.
+#   source    where in the repo the check is written, a path and its lines.
+#   url       the page the check read.
+#   checked   the day it was checked, YYYY-MM-DD.
+#   caveat    optional: what the fact does not cover.
+#
+# [measures] holds the owner's own measures of a run, one dotted id each, with the same fields and no url. The
+# block below its comment Kept home stays in the owner's repo and leaves the starter kit, since a friend has
+# measured nothing yet. The page says a measure's caveat right after its words, so that caveat is short and plain,
+# and it holds no number but its day or one its words hold.
+
+checked_within_days = 30
+
+# The fact check of 12 Nov 2026 (archive/tasks/T23/guide_angles_2026-11-12.json, fact_check items 0, 3, 4, 6, 7, 8,
+# 9, 12 and 14, counted from 0). Each holds as written there on that day.
+
+[[fact]]
+id = "one-limit"
+words = "Your chats in claude.ai, Claude Code and the Claude app all count toward the same usage limit, and your timers run in the Claude app."
+value = []
+source = "archive/tasks/T23/guide_angles_2026-11-12.json lines 1205 to 1208"
+url = "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
+checked = "2026-11-12"
+
+[[fact]]
+id = "no-allowance"
+words = "Anthropic publishes no figure for how much the Pro plan allows, in messages or in hours."
+value = []
+source = "archive/tasks/T23/guide_angles_2026-11-12.json lines 1211 to 1214"
+url = "https://support.claude.com/en/articles/8325606-what-is-the-pro-plan"
+checked = "2026-11-12"
+caveat = "The page names the five-hour window and the weekly limit, with no message, token or hour figure. It covers the Pro plan only."
+
+[[fact]]
+id = "pro-price"
+words = "Pro is $20 a month billed monthly, or $17 a month billed yearly."
+value = [20, 17]
+source = "archive/tasks/T23/guide_angles_2026-11-12.json lines 1187 to 1190"
+url = "https://claude.com/pricing"
+checked = "2026-11-12"
+caveat = "The page shows no date and says prices and plans may change."
+
+[[fact]]
+id = "default-model"
+words = "In Claude Code the default model on Pro is Opus 5.5."
+value = [5.5]
+source = "archive/tasks/T23/guide_angles_2026-11-12.json lines 1223 to 1226"
+url = "https://code.claude.com/docs/en/model-config"
+checked = "2026-11-12"
+caveat = "A default of an organization or a model picked with /model changes it."
+
+[[fact]]
+id = "default-effort"
+words = "Opus 5.5 runs at medium effort by default."
+value = [5.5]
+source = "archive/tasks/T23/guide_angles_2026-11-12.json lines 1229 to 1232"
+url = "https://code.claude.com/docs/en/model-config"
+checked = "2026-11-12"
+
+[[fact]]
+id = "opus-costs-more"
+words = "Opus uses more of your limit than Sonnet, and Anthropic's help page advises Sonnet for most work."
+value = []
+source = "archive/tasks/T23/guide_angles_2026-11-12.json lines 1235 to 1238"
+url = "https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code"
+checked = "2026-11-12"
+caveat = "The article's table covers Enterprise seats and API keys, not Pro, and gives no figure for Pro."
+
+[[fact]]
+id = "turn-resends"
+words = "Every turn of a Claude Code run sends the conversation again, with CLAUDE.md and the files it read."
+value = []
+source = "archive/tasks/T23/guide_angles_2026-11-12.json lines 1241 to 1244"
+url = "https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code"
+checked = "2026-11-12"
+caveat = "Later turns are read from the cache at a lower rate. How a cache read counts against a Pro limit is not published."
+
+[[fact]]
+id = "usage-where"
+words = "Settings, Usage in Claude shows where you stand: one bar for the five-hour window and one for the weekly limit."
+value = []
+source = "archive/tasks/T23/guide_angles_2026-11-12.json lines 1259 to 1262"
+url = "https://support.claude.com/en/articles/9797557-usage-limit-best-practices"
+checked = "2026-11-12"
+
+# Items 2, 10 and 11 of the same fact check, said in the part On the $20 plan of the kit's Start here, each in the line its
+# lead names (scripts/export_kit.py README_FACTS). Their words are the sentences of that line the item holds, word for
+# word, and the build stops when the line no longer says them. The rest of a line says what setup does.
+
+[[fact]]
+id = "limit-reset"
+words = "Two limits you can see: the five-hour one starts with your first message and resets five hours later. The weekly one resets at a fixed time each week."
+value = []
+source = "archive/tasks/T23/guide_angles_2026-11-12.json lines 1199 to 1202"
+url = "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
+checked = "2026-11-12"
+caveat = "The weekly time is the one set for your account."
+
+[[fact]]
+id = "limit-reached"
+words = "Wait until the time Claude names. If you turned on usage credits, Claude goes on at paid rates instead of pausing."
+value = []
+source = "archive/tasks/T23/guide_angles_2026-11-12.json lines 1247 to 1250"
+url = "https://support.claude.com/en/articles/17040437"
+checked = "2026-11-12"
+caveat = "On Pro, Claude may first finish the step in progress, at most once a week. That is still rolling out."
+
+[[fact]]
+id = "paid-extra"
+words = "Paid extra usage: if Claude offers to go on with usage credits or API credits, say no. Both are paid, on top of your plan. Waiting costs nothing."
+value = []
+source = "archive/tasks/T23/guide_angles_2026-11-12.json lines 1253 to 1256"
+url = "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan"
+checked = "2026-11-12"
+caveat = "The page names one more way, a move up to the Max plan."
+
+# Item 14 of the fact check of 12 Nov held two claims, one fact each. timer-fresh keeps that source. timer-open was read
+# again on 14 Nov, when the docs page said a missed run comes when the app opens or the computer wakes, recorded in
+# tasks/T27/fact_check_2026-11-14.json. timer-open is the home of map_work.KEEP_LINE, the line said once under The
+# press timer, and the first card of The system says it. timer-fresh is the one the press timer's uses line adds.
+
+[[fact]]
+id = "timer-open"
+words = "A timer runs only while the Claude app is open and the computer awake."
+value = []
+source = "tasks/T27/fact_check_2026-11-14.json lines 5 to 8"
+url = "https://code.claude.com/docs/en/desktop-scheduled-tasks"
+checked = "2026-11-14"
+caveat = "When the app opens or the computer wakes, it makes one catch-up run, for the latest time it missed in the last seven days."
+
+[[fact]]
+id = "timer-fresh"
+words = "Each run of a timer starts a fresh Claude session."
+value = []
+source = "archive/tasks/T23/guide_angles_2026-11-12.json lines 1271 to 1274"
+url = "https://code.claude.com/docs/en/desktop-scheduled-tasks"
+checked = "2026-11-12"
+
+[measures]

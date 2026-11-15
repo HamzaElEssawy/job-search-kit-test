@@ -55,3 +55,6 @@ private = []
 private_case = []
 # Exact text swapped before anything else: [old, new].
 replace = []
+# Where a problem report from a kit you export goes: your email, or empty for none. Each kit you
+# export carries it, so the person you send it to can send you a report from their own mail app.
+report_to = ""

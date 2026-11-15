@@ -7,7 +7,7 @@ look at the OS themselves. Standard library only, and nothing runs at import.
                                        a shared lock is an exclusive one, since Windows has none. A taken lock
                                        with block=False raises BlockingIOError on every OS
   unlock(f)                            give the lock back
-  day(d), day_time(t)                  "5 Nov" and "5 Nov 08:30", with no 0 before the day on any OS
+  day(d)                               "5 Nov", with no 0 before the day on any OS
   pid_alive(pid)                       whether a process with this pid runs
   parent_pid(pid)                      the pid of its parent, or None when it does not read
   started(pid)                         when it started, as ps -o lstart prints it, or None
@@ -15,6 +15,8 @@ look at the OS themselves. Standard library only, and nothing runs at import.
   replace(src, dst)                    os.replace. On Windows it tries again for about two seconds while
                                        another program, such as Excel, holds dst open, then raises Busy
   kill_tree(p)                         stop a Popen and the processes it started
+  run_limited(argv, timeout, cwd)      run a command with a time limit. At the limit it ends the command and
+                                       every process the command started, then raises TimeoutExpired
   open_path(p)                         open a file in the program the OS picks for it
 
 Usage
@@ -40,6 +42,8 @@ STILL_ACTIVE = 259  # GetExitCodeProcess of a process that runs
 ACCESS_DENIED = 5  # OpenProcess of a process another user runs
 QUERY_LIMITED = 0x1000  # PROCESS_QUERY_LIMITED_INFORMATION
 SNAP_PROCESSES = 0x2  # TH32CS_SNAPPROCESS
+NEW_GROUP = 0x200  # CREATE_NEW_PROCESS_GROUP, so taskkill /T finds the tree
+GRACE_S = 3  # how long a stopped group may take to end before it is killed
 # Files the CLI opens: ones a person reads. A script or a program would run instead of showing.
 SHOWN = {".pdf", ".html", ".htm", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".txt", ".md", ".tex", ".csv",
          ".json", ".toml", ".xlsx", ".docx", ".odt", ".rtf"}
@@ -103,11 +107,6 @@ def unlock(f):
 def day(d):
     """"5 Nov". strftime("%-d") gives it on macOS and Linux only, and Windows refuses it."""
     return f"{d.day} {d:%b}"
-
-
-def day_time(t):
-    """"5 Nov 08:30"."""
-    return f"{day(t)} {t:%H:%M}"
 
 
 def _kernel32():
@@ -260,6 +259,47 @@ def kill_tree(p):
         os.killpg(p.pid, signal.SIGKILL)
     except OSError:
         p.kill()
+
+
+def end_tree(p):
+    """End p, a Popen started by run_limited, and every process it started. On macOS and Linux the whole group is
+    asked to stop, given GRACE_S, then killed, so a grandchild that outlived its parent ends too. On Windows taskkill
+    stops the tree."""
+    if WINDOWS:
+        kill_tree(p)
+        return
+    import signal
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        try:
+            os.killpg(p.pid, sig)
+        except OSError:  # the group is gone already
+            return
+        if sig == signal.SIGTERM:
+            try:
+                p.wait(timeout=GRACE_S)
+            except subprocess.TimeoutExpired:
+                pass
+
+
+def run_limited(argv, timeout, cwd=None):
+    """subprocess.run(argv) with its output caught as text, in a process group of its own and with no shell. At
+    timeout seconds the whole group ends, the command and every process it started, then TimeoutExpired is
+    raised. subprocess.run with a timeout ends only the command, so a child such as the unittest run of
+    control_page.py checks went on with no lease (found 12 Nov, fixed 13 Nov)."""
+    group = {"creationflags": NEW_GROUP} if WINDOWS else {"start_new_session": True}
+    p = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                         text=True, encoding="utf-8", errors="replace", **group)
+    try:
+        out, err = p.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        end_tree(p)
+        try:
+            out, err = p.communicate(timeout=GRACE_S)
+        except subprocess.TimeoutExpired:  # a process outside the group still holds the output open
+            p.kill()
+            out, err = "", ""
+        raise subprocess.TimeoutExpired(argv, timeout, output=out, stderr=err) from None
+    return subprocess.CompletedProcess(argv, p.returncode, out, err)
 
 
 def open_path(p):
